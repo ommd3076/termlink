@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { formatDateTime, formatRelative } from '../../lib/format';
 import { clientWord, modeWord } from '../../lib/activity';
+import { useDrops } from '../../lib/DropsContext';
 import type { PullLog } from '../../lib/types';
 import './RecentPulls.css';
 
 const DEFAULT_ROWS = 8;
+const SKELETON_ROWS = 4;
 const MAX_ROWS = 100;
 
 export interface RecentPullsProps {
@@ -15,12 +17,26 @@ export interface RecentPullsProps {
 /** The newest pulls as plain lines: time, code, mode and client. No header row. */
 export function RecentPulls({ recent }: RecentPullsProps) {
   const [expanded, setExpanded] = useState(false);
+  const { drops } = useDrops();
+  // Title by code, so each pull names its drop. Null while the drops load.
+  const titles = useMemo(
+    () => (drops === null ? null : new Map(drops.map((d) => [d.slug, d.title] as const))),
+    [drops],
+  );
 
   if (recent === null) {
     return (
       <div className="recent">
         <h3 className="recent__title">Recent pulls</h3>
-        <p className="recent__empty">Loading pulls…</p>
+        <ul className="recent__list" aria-busy="true" aria-label="Loading pulls">
+          {Array.from({ length: SKELETON_ROWS }, (_, i) => (
+            <li key={i} className="recent__row recent__row--skeleton" aria-hidden="true">
+              <span className="recent__bar recent__bar--time" />
+              <span className="recent__bar recent__bar--drop" />
+              <span className="recent__bar recent__bar--mode" />
+            </li>
+          ))}
+        </ul>
       </div>
     );
   }
@@ -51,7 +67,10 @@ export function RecentPulls({ recent }: RecentPullsProps) {
             >
               {formatRelative(row.created_at)}
             </time>
-            <code className="recent__code mono">{row.drop_slug}</code>
+            <span className="recent__drop">
+              <code className="recent__code mono">{row.drop_slug}</code>
+              {titles !== null && <DropName title={titles.get(row.drop_slug)} />}
+            </span>
             <span className={`recent__mode recent__mode--${row.mode_served === 'md-only' ? 'md' : 'isolated'}`}>
               {modeWord(row.mode_served)}
             </span>
@@ -67,4 +86,11 @@ export function RecentPulls({ recent }: RecentPullsProps) {
       )}
     </div>
   );
+}
+
+/** The drop's title, muted. A code no longer in the list reads "(deleted)". */
+function DropName({ title }: { title: string | undefined }) {
+  if (title === undefined) return <span className="recent__drop-title">(deleted)</span>;
+  if (title === '') return null;
+  return <span className="recent__drop-title">{title}</span>;
 }

@@ -8,7 +8,11 @@ export function StatsLine() {
   const { data } = useTelemetry();
 
   if (!data) {
-    return <p className="stats">Loading activity…</p>;
+    return (
+      <div className="stats stats--loading" aria-busy="true" aria-label="Loading activity">
+        <span className="stats__bar" aria-hidden="true" />
+      </div>
+    );
   }
 
   const { active_drops, total_pulls, files_stored } = data.kpis;
