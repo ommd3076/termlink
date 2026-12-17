@@ -12,6 +12,14 @@ export const RESERVED_SLUGS = new Set([
   'sh',
   'md',
   'ps',
+  'app',
+  'guides',
+  'legal',
+  'og',
+  'sitemap.xml',
+  'llms.txt',
+  'ads.txt',
+  'manifest.webmanifest',
 ]);
 
 const FILENAME_RE = /^[A-Za-z0-9._+@()-]{1,128}$/;
