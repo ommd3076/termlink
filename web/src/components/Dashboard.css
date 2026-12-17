@@ -14,7 +14,7 @@
   max-width: 1200px;
   margin: 0 auto;
   padding: var(--sp-2) var(--sp-6);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-14);
   color: var(--amber);
 }
 
@@ -72,7 +72,7 @@
 }
 
 .dash__updated {
-  font-size: var(--fs-xs);
+  font-size: var(--fs-12);
   color: var(--ink-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -80,5 +80,5 @@
 .dash__refresh-btn {
   min-height: 32px;
   padding: 0 var(--sp-3);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-12);
 }

@@ -41,7 +41,7 @@ export function BundlePreview({ draft }: BundlePreviewProps) {
     <div className="preview">
       <div className="preview__head">
         <span className="mono preview__name">{`${draft.slug || '<slug>'}.md`}</span>
-        <span className="mono preview__meta">
+        <span className="preview__meta">
           {lines} {lines === 1 ? 'line' : 'lines'} · {formatBytes(bytes)}
         </span>
         <CopyButton text={bundle} label="Copy bundle" compact />
@@ -65,7 +65,7 @@ export function BundlePreview({ draft }: BundlePreviewProps) {
 function CommandRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="preview__cmd">
-      <span className="label preview__cmd-label">{label}</span>
+      <span className="preview__cmd-label">{label}</span>
       <code className="mono preview__cmd-value">{value}</code>
       <CopyButton text={value} label="Copy" compact />
     </div>

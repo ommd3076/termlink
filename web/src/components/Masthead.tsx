@@ -25,7 +25,7 @@ export function Masthead({ switches, command }: MastheadProps) {
       {switches && <div className="masthead__switches">{switches}</div>}
 
       <div className="masthead__actions">
-        <button type="button" className="btn-ghost masthead__signout" onClick={signOut}>
+        <button type="button" className="btn-quiet masthead__signout" onClick={signOut}>
           Sign out
         </button>
       </div>

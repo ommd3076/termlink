@@ -54,7 +54,7 @@ export function DropInspect({ slug, cacheKey, cache, commands }: DropInspectProp
         <CommandLine label="PowerShell" value={commands.powershell} />
         <CommandLine label="POSIX" value={commands.posix} />
         <div className="drops__cmd">
-          <span className="label drops__cmd-label">Markdown</span>
+          <span className="drops__cmd-label">Markdown</span>
           <a
             className="mono drops__cmd-value drops__link"
             href={commands.markdown}
@@ -70,14 +70,14 @@ export function DropInspect({ slug, cacheKey, cache, commands }: DropInspectProp
       {failed && (
         <div className="drops__inspect-state">
           <p className="drops__muted">Couldn&rsquo;t load this drop.</p>
-          <button type="button" className="btn-ghost drops__act" onClick={() => setAttempt((a) => a + 1)}>
+          <button type="button" className="btn-secondary drops__act" onClick={() => setAttempt((a) => a + 1)}>
             Try again
           </button>
         </div>
       )}
 
       {!failed && detail === null && (
-        <p className="mono drops__muted drops__inspect-state" role="status">
+        <p className="drops__muted drops__inspect-state" role="status">
           Loading…
         </p>
       )}
@@ -90,7 +90,7 @@ export function DropInspect({ slug, cacheKey, cache, commands }: DropInspectProp
 function CommandLine({ label, value }: { label: string; value: string }) {
   return (
     <div className="drops__cmd">
-      <span className="label drops__cmd-label">{label}</span>
+      <span className="drops__cmd-label">{label}</span>
       <code className="mono drops__cmd-value">{value}</code>
       <CopyButton text={value} />
     </div>
@@ -113,15 +113,15 @@ function DropDetailBody({ detail }: { detail: DropDetail }) {
               <span className="mono drops__fname">{f.filename}</span>
               <span className="mono drops__ext">{extensionOf(f.filename)}</span>
               <span className="mono drops__fsize">{formatBytes(f.size_bytes)}</span>
-              {f.is_binary === 1 && <span className="drops__binary mono">binary</span>}
+              {f.is_binary === 1 && <span className="drops__binary">binary</span>}
             </li>
           ))}
         </ul>
       )}
 
       <div className="drops__preview-head">
-        <span className="label">{detail.slug}.md</span>
-        {truncated && <span className="mono drops__muted">first {PREVIEW_LINES} lines</span>}
+        <span className="mono drops__preview-name">{detail.slug}.md</span>
+        {truncated && <span className="drops__muted">first {PREVIEW_LINES} lines</span>}
       </div>
       <pre className="drops__preview mono" tabIndex={0}>
         {preview}

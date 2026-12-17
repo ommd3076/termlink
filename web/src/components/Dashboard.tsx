@@ -43,8 +43,8 @@ function DashboardView() {
         label="Dynamic file writing"
         checked={settings.dynamic_write_enabled === '1'}
         onChange={() => void toggle('dynamic_write_enabled')}
-        onText="ACTIVE · ISOLATED"
-        offText="HALTED · MD-ONLY"
+        onText="Dynamic writes on"
+        offText="Markdown only"
         onTone="forest"
         offTone="slate"
         pending={pendingKey === 'dynamic_write_enabled'}
@@ -54,8 +54,8 @@ function DashboardView() {
         label="Public access"
         checked={settings.public_pulls_enabled === '1'}
         onChange={() => void toggle('public_pulls_enabled')}
-        onText="LIVE"
-        offText="PAUSED"
+        onText="Live"
+        offText="Paused"
         onTone="forest"
         offTone="amber"
         pending={pendingKey === 'public_pulls_enabled'}
@@ -91,7 +91,7 @@ function DashboardView() {
       <main className="dash__main">
         <section className="dash__section" aria-labelledby="dash-overview">
           <div className="dash__head">
-            <h2 id="dash-overview" className="label">
+            <h2 id="dash-overview" className="section-title">
               Overview
             </h2>
             <RefreshControl />
@@ -100,7 +100,7 @@ function DashboardView() {
         </section>
 
         <section className="dash__section" aria-labelledby="dash-pulls">
-          <h2 id="dash-pulls" className="label">
+          <h2 id="dash-pulls" className="section-title">
             Pulls · last 14 days
           </h2>
           <PullChartSection />
@@ -109,7 +109,7 @@ function DashboardView() {
         <DropsIndex />
 
         <section className="dash__section" aria-labelledby="dash-ledger">
-          <h2 id="dash-ledger" className="label">
+          <h2 id="dash-ledger" className="section-title">
             Pull activity
           </h2>
           <PullLedgerSection />
@@ -158,11 +158,11 @@ function RefreshControl() {
 
   return (
     <div className="dash__refresh">
-      <span className="mono dash__updated" aria-live="polite">
+      <span className="meta dash__updated" aria-live="polite">
         {updatedAt === null ? 'Not loaded yet' : `Updated ${formatAgo(updatedAt, now)}`}
       </span>
-      <button type="button" className="btn-ghost dash__refresh-btn" onClick={onClick} disabled={busy}>
-        {busy ? 'Refreshing' : 'Refresh'}
+      <button type="button" className="btn-secondary dash__refresh-btn" onClick={onClick} disabled={busy}>
+        {busy ? 'Refreshing…' : 'Refresh'}
       </button>
     </div>
   );
@@ -174,8 +174,8 @@ function SwitchSkeleton({ label }: { label: string }) {
     <div className="toggle" aria-busy="true">
       <span className="dash__skeleton-track" aria-hidden="true" />
       <div className="toggle__text">
-        <span className="label toggle__label">{label}</span>
-        <span className="toggle__status mono dash__skeleton-dash">—</span>
+        <span className="toggle__label">{label}</span>
+        <span className="toggle__status dash__skeleton-dash">—</span>
       </div>
     </div>
   );

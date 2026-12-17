@@ -4,7 +4,7 @@
   min-width: 0;
   padding: var(--sp-3);
   border: var(--hairline);
-  border-radius: var(--radius);
+  border-radius: var(--radius-panel);
   background: var(--surface);
 }
 
@@ -19,7 +19,7 @@
 .fileed__name-input {
   flex: 1;
   min-width: 0;
-  font-size: var(--fs-sm);
+  font-size: var(--fs-14);
 }
 
 .fileed__name {
@@ -36,7 +36,7 @@
 .fileed__done {
   flex: none;
   min-height: 36px;
-  font-size: var(--fs-xs);
+  font-size: var(--fs-12);
 }
 
 .fileed__error {
@@ -48,7 +48,7 @@
   grid-template-columns: auto minmax(0, 1fr);
   min-height: 40vh;
   border: var(--hairline);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control);
   background: var(--paper);
   overflow: hidden;
 }
@@ -59,7 +59,7 @@
   overflow: hidden;
   min-width: 3ch;
   text-align: right;
-  font-size: var(--fs-xs);
+  font-size: var(--fs-12);
   line-height: 1.6;
   color: var(--ink-muted);
   background: var(--surface);
@@ -76,7 +76,7 @@
   border-radius: 0;
   background: transparent;
   color: var(--ink);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-12);
   line-height: 1.6;
   white-space: pre;
   overflow: auto;
@@ -93,7 +93,7 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--sp-2);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-12);
   color: var(--ink-muted);
 }
 

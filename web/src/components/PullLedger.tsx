@@ -15,8 +15,8 @@ export interface PullLedgerProps {
 }
 
 const MODE_LABEL: Record<ModeServed, string> = {
-  'md-only': 'MD-ONLY',
-  'dynamic-write': 'DYNAMIC',
+  'md-only': 'Markdown only',
+  'dynamic-write': 'Dynamic',
 };
 
 export function PullLedger({ recent }: PullLedgerProps) {
@@ -48,7 +48,7 @@ export function PullLedger({ recent }: PullLedgerProps) {
 
   return (
     <div className="ledger">
-      <div className="ledger__head label" aria-hidden="true">
+      <div className="ledger__head" aria-hidden="true">
         <span>Time</span>
         <span>Drop</span>
         <span>Mode</span>
@@ -68,7 +68,7 @@ export function PullLedger({ recent }: PullLedgerProps) {
               transition={reduce ? { duration: 0 } : { duration: 0.3, ease: 'easeOut', delay }}
             >
               <time
-                className="ledger__time mono"
+                className="ledger__time"
                 dateTime={new Date(row.created_at * 1000).toISOString()}
                 title={formatDateTime(row.created_at)}
               >
@@ -78,11 +78,11 @@ export function PullLedger({ recent }: PullLedgerProps) {
                 {row.drop_slug}
               </span>
               <span
-                className={`ledger__chip mono ledger__chip--${row.mode_served === 'md-only' ? 'md' : 'dynamic'}`}
+                className={`ledger__chip ledger__chip--${row.mode_served === 'md-only' ? 'md' : 'dynamic'}`}
               >
                 {MODE_LABEL[row.mode_served]}
               </span>
-              <span className="ledger__client mono">
+              <span className="ledger__client">
                 {row.client_type}
               </span>
             </motion.li>
@@ -91,7 +91,7 @@ export function PullLedger({ recent }: PullLedgerProps) {
       </ul>
 
       {!expanded && hiddenCount > 0 && (
-        <button type="button" className="btn-ghost ledger__more mono" onClick={() => setExpanded(true)}>
+        <button type="button" className="btn-quiet ledger__more" onClick={() => setExpanded(true)}>
           Show all {rows.length}
         </button>
       )}

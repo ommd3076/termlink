@@ -1,5 +1,6 @@
-/* Editorial design tokens. Warm data-journalism palette: paper, ink, hairlines.
-   Status colors are reserved for state only (slate, forest, amber). */
+/* Design tokens for the operator dashboard. See DESIGN.md at the repo root.
+   Warm editorial palette: paper, ink, hairlines. Status colors (slate, forest,
+   amber) are reserved for state only. */
 :root {
   /* Surfaces and ink */
   --paper: #FAF9F6;
@@ -8,8 +9,10 @@
   --ink-muted: #5C5A54;
   --hairline-color: #E6E4DD;
   --hairline: 1px solid var(--hairline-color);
+  /* Scrollbar thumb: a quiet neutral that reads on paper and surface. */
+  --scrollbar-thumb: #D6D3CB;
 
-  /* Status */
+  /* Status: state only */
   --slate: #475569;
   --forest: #166534;
   --amber: #92400E;
@@ -17,17 +20,31 @@
   --forest-tint: color-mix(in srgb, var(--forest) 10%, white);
   --amber-tint: color-mix(in srgb, var(--amber) 10%, white);
 
+  /* Interaction */
+  --hover-tint: color-mix(in srgb, var(--ink) 6%, transparent);
+  --selection-tint: color-mix(in srgb, var(--forest) 18%, white);
+  --focus-ring: 2px solid var(--ink);
+  --overlay-scrim: rgba(20, 20, 19, 0.28);
+  /* The one shadow in the system: drawer and menu overlays only. */
+  --shadow-overlay: 0 12px 32px -12px rgba(20, 20, 19, 0.22);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 160ms;
+  --dur-base: 220ms;
+
   /* Typography */
   --font-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --fs-xs: 0.75rem;
-  --fs-sm: 0.875rem;
-  --fs-base: 1rem;
-  --fs-lg: 1.125rem;
-  --fs-xl: 1.5rem;
-  --fs-2xl: 2rem;
-  --fs-3xl: 2.75rem;
+  /* Type scale: 12 / 13 / 14 / 16 / 18 / 22 / 28 px */
+  --fs-12: 0.75rem;
+  --fs-13: 0.8125rem;
+  --fs-14: 0.875rem;
+  --fs-16: 1rem;
+  --fs-18: 1.125rem;
+  --fs-22: 1.375rem;
+  --fs-28: 1.75rem;
 
   /* Spacing (4px base) */
   --sp-1: 4px;
@@ -39,8 +56,12 @@
   --sp-7: 32px;
   --sp-8: 48px;
 
-  /* Shape and layout */
-  --radius-sm: 4px;
-  --radius: 6px;
-  --masthead-h: 64px;
+  /* Shape: controls 6px, panels 10px */
+  --radius-control: 6px;
+  --radius-panel: 10px;
+  --icon-btn-size: 32px;
+
+  /* Layout */
+  --masthead-h: 56px;
+  --content-max: 1080px;
 }

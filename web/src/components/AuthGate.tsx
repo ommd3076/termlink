@@ -116,8 +116,7 @@ export function AuthGate({ children }: AuthGateProps) {
             animate={cardMotion.animate}
             transition={springT}
           >
-            <span className="gate__kicker">TERMLINK / CONTROL ROOM</span>
-            <h1 className="gate__title">Sign in to the control room</h1>
+                        <h1 className="gate__title">Sign in to the control room</h1>
             <p className="gate__desc">
               Enter the admin key set with <code>wrangler secret put ADMIN_KEY</code>.
             </p>
@@ -130,7 +129,7 @@ export function AuthGate({ children }: AuthGateProps) {
               ) : (
                 <form className="gate__form" onSubmit={onSubmit} noValidate>
                   <div className="gate__field">
-                    <label className="label" htmlFor="admin-key">
+                    <label className="field-label" htmlFor="admin-key">
                       Admin key
                     </label>
                     <input
@@ -167,7 +166,7 @@ export function AuthGate({ children }: AuthGateProps) {
                     )}
                   </AnimatePresence>
 
-                  <button type="submit" className="btn gate__submit" disabled={busy || !input.trim()}>
+                  <button type="submit" className="btn-primary gate__submit" disabled={busy || !input.trim()}>
                     {busy && (
                       <motion.span
                         className="gate__spinner"

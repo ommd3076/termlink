@@ -23,7 +23,7 @@ export type PullFilter = 'all' | 'md' | 'dynamic';
 
 const FILTERS: { value: PullFilter; label: string }[] = [
   { value: 'all', label: 'All' },
-  { value: 'md', label: 'MD-only' },
+  { value: 'md', label: 'Markdown only' },
   { value: 'dynamic', label: 'Dynamic' },
 ];
 
@@ -131,7 +131,7 @@ export function PullChart({ series }: PullChartProps) {
               <button
                 key={f.value}
                 type="button"
-                className={`pull-chart__filter mono${on ? ' is-active' : ''}`}
+                className={`pull-chart__filter${on ? ' is-active' : ''}`}
                 aria-pressed={on}
                 onClick={() => setFilter(f.value)}
               >
@@ -277,19 +277,19 @@ export function PullChart({ series }: PullChartProps) {
               aria-hidden="true"
             >
               <p className="pull-chart__tip-date mono">{formatShortDate(tipData.date)}</p>
-              <p className="pull-chart__tip-row mono">
+              <p className="pull-chart__tip-row">
                 <span className="pull-chart__swatch pull-chart__swatch--md" />
                 MD-only
-                <span className="pull-chart__tip-n">{tipData.md_only}</span>
+                <span className="pull-chart__tip-n mono">{tipData.md_only}</span>
               </p>
-              <p className="pull-chart__tip-row mono">
+              <p className="pull-chart__tip-row">
                 <span className="pull-chart__swatch pull-chart__swatch--dynamic" />
                 Dynamic
-                <span className="pull-chart__tip-n">{tipData.dynamic_write}</span>
+                <span className="pull-chart__tip-n mono">{tipData.dynamic_write}</span>
               </p>
-              <p className="pull-chart__tip-total mono">
+              <p className="pull-chart__tip-total">
                 Total
-                <span className="pull-chart__tip-n">{tipData.md_only + tipData.dynamic_write}</span>
+                <span className="pull-chart__tip-n mono">{tipData.md_only + tipData.dynamic_write}</span>
               </p>
             </motion.div>
           )}

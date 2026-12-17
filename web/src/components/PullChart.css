@@ -20,7 +20,7 @@
   padding: 2px;
   background: var(--surface);
   border: var(--hairline);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control);
 }
 
 .pull-chart__filter {
@@ -28,7 +28,7 @@
   min-height: 32px;
   padding: 0 var(--sp-3);
   border-radius: 3px;
-  font-size: var(--fs-xs);
+  font-size: var(--fs-12);
   color: var(--ink);
 }
 
@@ -56,7 +56,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: var(--fs-xs);
+  font-size: var(--fs-12);
   color: var(--ink-muted);
 }
 
@@ -113,7 +113,7 @@
 
 .pull-chart__tick {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-12);
   fill: var(--ink-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -144,7 +144,7 @@
 
 .pull-chart__empty {
   font-family: var(--font-sans);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-14);
   fill: var(--ink-muted);
   stroke: var(--paper);
   stroke-width: 6px;
@@ -160,8 +160,8 @@
   padding: var(--sp-2) var(--sp-3);
   background: var(--surface);
   border: var(--hairline);
-  border-radius: var(--radius-sm);
-  font-size: var(--fs-xs);
+  border-radius: var(--radius-control);
+  font-size: var(--fs-12);
   color: var(--ink);
   pointer-events: none;
 }

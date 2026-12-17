@@ -12,10 +12,6 @@
   gap: var(--sp-3);
 }
 
-.drops__head .label {
-  margin: 0;
-}
-
 .drops__head-end {
   display: flex;
   flex-wrap: wrap;
@@ -28,7 +24,7 @@
 .drops__count {
   margin-left: var(--sp-1);
   color: var(--ink);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-12);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
   text-transform: none;
@@ -36,19 +32,19 @@
 
 .drops__new {
   min-height: 36px;
-  font-size: var(--fs-xs);
+  font-size: var(--fs-12);
 }
 
 .drops__notice {
   overflow: hidden;
   background: var(--amber-tint);
   border: var(--hairline);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control);
 }
 
 .drops__notice-text {
   padding: var(--sp-2) var(--sp-3);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-14);
   color: var(--amber);
 }
 
@@ -67,7 +63,7 @@
   gap: 2px;
   padding: 2px;
   border: var(--hairline);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control);
   background: var(--surface);
 }
 
@@ -75,7 +71,7 @@
   position: relative;
   min-height: 32px;
   padding: 0 var(--sp-3);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-12);
   color: var(--ink-muted);
   border-radius: 3px;
 }
@@ -111,6 +107,8 @@
 .drops__cols {
   display: none;
   align-items: center;
+  font-size: var(--fs-12);
+  color: var(--ink-muted);
   padding: 0 var(--sp-4) var(--sp-1);
 }
 
@@ -177,13 +175,13 @@
 }
 
 .drops__slug {
-  font-size: var(--fs-sm);
+  font-size: var(--fs-14);
   color: var(--ink);
   overflow-wrap: anywhere;
 }
 
 .drops__title {
-  font-size: var(--fs-xs);
+  font-size: var(--fs-12);
   color: var(--ink-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -194,13 +192,13 @@
   padding: 1px 8px;
   border: var(--hairline);
   border-radius: 999px;
-  font-size: 11px;
+  font-size: var(--fs-12);
   color: var(--ink-muted);
   white-space: nowrap;
 }
 
 .drops__stat {
-  font-size: var(--fs-xs);
+  font-size: var(--fs-12);
   color: var(--ink);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -209,9 +207,7 @@
 .drops__stat::before {
   content: attr(data-label) " ";
   font-family: var(--font-sans);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: var(--fs-12);
   color: var(--ink-muted);
 }
 
@@ -220,7 +216,7 @@
 }
 
 .drops__shell {
-  font-size: 11px;
+  font-size: var(--fs-12);
   color: var(--ink-muted);
   margin-left: var(--sp-1);
 }
@@ -232,7 +228,7 @@
 .drops__act {
   min-height: 32px;
   padding: 0 var(--sp-3);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-12);
 }
 
 .drops__action-group {
@@ -254,7 +250,7 @@
 }
 
 .drops__confirm-text {
-  font-size: var(--fs-xs);
+  font-size: var(--fs-12);
   color: var(--amber);
   overflow-wrap: anywhere;
 }
@@ -271,17 +267,16 @@
   justify-content: center;
   min-height: 32px;
   padding: 0 var(--sp-3);
-  border-radius: var(--radius-sm);
-  background: var(--amber);
-  color: #FFFFFF;
+  border-radius: var(--radius-control);
+  color: var(--amber);
   border: 1px solid var(--amber);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-12);
   font-weight: 500;
   transition: background-color 160ms ease;
 }
 
 .drops__danger:hover {
-  background: color-mix(in srgb, var(--amber) 88%, black);
+  background: var(--amber-tint);
 }
 
 /* Inspect panel */
@@ -312,11 +307,21 @@
 
 .drops__cmd-label {
   margin: 0;
+  font-size: var(--fs-13);
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.drops__preview-name {
+  font-size: var(--fs-13);
+  font-weight: 500;
+  color: var(--ink);
+  overflow-wrap: anywhere;
 }
 
 .drops__cmd-value {
   min-width: 0;
-  font-size: var(--fs-xs);
+  font-size: var(--fs-12);
   color: var(--ink);
   overflow-wrap: anywhere;
 }
@@ -329,7 +334,7 @@
 }
 
 .drops__muted {
-  font-size: var(--fs-xs);
+  font-size: var(--fs-12);
   color: var(--ink-muted);
 }
 
@@ -359,7 +364,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--sp-2) var(--sp-3);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-12);
 }
 
 .drops__fname {
@@ -377,7 +382,7 @@
   padding: 0 6px;
   border: var(--hairline);
   border-radius: 999px;
-  font-size: 11px;
+  font-size: var(--fs-12);
   color: var(--ink-muted);
 }
 
@@ -396,8 +401,8 @@
   padding: var(--sp-3);
   background: var(--surface);
   border: var(--hairline);
-  border-radius: var(--radius-sm);
-  font-size: var(--fs-xs);
+  border-radius: var(--radius-control);
+  font-size: var(--fs-12);
   line-height: 1.5;
   white-space: pre;
   color: var(--ink);
@@ -436,13 +441,13 @@
 }
 
 .drops__empty-text {
-  font-size: var(--fs-sm);
+  font-size: var(--fs-14);
   color: var(--ink-muted);
 }
 
 .drops__empty-btn {
   min-height: 36px;
-  font-size: var(--fs-xs);
+  font-size: var(--fs-12);
 }
 
 @media (min-width: 520px) {

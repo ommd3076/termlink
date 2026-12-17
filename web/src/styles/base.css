@@ -1,4 +1,4 @@
-/* Modern reset and editorial base styles. Requires tokens.css. */
+/* Base styles for the operator dashboard. Requires tokens.css. */
 *,
 *::before,
 *::after {
@@ -22,6 +22,9 @@ dd {
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* Browser-drawn scrollbars belong to the palette. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 
 body {
@@ -29,7 +32,7 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: var(--fs-base);
+  font-size: var(--fs-14);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -53,6 +56,10 @@ select {
   color: inherit;
 }
 
+a {
+  text-underline-offset: 3px;
+}
+
 button {
   background: none;
   border: 0;
@@ -71,68 +78,152 @@ h3,
 h4 {
   font-family: var(--font-sans);
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   line-height: 1.2;
   text-wrap: balance;
 }
 
-/* Mono for numbers, slugs, sizes, timestamps, commands */
+/* Browser surfaces: selection, caret, scrollbars and focus take the palette. */
+::selection {
+  background: var(--selection-tint);
+  color: var(--ink);
+}
+
+input,
+textarea,
+[contenteditable="true"] {
+  caret-color: var(--ink);
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Numerals and codes. Mono is for codes, slugs, commands, filenames, file
+   contents and numbers in data cells. Never for UI labels or prose. */
 .mono {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
-/* Uppercase micro-label in muted ink */
-.label {
+/* Section heading: sentence case, no eyebrow above it. */
+.section-title {
   font-family: var(--font-sans);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-18);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+/* Secondary metadata line: timestamps, counts, hints. */
+.meta {
+  font-family: var(--font-sans);
+  font-size: var(--fs-13);
+  color: var(--ink-muted);
+}
+
+.field-label {
+  font-family: var(--font-sans);
+  font-size: var(--fs-13);
   font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--ink-muted);
 }
 
 .hairline-card {
   background: var(--surface);
   border: var(--hairline);
-  border-radius: var(--radius);
+  border-radius: var(--radius-panel);
 }
 
-/* Buttons */
-.btn,
-.btn-ghost {
+/* Buttons: exactly three variants, plus the 32px icon button.
+   One primary per view. */
+.btn-primary,
+.btn-secondary,
+.btn-quiet {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--sp-2);
-  min-height: 40px;
-  padding: var(--sp-2) var(--sp-4);
-  border-radius: var(--radius-sm);
+  min-height: 36px;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius-control);
   font-family: var(--font-sans);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-14);
   font-weight: 500;
   line-height: 1;
-  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease;
 }
 
-.btn {
+.btn-primary {
   background: var(--ink);
   color: var(--paper);
   border: 1px solid var(--ink);
 }
 
-.btn:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--ink) 85%, white);
+.btn-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ink) 88%, white);
 }
 
-.btn-ghost {
-  background: transparent;
+.btn-secondary {
+  background: var(--surface);
   color: var(--ink);
   border: var(--hairline);
 }
 
-.btn-ghost:hover:not(:disabled) {
-  background: var(--surface);
+.btn-secondary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ink) 4%, var(--surface));
+}
+
+.btn-quiet {
+  background: transparent;
+  color: var(--ink-muted);
+  border: 1px solid transparent;
+}
+
+.btn-quiet:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--hover-tint);
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--icon-btn-size);
+  height: var(--icon-btn-size);
+  padding: 0;
+  border-radius: var(--radius-control);
+  color: var(--ink-muted);
+  transition:
+    background-color var(--dur-fast) ease,
+    color var(--dur-fast) ease;
+}
+
+.icon-btn:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--hover-tint);
 }
 
 /* Inputs */
@@ -143,31 +234,19 @@ input[type="email"],
 textarea,
 select {
   width: 100%;
-  min-height: 40px;
+  min-height: 36px;
   padding: var(--sp-2) var(--sp-3);
   background: var(--surface);
   color: var(--ink);
   border: var(--hairline);
-  border-radius: var(--radius-sm);
-  font-size: var(--fs-sm);
+  border-radius: var(--radius-control);
+  font-size: var(--fs-14);
 }
 
 input::placeholder,
 textarea::placeholder {
   color: var(--ink-muted);
-  opacity: 0.8;
-}
-
-input:focus,
-textarea:focus,
-select:focus {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-}
-
-:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
+  opacity: 1;
 }
 
 .visually-hidden {

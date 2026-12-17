@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { Icon } from './ui/Icon';
 import './CopyButton.css';
 
 export interface CopyButtonProps {
@@ -81,47 +82,27 @@ export function CopyButton({ text, label = 'Copy', compact = false }: CopyButton
         <span className="copy-btn__icon" aria-hidden="true">
           <AnimatePresence mode="wait" initial={false}>
             {copied ? (
-              <motion.svg
+              <motion.span
                 key="check"
-                viewBox="0 0 16 16"
-                width="16"
-                height="16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={1.75}
-                strokeLinecap="round"
-                strokeLinejoin="round"
+                className="copy-btn__glyph"
                 initial={swap.initial}
                 animate={swap.animate}
                 exit={swap.exit}
                 transition={reduce ? { duration: 0 } : { duration: 0.18 }}
               >
-                <motion.path
-                  d="M3 8.5 6.5 12 13 4.5"
-                  initial={{ pathLength: reduce ? 1 : 0 }}
-                  animate={{ pathLength: 1 }}
-                  transition={reduce ? { duration: 0 } : { duration: 0.32, ease: 'easeOut' }}
-                />
-              </motion.svg>
+                <Icon name="check" />
+              </motion.span>
             ) : (
-              <motion.svg
+              <motion.span
                 key="copy"
-                viewBox="0 0 16 16"
-                width="16"
-                height="16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={1.5}
-                strokeLinecap="round"
-                strokeLinejoin="round"
+                className="copy-btn__glyph"
                 initial={swap.initial}
                 animate={swap.animate}
                 exit={swap.exit}
                 transition={reduce ? { duration: 0 } : { duration: 0.18 }}
               >
-                <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
-                <path d="M3.5 10.5V3.5a1 1 0 0 1 1-1h7" />
-              </motion.svg>
+                <Icon name="copy" />
+              </motion.span>
             )}
           </AnimatePresence>
         </span>

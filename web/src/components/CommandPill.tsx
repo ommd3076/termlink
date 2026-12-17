@@ -31,7 +31,7 @@ export function CommandPill() {
             <button
               key={s.id}
               type="button"
-              className="cmd-pill__shell mono"
+              className="cmd-pill__shell"
               aria-pressed={selected}
               onClick={() => setShell(s.id)}
             >

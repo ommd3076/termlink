@@ -83,7 +83,7 @@ export function DropZone({ onFiles }: DropZoneProps) {
         transition={transition}
       >
         <span className="dropzone__title">{title}</span>
-        <span className="dropzone__hint mono">Click to browse · flat file names only</span>
+        <span className="dropzone__hint">Click to browse · flat file names only</span>
       </motion.button>
       <input
         ref={inputRef}

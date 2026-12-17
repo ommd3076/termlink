@@ -41,7 +41,7 @@ export function KpiGrid() {
         label="Active drops"
         value={activeDrops === null ? <Placeholder /> : <AnimatedNumber value={activeDrops} />}
         caption={
-          activeDrops === 0 ? 'No drops yet — create one in Drop Studio.' : 'Drops currently live.'
+          activeDrops === 0 ? 'No drops yet. Create one to get started.' : 'Drops currently live.'
         }
       />
       <KpiCard
@@ -88,7 +88,7 @@ interface KpiCardProps {
 function KpiCard({ variants, label, value, caption }: KpiCardProps) {
   return (
     <motion.article className="kpi hairline-card" variants={variants}>
-      <h3 className="label kpi__label">{label}</h3>
+      <h3 className="kpi__label">{label}</h3>
       <div className="kpi__value">{value}</div>
       <p className="kpi__caption">{caption}</p>
     </motion.article>
@@ -98,9 +98,9 @@ function KpiCard({ variants, label, value, caption }: KpiCardProps) {
 function ModeValue({ dynamic }: { dynamic: boolean }) {
   const tone = dynamic ? 'var(--forest)' : 'var(--slate)';
   return (
-    <span className="kpi__mode mono" style={{ color: tone }}>
+    <span className="kpi__mode" style={{ color: tone }}>
       <span className="kpi__dot" aria-hidden="true" style={{ background: tone }} />
-      {dynamic ? 'DYNAMIC' : 'MD-ONLY'}
+      {dynamic ? 'Dynamic' : 'Markdown only'}
     </span>
   );
 }
