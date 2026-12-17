@@ -159,6 +159,21 @@ pre code {
   color: var(--paper);
 }
 
+/* Code blocks: a label sits above the command, never beside it */
+.code-block {
+  margin-bottom: var(--sp-4);
+}
+
+.code-block__label {
+  margin: 0 0 var(--sp-1);
+  color: var(--ink-muted);
+  font-size: var(--fs-13);
+}
+
+.code-block .command {
+  margin-bottom: 0;
+}
+
 /* Commands with a copy button */
 .command {
   display: flex;
