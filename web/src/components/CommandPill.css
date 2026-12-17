@@ -1,0 +1,57 @@
+.cmd-pill {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 2px 2px 2px var(--sp-2);
+  background: var(--surface);
+  border: var(--hairline);
+  border-radius: var(--radius);
+}
+
+.cmd-pill__shells {
+  flex: none;
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: var(--hairline);
+  border-radius: var(--radius-sm);
+}
+
+.cmd-pill__shell {
+  position: relative;
+  min-width: 36px;
+  height: 28px;
+  padding: 0 var(--sp-2);
+  font-size: var(--fs-xs);
+  color: var(--ink-muted);
+  border-radius: 3px;
+}
+
+.cmd-pill__shell[aria-pressed="true"] {
+  color: var(--ink);
+}
+
+.cmd-pill__indicator {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  border-radius: 3px;
+}
+
+.cmd-pill__shell-text {
+  position: relative;
+  z-index: 1;
+}
+
+.cmd-pill__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--fs-xs);
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

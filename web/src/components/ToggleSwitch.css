@@ -1,0 +1,78 @@
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+/* 44x44 hit area around the 44x24 track: meets the 44px tap target. */
+.toggle__hit {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+}
+
+.toggle__hit:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.toggle__track {
+  position: relative;
+  display: block;
+  width: 44px;
+  height: 24px;
+  border: var(--hairline);
+  border-radius: 999px;
+  transition: background-color 160ms ease;
+}
+
+.toggle__knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: var(--hairline);
+  box-shadow: none;
+}
+
+.toggle__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.toggle__label {
+  font-size: var(--fs-xs);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.toggle__status {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 16px;
+  font-size: var(--fs-xs);
+  line-height: 1.2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.toggle__status-text {
+  display: inline-block;
+}
+
+.toggle__pending {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
