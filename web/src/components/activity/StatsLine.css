@@ -1,0 +1,34 @@
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--sp-2);
+  row-gap: var(--sp-1);
+  margin: 0;
+  font-size: var(--fs-14);
+  color: var(--ink-muted);
+}
+
+/* Each figure and its word stay together; the line wraps between figures. */
+.stats__item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  white-space: nowrap;
+}
+
+.stats__n {
+  font-size: var(--fs-18);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.stats__word,
+.stats__value {
+  font-size: var(--fs-14);
+  color: var(--ink-muted);
+}
+
+.stats__sep {
+  color: var(--ink-muted);
+}

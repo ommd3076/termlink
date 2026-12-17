@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { niceMax, ticks } from '../lib/chartScale';
-import type { TelemetryPoint } from '../lib/types';
+import { clampToBounds, niceMax, ticks } from '../../lib/chartScale';
+import type { TelemetryPoint } from '../../lib/types';
 import './PullChart.css';
 
 const FALLBACK_WIDTH = 640;
@@ -24,7 +24,7 @@ export type PullFilter = 'all' | 'md' | 'dynamic';
 const FILTERS: { value: PullFilter; label: string }[] = [
   { value: 'all', label: 'All' },
   { value: 'md', label: 'Markdown only' },
-  { value: 'dynamic', label: 'Dynamic' },
+  { value: 'dynamic', label: 'Isolated' },
 ];
 
 /** "2026-12-18" to "Dec 18". */
@@ -38,7 +38,7 @@ export interface PullChartProps {
   series: TelemetryPoint[] | null;
 }
 
-/** Stacked 14-day column chart: MD-only at the base, dynamic writes on top. */
+/** Stacked 14-day column chart: markdown-only pulls at the base, isolated pulls on top. */
 export function PullChart({ series }: PullChartProps) {
   const reduce = useReducedMotion();
   const plotRef = useRef<HTMLDivElement>(null);
@@ -67,9 +67,34 @@ export function PullChart({ series }: PullChartProps) {
     return () => document.removeEventListener('pointerdown', onDown);
   }, []);
 
+  // While a column is active, any sign that the reader moved on clears it:
+  // scrolling, the window losing focus, Escape, or the tab being hidden.
+  // The listeners exist only while a column is active, so an idle chart adds none.
+  const isActive = active !== null;
+  useEffect(() => {
+    if (!isActive) return;
+    const clear = () => setActive(null);
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape') clear();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState !== 'visible') clear();
+    };
+    window.addEventListener('scroll', clear, { capture: true, passive: true });
+    window.addEventListener('blur', clear);
+    window.addEventListener('keydown', onKey);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('scroll', clear, { capture: true });
+      window.removeEventListener('blur', clear);
+      window.removeEventListener('keydown', onKey);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [isActive]);
+
   const width = measured > 0 ? measured : FALLBACK_WIDTH;
   const compact = width < MOBILE_BREAKPOINT;
-  const height = compact ? 200 : 240;
+  const height = compact ? 160 : 180;
   const data = series ?? [];
   const slots = data.length || DAYS;
 
@@ -97,11 +122,9 @@ export function PullChart({ series }: PullChartProps) {
   const allZero = series !== null && totals.md + totals.dyn === 0;
 
   const tipData = active !== null ? (data[active] ?? null) : null;
-  const tipX = active !== null ? Math.min(Math.max(centerOf(active) - TIP_W / 2, 0), Math.max(0, width - TIP_W)) : 0;
+  const tipX = active !== null ? clampToBounds(centerOf(active) - TIP_W / 2, TIP_W, width) : 0;
   const tipY =
-    tipData !== null
-      ? Math.min(Math.max(yOf(visibleTotal(tipData)) - TIP_H - TIP_GAP, 0), Math.max(0, height - TIP_H))
-      : 0;
+    tipData !== null ? clampToBounds(yOf(visibleTotal(tipData)) - TIP_H - TIP_GAP, TIP_H, height) : 0;
 
   const onPointerEnter = (i: number) => (e: ReactPointerEvent) => {
     if (e.pointerType === 'mouse') setActive(i);
@@ -152,11 +175,11 @@ export function PullChart({ series }: PullChartProps) {
         <ul className="pull-chart__legend">
           <li className={`pull-chart__legend-item${filter === 'dynamic' ? ' is-muted' : ''}`}>
             <span className="pull-chart__swatch pull-chart__swatch--md" aria-hidden="true" />
-            MD-only <span className="mono pull-chart__legend-n">{totals.md}</span>
+            Markdown only <span className="mono pull-chart__legend-n">{totals.md}</span>
           </li>
           <li className={`pull-chart__legend-item${filter === 'md' ? ' is-muted' : ''}`}>
             <span className="pull-chart__swatch pull-chart__swatch--dynamic" aria-hidden="true" />
-            Dynamic <span className="mono pull-chart__legend-n">{totals.dyn}</span>
+            Isolated <span className="mono pull-chart__legend-n">{totals.dyn}</span>
           </li>
         </ul>
       </div>
@@ -243,7 +266,7 @@ export function PullChart({ series }: PullChartProps) {
               height={innerH}
               tabIndex={0}
               role="img"
-              aria-label={`${formatShortDate(d.date)}: ${d.md_only} MD-only, ${d.dynamic_write} dynamic pulls`}
+              aria-label={`${formatShortDate(d.date)}: ${d.md_only} markdown only, ${d.dynamic_write} isolated pulls`}
               onPointerEnter={onPointerEnter(i)}
               onPointerDown={onPointerDown(i)}
               onKeyDown={onKeyDown(i)}
@@ -259,7 +282,7 @@ export function PullChart({ series }: PullChartProps) {
               y={MARGIN.top + innerH / 2 + 4}
               textAnchor="middle"
             >
-              No pulls in the last 14 days
+              No pulls in the last 14 days.
             </text>
           )}
         </svg>
@@ -279,12 +302,12 @@ export function PullChart({ series }: PullChartProps) {
               <p className="pull-chart__tip-date mono">{formatShortDate(tipData.date)}</p>
               <p className="pull-chart__tip-row">
                 <span className="pull-chart__swatch pull-chart__swatch--md" />
-                MD-only
+                Markdown only
                 <span className="pull-chart__tip-n mono">{tipData.md_only}</span>
               </p>
               <p className="pull-chart__tip-row">
                 <span className="pull-chart__swatch pull-chart__swatch--dynamic" />
-                Dynamic
+                Isolated
                 <span className="pull-chart__tip-n mono">{tipData.dynamic_write}</span>
               </p>
               <p className="pull-chart__tip-total">
