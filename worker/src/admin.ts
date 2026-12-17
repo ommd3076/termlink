@@ -4,6 +4,7 @@ import { deletePullLogs, getDropSummary, getTelemetry, listDrops } from './db';
 import { jsonError, json, methodNotAllowed } from './http';
 import { resolveBundle } from './markdown';
 import { isValidSlug } from './sanitize';
+import { budget } from './usage';
 import { DEFAULT_SETTINGS, getSettings, modeFor, parseFlag, updateSettings } from './settings';
 import { deleteDrop, deleteReport, listReports, readDrop, replaceDrop, slugExists, updateDropFlags } from './store';
 import type { Env, Settings } from './types';
@@ -255,6 +256,10 @@ export async function handleAdmin(request: Request, env: Env, url: URL): Promise
 
     case '/api/admin/reports':
       return handleReports(request, env);
+
+    case '/api/admin/usage':
+      if (request.method !== 'GET') return methodNotAllowed(['GET']);
+      return json(await budget(env));
 
     default:
       if (url.pathname.startsWith(DROPS_PREFIX)) {

@@ -17,6 +17,7 @@ const DROP: DropWithFiles = {
   custom_markdown: null,
   updated_at: 1,
   owner_kind: 'admin',
+  owner_id: null,
   created_at: 1,
   expires_at: null,
   keep_forever: 0,

@@ -12,7 +12,19 @@ export interface Env {
   CONTENT_7?: D1Database;
   CONTENT_8?: D1Database;
   CONTENT_9?: D1Database;
+  /** Turnstile. The site key is public (served by /api/status); the secret is a Worker secret. */
+  TURNSTILE_SITE_KEY?: string;
+  TURNSTILE_SECRET?: string;
+  /** Local development only: `"1"` allows uploads without a Turnstile secret. */
+  TURNSTILE_BYPASS?: string;
+  /** Workers Rate Limiting bindings (wrangler.toml [[ratelimits]]). Optional: absent means no limit. */
+  UPLOAD_LIMITER?: RateLimit;
+  PULL_LIMITER?: RateLimit;
+  API_LIMITER?: RateLimit;
+  AUTH_LIMITER?: RateLimit;
 }
+
+export type LimiterBinding = 'UPLOAD_LIMITER' | 'PULL_LIMITER' | 'API_LIMITER' | 'AUTH_LIMITER';
 
 export type ContentBinding =
   | 'CONTENT_1'
@@ -45,6 +57,8 @@ export interface DropRow {
   custom_markdown: string | null;
   updated_at: number;
   owner_kind: OwnerKind;
+  /** Signed-in owner of a user drop. Null for guest and admin drops. */
+  owner_id: string | null;
   created_at: number;
   /** Unix seconds, or null when the drop never expires. */
   expires_at: number | null;

@@ -79,6 +79,9 @@ export function shPullScript(payload: PullPayload, opts: ShScriptOptions): strin
     `printf '%s\\n' ${shQuote(`  Title : ${flatten(payload.title)}`)}`,
     `printf '%s\\n' ${shQuote(`  Files : ${fileSummary(payload.file_names, payload.file_count)}`)}`,
     `printf '%s\\n' ${shQuote(`  Mode  : ${modeLabel(payload, '/')}`)}`,
+    ...(payload.expires_in_hours === undefined
+      ? []
+      : [`printf '%s\\n' ${shQuote(`  Expires in ${payload.expires_in_hours}h`)}`]),
     'printf \'  Into  : %s\\n\' "$dest"',
     writeBytesLine(mdTarget, payload.markdown_b64),
     reportLine(payload.markdown_filename, payload.markdown_b64),

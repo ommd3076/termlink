@@ -1,11 +1,16 @@
 import { handleAdmin } from './admin';
+import { handleDrops } from './drops';
+import { handleStatus } from './status';
 import { detectClient } from './client';
+import { checkAdmin } from './auth';
 import { jsonError, text } from './http';
+import { rateLimited } from './ratelimit';
 import { handlePublic } from './public';
 import { handleMd, handlePsMenu, handlePsPull, handleShMenu, handleShPull } from './pulls';
 import { isValidSlug } from './sanitize';
 import { runRetention } from './retention';
 import { nowSeconds } from './time';
+import { ESTIMATE, flushUsage, pullCapacityResponse, recordUsage } from './usage';
 import type { Env } from './types';
 
 /**
@@ -78,14 +83,70 @@ function isPublicPath(pathname: string): boolean {
   return pathname === '/api/public' || pathname.startsWith('/api/public/');
 }
 
+function isDropsPath(pathname: string): boolean {
+  return pathname === '/api/drops' || pathname.startsWith('/api/drops/');
+}
+
 async function handleApi(request: Request, env: Env, ctx: ExecutionContext, url: URL): Promise<Response> {
   if (isAdminPath(url.pathname)) {
     return handleAdmin(request, env, url);
+  }
+  if (isDropsPath(url.pathname)) {
+    return handleDrops(request, env, ctx, url);
+  }
+  if (url.pathname === '/api/status') {
+    return handleStatus(request, env);
   }
   if (isPublicPath(url.pathname)) {
     return handlePublic(request, env, ctx, url);
   }
   return jsonError(404, 'not found');
+}
+
+/**
+ * True for requests that fetch a script or markdown bundle for a terminal: the menu,
+ * a drop code typed in PowerShell or sh, and /md. A browser opening a code gets the
+ * SPA shell instead and is not a pull.
+ */
+function isTerminalPull(route: Route, request: Request, url: URL): boolean {
+  switch (route.kind) {
+    case 'root':
+    case 'ps-pull':
+      return detectClient(request, url) !== 'browser';
+    case 'sh-pull':
+    case 'md':
+      return true;
+    default:
+      return false;
+  }
+}
+
+/** Estimated usage a route adds to the daily meter, besides its one Worker request. */
+function usageFor(route: Route, request: Request, url: URL): Parameters<typeof recordUsage>[2] {
+  if (isTerminalPull(route, request, url)) {
+    return route.kind === 'root' ? ESTIMATE.menu : ESTIMATE.pull;
+  }
+  if (route.kind === 'api') return ESTIMATE.api;
+  return {};
+}
+
+/**
+ * Applies the per-client limiter a route calls for. Terminal pulls, menus and
+ * markdown share the pull limiter and answer in plain text. Public API reads use
+ * the API limiter and answer JSON.
+ */
+async function rateLimitRoute(request: Request, env: Env, route: Route, url: URL): Promise<Response | null> {
+  if (isTerminalPull(route, request, url)) {
+    return rateLimited(request, env, 'PULL_LIMITER', 'text');
+  }
+  switch (route.kind) {
+    case 'api':
+      return isPublicPath(url.pathname) && request.method === 'GET'
+        ? rateLimited(request, env, 'API_LIMITER', 'json')
+        : null;
+    default:
+      return null;
+  }
 }
 
 export default {
@@ -98,6 +159,17 @@ export default {
     }
 
     try {
+      recordUsage(env, ctx, { worker_requests: 1, ...usageFor(route, request, url) });
+
+      const denied = await rateLimitRoute(request, env, route, url);
+      if (denied) return denied;
+
+      // The daily Worker request cap turns away new terminal pulls. Admin is never braked.
+      if (isTerminalPull(route, request, url) && checkAdmin(request, env) !== null) {
+        const braked = await pullCapacityResponse(env);
+        if (braked) return braked;
+      }
+
       switch (route.kind) {
         case 'api':
           return await handleApi(request, env, ctx, url);
@@ -139,5 +211,7 @@ export default {
   async scheduled(_controller, env: Env): Promise<void> {
     const result = await runRetention(env, nowSeconds());
     console.log('retention run', JSON.stringify(result));
+    // Counts from isolates that stopped receiving traffic would otherwise wait for the next request.
+    await flushUsage(env.DB).catch((err) => console.error('usage flush failed', err));
   },
 } satisfies ExportedHandler<Env>;

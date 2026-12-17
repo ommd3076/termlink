@@ -29,7 +29,14 @@ export interface PullPayload {
   /** Names only, in every mode. File contents appear solely in `files`. */
   file_names: string[];
   file_count: number;
+  /** Whole hours until expiry, rounded up. Absent for a drop that never expires. */
+  expires_in_hours?: number;
   files?: PullFile[];
+}
+
+/** Hours left before `expiresAt`, rounded up and never below one. */
+export function expiresInHours(expiresAt: number, now: number): number {
+  return Math.max(1, Math.ceil((expiresAt - now) / 3600));
 }
 
 /**
@@ -37,7 +44,7 @@ export interface PullPayload {
  * is enabled on the server; in md-only mode the object has no `files` key at
  * all, so no individual file payload can leak through any later serialization.
  */
-export function buildPullPayload(drop: DropWithFiles, settings: Settings): PullPayload {
+export function buildPullPayload(drop: DropWithFiles, settings: Settings, now: number = nowSeconds()): PullPayload {
   const payload: PullPayload = {
     slug: drop.slug,
     title: drop.title,
@@ -48,6 +55,10 @@ export function buildPullPayload(drop: DropWithFiles, settings: Settings): PullP
     file_names: drop.files.map((f) => f.filename),
     file_count: drop.files.length,
   };
+
+  if (drop.expires_at !== null) {
+    payload.expires_in_hours = expiresInHours(drop.expires_at, now);
+  }
 
   if (settings.dynamic_write_enabled === '1') {
     payload.files = drop.files.map((f) => ({
