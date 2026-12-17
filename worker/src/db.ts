@@ -75,6 +75,24 @@ export async function listDrops(db: D1Database): Promise<DropSummary[]> {
   return results.map(toDropSummary);
 }
 
+/**
+ * Drops visible to terminal menus and the public list: admin drops that are not
+ * hidden and have not expired. Guest and user drops never appear here.
+ */
+export async function listPublicDrops(db: D1Database, now: number): Promise<DropSummary[]> {
+  const { results } = await db
+    .prepare(
+      `${DROP_SUMMARY_SQL}
+        WHERE d.owner_kind = 'admin'
+          AND d.hidden = 0
+          AND (d.expires_at IS NULL OR d.expires_at > ?)
+        ORDER BY d.updated_at DESC, d.slug ASC`,
+    )
+    .bind(now)
+    .all<Record<string, unknown>>();
+  return results.map(toDropSummary);
+}
+
 export async function getDropSummary(db: D1Database, slug: string): Promise<DropSummary | null> {
   const row = await db
     .prepare(`${DROP_SUMMARY_SQL} WHERE d.slug = ?`)

@@ -6,6 +6,8 @@ import { text } from './http';
 import { resolveBundle, bundleFilename } from './markdown';
 import { isValidSlug } from './sanitize';
 import { readDrop } from './store';
+import { isLive } from './lifecycle';
+import { nowSeconds } from './time';
 import { getSettings, modeFor } from './settings';
 import type { DropWithFiles, Env, ModeServed, Settings } from './types';
 
@@ -81,7 +83,8 @@ export async function preparePull(env: Env, slug: string, hint?: string): Promis
   }
 
   const drop = await readDrop(env, slug);
-  if (!drop) {
+  // Hidden and expired drops answer exactly like a missing one.
+  if (!drop || !isLive(drop, nowSeconds())) {
     return notFound(slug, hint);
   }
 

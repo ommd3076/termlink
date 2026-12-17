@@ -36,3 +36,6 @@ binding = "CONTENT_3"
 database_name = "termlink-content-3"
 database_id = "00000000-0000-0000-0000-000000000003"
 migrations_dir = "migrations-content"
+
+[triggers]
+crons = ["17 * * * *"]

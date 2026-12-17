@@ -4,6 +4,8 @@ import { jsonError, text } from './http';
 import { handlePublic } from './public';
 import { handleMd, handlePsMenu, handlePsPull, handleShMenu, handleShPull } from './pulls';
 import { isValidSlug } from './sanitize';
+import { runRetention } from './retention';
+import { nowSeconds } from './time';
 import type { Env } from './types';
 
 /**
@@ -131,5 +133,11 @@ export default {
       console.error('unhandled error', err);
       return route.kind === 'api' ? jsonError(500, 'internal error') : text('internal error\n', 500);
     }
+  },
+
+  /** Hourly cron (wrangler.toml [triggers]): expire drops and prune old counters. */
+  async scheduled(_controller, env: Env): Promise<void> {
+    const result = await runRetention(env, nowSeconds());
+    console.log('retention run', JSON.stringify(result));
   },
 } satisfies ExportedHandler<Env>;

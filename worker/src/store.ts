@@ -8,6 +8,7 @@
 // wrote, so no drop row ever points at missing content.
 
 import { b64ToBytes, utf8ToB64 } from './base64';
+import { expiryFor } from './lifecycle';
 import type {
   ContentBinding,
   DropFileRow,
@@ -194,6 +195,8 @@ export async function replaceDrop(
   const shard = await chooseShard(env, existing);
   const owner = existing?.owner_kind ?? options.owner ?? 'admin';
   const createdAt = existing?.created_at ?? now;
+  const keepForever = existing?.keep_forever === 1;
+  const expiresAt = expiryFor(owner, now, keepForever);
   const totalBytes = input.files.reduce((sum, f) => sum + f.size_bytes, 0);
   const oldShard = existing?.shard ?? null;
   const oldBytes = existing?.total_bytes ?? 0;
@@ -216,8 +219,8 @@ export async function replaceDrop(
   const statements: D1PreparedStatement[] = [
     db
       .prepare(
-        `INSERT INTO drops (slug, title, tags, custom_markdown, updated_at, owner_kind, created_at, shard, total_bytes, file_count)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO drops (slug, title, tags, custom_markdown, updated_at, owner_kind, created_at, shard, total_bytes, file_count, expires_at, keep_forever)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(slug) DO UPDATE SET
            title = excluded.title,
            tags = excluded.tags,
@@ -225,7 +228,8 @@ export async function replaceDrop(
            updated_at = excluded.updated_at,
            shard = excluded.shard,
            total_bytes = excluded.total_bytes,
-           file_count = excluded.file_count`,
+           file_count = excluded.file_count,
+           expires_at = excluded.expires_at`,
       )
       .bind(
         slug,
@@ -238,6 +242,8 @@ export async function replaceDrop(
         shard,
         totalBytes,
         input.files.length,
+        expiresAt,
+        keepForever ? 1 : 0,
       ),
     db.prepare('DELETE FROM drop_files WHERE drop_slug = ?').bind(slug),
   ];

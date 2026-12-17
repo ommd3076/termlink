@@ -1,11 +1,12 @@
 // Public, unauthenticated read API. Every response here is subject to the
 // server-enforced switches; when public pulls are paused each route returns 503.
 
-import { listDrops } from './db';
+import { listPublicDrops } from './db';
 import { json, jsonError } from './http';
 import { recordPull } from './logging';
 import { pausedResponse, preparePull } from './pull';
 import { getSettings } from './settings';
+import { nowSeconds } from './time';
 import type { Env } from './types';
 
 const PUBLIC_CORS = { 'access-control-allow-origin': '*' } as const;
@@ -22,7 +23,7 @@ async function handleDropsList(env: Env): Promise<Response> {
   const settings = await getSettings(env.DB);
   if (settings.public_pulls_enabled !== '1') return pausedResponse();
 
-  const drops = await listDrops(env.DB);
+  const drops = await listPublicDrops(env.DB, nowSeconds());
   return publicJson({
     drops: drops.map((d) => ({
       slug: d.slug,
