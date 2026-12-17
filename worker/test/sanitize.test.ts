@@ -40,3 +40,30 @@ describe('sanitizeFilename', () => {
     expect(r).toEqual({ ok: false, error: 'invalid filename "a/b.js": path separators are not allowed' });
   });
 });
+
+describe('sanitizeFilename edge cases', () => {
+  it('rejects a unicode homoglyph (U+2024 one dot leader) in place of a dot', () => {
+    expect(sanitizeFilename('app\u2024js').ok).toBe(false);
+  });
+
+  it('rejects a 129-character name and accepts a 128-character name', () => {
+    expect(sanitizeFilename('a'.repeat(129)).ok).toBe(false);
+    expect(sanitizeFilename('a'.repeat(128))).toEqual({ ok: true, name: 'a'.repeat(128) });
+  });
+
+  it('trims leading and trailing whitespace including tabs', () => {
+    expect(sanitizeFilename('\t x.js \t')).toEqual({ ok: true, name: 'x.js' });
+  });
+
+  it('rejects reserved device names with an extension', () => {
+    expect(sanitizeFilename('COM1.txt').ok).toBe(false);
+  });
+
+  it('rejects names whose first dot-segment is a reserved device name', () => {
+    expect(sanitizeFilename('con.js.map').ok).toBe(false);
+  });
+
+  it('accepts names that merely start with a reserved word', () => {
+    expect(sanitizeFilename('concat.js')).toEqual({ ok: true, name: 'concat.js' });
+  });
+});
