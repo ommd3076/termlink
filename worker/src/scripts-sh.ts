@@ -6,6 +6,7 @@
 import { decodedLength } from './base64';
 import type { PullPayload } from './pull';
 import { fileSummary, flatten, menuTable, modeLabel } from './presentation';
+import { pathSegments } from './sanitize';
 import type { MenuDrop } from './scripts-ps';
 import type { ModeServed } from './types';
 
@@ -84,9 +85,18 @@ export function shPullScript(payload: PullPayload, opts: ShScriptOptions): strin
   ];
 
   if (files !== undefined) {
-    lines.push(`mkdir -p "$dest"/${shQuote(folderName)}`);
+    const folderQuoted = shQuote(folderName);
+    lines.push(`mkdir -p "$dest"/${folderQuoted}`);
+    const made = new Set<string>();
     for (const file of files) {
-      const target = `"$dest"/${shQuote(folderName)}/${shQuote(file.filename)}`;
+      const segments = pathSegments(file.filename);
+      for (let i = 1; i < segments.length; i++) {
+        const dir = segments.slice(0, i).join('/');
+        if (made.has(dir)) continue;
+        made.add(dir);
+        lines.push(`mkdir -p "$dest"/${folderQuoted}/${segments.slice(0, i).map(shQuote).join('/')}`);
+      }
+      const target = `"$dest"/${folderQuoted}/${segments.map(shQuote).join('/')}`;
       lines.push(writeBytesLine(target, file.content_b64));
       lines.push(reportLine(`${folderName}/${file.filename}`, file.content_b64));
     }

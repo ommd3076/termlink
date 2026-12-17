@@ -119,3 +119,16 @@ export function sanitizePath(raw: string): SanitizeResult {
   }
   return { ok: true, name: path };
 }
+
+/**
+ * Splits a stored relative path into its segments for the script generators.
+ * Stored names were validated on write; this re-checks them so a bad row can
+ * never reach a generated script (it throws, and the pull fails with a 500).
+ */
+export function pathSegments(path: string): string[] {
+  const checked = sanitizePath(path);
+  if (!checked.ok || checked.name !== path) {
+    throw new Error(`unsafe relative path: ${JSON.stringify(path)}`);
+  }
+  return path.split('/');
+}

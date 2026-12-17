@@ -209,3 +209,53 @@ describe('shMenuScript', () => {
     expect(script).not.toContain('read -r');
   });
 });
+
+describe('shPullScript (folder paths)', () => {
+  const NESTED = [
+    { filename: 'app.js', content_b64: utf8ToB64('a'), size_bytes: 1 },
+    { filename: 'models/User.js', content_b64: utf8ToB64('b'), size_bytes: 1 },
+    { filename: 'middleware/authorize.js', content_b64: utf8ToB64('c'), size_bytes: 1 },
+    { filename: 'config/passport.js', content_b64: utf8ToB64('d'), size_bytes: 1 },
+  ];
+  const script = shPullScript(
+    mdOnlyPayload({ mode: 'dynamic-write', file_names: NESTED.map((f) => f.filename), file_count: 4, files: NESTED }),
+    OPTS,
+  );
+
+  it('creates each subfolder once with mkdir -p under the drop folder', () => {
+    expect(script).toContain(`mkdir -p "$dest"/'smoke-test-files'/'models'\n`);
+    expect(script).toContain(`mkdir -p "$dest"/'smoke-test-files'/'middleware'\n`);
+    expect(script).toContain(`mkdir -p "$dest"/'smoke-test-files'/'config'\n`);
+    expect(script.split(`'smoke-test-files'/'models'\n`).length - 1).toBe(1);
+  });
+
+  it('writes nested targets with a quoted segment for each folder level', () => {
+    expect(script).toContain(`> "$dest"/'smoke-test-files'/'models'/'User.js'`);
+    expect(script).toContain(`> "$dest"/'smoke-test-files'/'app.js'`);
+  });
+
+  it('reports relative paths with forward slashes', () => {
+    expect(script).toContain(`printf '  + %s  (%s bytes)\\n' 'smoke-test-files/models/User.js' 1`);
+  });
+
+  it('quotes segments so shell metacharacters that pass the rules stay literal', () => {
+    const quoted = shPullScript(
+      mdOnlyPayload({ mode: 'dynamic-write', file_names: ['x'], file_count: 1, files: [{ filename: 'a(1)/b+c@d.js', content_b64: utf8ToB64('x'), size_bytes: 1 }] }),
+      OPTS,
+    );
+    expect(quoted).toContain(`mkdir -p "$dest"/'smoke-test-files'/'a(1)'`);
+    expect(quoted).toContain(`> "$dest"/'smoke-test-files'/'a(1)'/'b+c@d.js'`);
+  });
+
+  it('rejects shell metacharacters before any script is generated', () => {
+    expect(() =>
+      shPullScript(mdOnlyPayload({ mode: 'dynamic-write', files: [{ filename: 'a$(id)/b.js', content_b64: utf8ToB64('x'), size_bytes: 1 }] }), OPTS),
+    ).toThrow(/unsafe relative path/);
+  });
+
+  it('refuses to generate a script for an unsafe stored path', () => {
+    expect(() =>
+      shPullScript(mdOnlyPayload({ mode: 'dynamic-write', files: [{ filename: '../x.js', content_b64: utf8ToB64('x'), size_bytes: 1 }] }), OPTS),
+    ).toThrow(/unsafe relative path/);
+  });
+});
