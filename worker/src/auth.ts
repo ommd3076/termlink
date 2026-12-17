@@ -1,5 +1,5 @@
 import type { Env } from './types';
-import { jsonError } from './http';
+import { apiError, jsonError } from './http';
 
 /**
  * Constant-time string comparison. Always walks the longer of the two inputs so
@@ -37,6 +37,16 @@ export function checkAdmin(request: Request, env: Pick<Env, 'ADMIN_KEY'>): Respo
     return jsonError(401, 'unauthorized');
   }
   return null;
+}
+
+/**
+ * CSRF guard for state-changing routes. The browser sends Origin on every same-site POST,
+ * DELETE and PATCH, so a request whose Origin is anything else (or missing) comes from a
+ * cross-site page and is refused. Returns an error Response, or null when the origin matches.
+ */
+export function checkSameOrigin(request: Request, url: URL): Response | null {
+  if (request.headers.get('origin') === url.origin) return null;
+  return apiError(403, 'forbidden', 'This request must come from the Termlink site.');
 }
 
 /** A signed-in account. Passkey sessions fill this in; until then nobody is signed in. */
