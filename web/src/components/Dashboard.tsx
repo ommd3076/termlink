@@ -4,6 +4,7 @@ import { SettingsProvider, useSettingsContext } from '../lib/SettingsContext';
 import { TelemetryProvider, useTelemetry } from '../lib/TelemetryContext';
 import { DropsProvider } from '../lib/DropsContext';
 import { StudioProvider } from '../lib/StudioContext';
+import { ToastProvider } from '../lib/ToastContext';
 import { Masthead } from './Masthead';
 import { CommandPill } from './CommandPill';
 import { ToggleSwitch } from './ToggleSwitch';
@@ -11,6 +12,7 @@ import { KpiGrid } from './KpiGrid';
 import { PullChart } from './PullChart';
 import { PullLedger } from './PullLedger';
 import { DropsIndex } from './DropsIndex';
+import { DropStudio } from './studio/DropStudio';
 import './Dashboard.css';
 
 export function Dashboard() {
@@ -18,9 +20,11 @@ export function Dashboard() {
     <SettingsProvider>
       <TelemetryProvider>
         <DropsProvider>
-          <StudioProvider>
-            <DashboardView />
-          </StudioProvider>
+          <ToastProvider>
+            <StudioProvider>
+              <DashboardView />
+            </StudioProvider>
+          </ToastProvider>
         </DropsProvider>
       </TelemetryProvider>
     </SettingsProvider>
@@ -111,6 +115,8 @@ function DashboardView() {
           <PullLedgerSection />
         </section>
       </main>
+
+      <DropStudio />
     </div>
   );
 }

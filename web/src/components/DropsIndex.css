@@ -16,6 +16,15 @@
   margin: 0;
 }
 
+.drops__head-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  margin-left: auto;
+}
+
 .drops__count {
   margin-left: var(--sp-1);
   color: var(--ink);
