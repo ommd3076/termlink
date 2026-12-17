@@ -98,6 +98,21 @@ export function createApi(key: string) {
       return r.drop;
     },
 
+    /** Asks the server for an unused numeric drop code. */
+    async newCode(): Promise<string> {
+      const r = await request<{ code: string }>(key, 'GET', '/api/admin/codes/new');
+      return r.code;
+    },
+
+    /**
+     * Creates a drop. Without `slug` the server issues a code. A taken slug
+     * rejects with a 409 ApiError.
+     */
+    async createDrop(input: DropInput & { slug?: string }): Promise<DropSummary> {
+      const r = await request<{ drop: DropSummary }>(key, 'POST', '/api/admin/drops', input);
+      return r.drop;
+    },
+
     async deleteDrop(slug: string): Promise<void> {
       await request<unknown>(key, 'DELETE', `/api/admin/drops/${encodeURIComponent(slug)}`);
     },
