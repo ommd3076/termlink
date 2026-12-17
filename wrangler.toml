@@ -6,8 +6,10 @@ compatibility_flags = ["nodejs_compat"]
 [assets]
 directory = "./dist"
 binding = "ASSETS"
-run_worker_first = true
-not_found_handling = "single-page-application"
+# Static pages never invoke the Worker. Everything else (drop codes, /app, /admin,
+# /api/*) does. Negative rules must start with "!/" and are served by the Asset Worker.
+run_worker_first = ["/*", "!/assets/*", "!/guides/*", "!/legal/*", "!/og/*", "!/*.*"]
+not_found_handling = "404-page"
 
 # Metadata and legacy file rows. Schema: migrations/ (wrangler d1 migrations apply).
 [[d1_databases]]
