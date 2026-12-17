@@ -1,3 +1,4 @@
+import React from 'react';
 import type { GuideSummary } from './types';
 import { SITE_NAME } from './config';
 

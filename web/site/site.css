@@ -276,6 +276,48 @@ details p {
   color: var(--ink-muted);
 }
 
+/* Landing */
+.hero {
+  padding-top: var(--sp-7);
+  padding-bottom: var(--sp-6);
+}
+
+.hero h1 {
+  font-size: var(--fs-28);
+  max-width: 620px;
+}
+
+.hero .lede {
+  margin-bottom: var(--sp-6);
+}
+
+.tool {
+  background: var(--surface);
+  border: var(--hairline);
+  border-radius: var(--radius-panel);
+  padding: var(--sp-5);
+  min-height: 200px;
+}
+
+.tool__fallback {
+  color: var(--ink-muted);
+  margin-bottom: 0;
+}
+
+.steps {
+  display: grid;
+  gap: var(--sp-3);
+  padding-left: 0;
+  list-style-position: inside;
+}
+
+@media (min-width: 720px) {
+  .steps {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--sp-6);
+  }
+}
+
 /* Mobile */
 @media (max-width: 640px) {
   main {

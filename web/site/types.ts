@@ -8,8 +8,8 @@ export interface PageMeta {
   description: string;
   /** Site-relative canonical path, for example "/guides/x/". */
   path: string;
-  /** JSON-LD objects emitted as separate script tags. */
-  jsonLd?: object[];
+  /** JSON-LD objects for this page, built from the canonical origin. */
+  jsonLd?: (origin: string) => object[];
   /** OG image path. Defaults to /og/default.png. */
   ogImage?: string;
   /** Set to true for pages that should not be indexed. */

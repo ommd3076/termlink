@@ -1,4 +1,5 @@
 /// <reference types="node" />
+import React from 'react';
 // Builds the static public site into dist/. Runs after `vite build`, which
 // produces dist/app.html and the SPA assets. Everything here is deterministic
 // for a given SITE_ORIGIN and build date.
