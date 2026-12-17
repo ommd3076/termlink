@@ -2,9 +2,9 @@
   margin: 0;
   padding: var(--sp-1) var(--sp-3);
   border: var(--hairline);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control);
   background: var(--forest-tint);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-12);
   color: var(--forest);
   white-space: nowrap;
 }
