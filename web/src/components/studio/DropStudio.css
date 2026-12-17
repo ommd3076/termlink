@@ -504,3 +504,32 @@
 .studio__confirm span {
   overflow-wrap: anywhere;
 }
+
+/* Code field: mono, large, with the regenerate control beside it. */
+.studio__code-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.studio__code-input,
+.studio__code {
+  font-size: var(--fs-18);
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+
+.studio__code-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.studio__code {
+  overflow-wrap: anywhere;
+}
+
+.studio__hint--muted {
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
