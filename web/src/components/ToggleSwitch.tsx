@@ -1,4 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import './ToggleSwitch.css';
 
 export type SwitchTone = 'forest' | 'slate' | 'amber';
@@ -6,12 +7,17 @@ export type SwitchTone = 'forest' | 'slate' | 'amber';
 export interface ToggleSwitchProps {
   id: string;
   label: string;
+  /** Shorter name used below 640px so the row stays on one line. */
+  shortLabel?: string;
   /** Plain-language explanation, read by screen readers through aria-describedby. */
   description: string;
   checked: boolean;
   onChange: (next: boolean) => void;
   onText: string;
   offText: string;
+  /** Shorter states used below 640px. */
+  onShort?: string;
+  offShort?: string;
   onTone: SwitchTone;
   offTone: SwitchTone;
   pending?: boolean;
@@ -35,11 +41,14 @@ const KNOB_TRAVEL = 16;
 export function ToggleSwitch({
   id,
   label,
+  shortLabel,
   description,
   checked,
   onChange,
   onText,
   offText,
+  onShort,
+  offShort,
   onTone,
   offTone,
   pending = false,
@@ -47,7 +56,9 @@ export function ToggleSwitch({
 }: ToggleSwitchProps) {
   const reduce = useReducedMotion();
   const tone = checked ? onTone : offTone;
-  const statusText = checked ? onText : offText;
+  const compact = useMediaQuery('(max-width: 639px)');
+  const shownLabel = compact && shortLabel ? shortLabel : label;
+  const statusText = compact ? (checked ? onShort ?? onText : offShort ?? offText) : checked ? onText : offText;
   const labelId = `${id}-label`;
   const descId = `${id}-desc`;
 
@@ -82,7 +93,7 @@ export function ToggleSwitch({
 
         <span className="toggle__text">
           <span id={labelId} className="toggle__label">
-            {label}
+            {shownLabel}
           </span>
           <span className="toggle__sep" aria-hidden="true">
             ·

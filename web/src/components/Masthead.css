@@ -53,8 +53,71 @@
   padding: var(--sp-2) var(--sp-3);
 }
 
+.masthead__signout {
+  min-height: 36px;
+  padding: var(--sp-2) var(--sp-3);
+  gap: var(--sp-2);
+}
+
+.masthead__signout svg {
+  display: none;
+}
+
+/* Phones: wordmark and icon-only sign out on row 1, the two switches on row 2. */
 @media (max-width: 639px) {
-  .masthead__host {
-    display: none;
+  .masthead {
+    height: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "brand signout"
+      "switches switches";
+    align-items: center;
+    gap: var(--sp-2) var(--sp-3);
+    padding: var(--sp-2) var(--sp-4);
+  }
+
+  .masthead__brand {
+    grid-area: brand;
+  }
+
+  .masthead__end {
+    display: contents;
+  }
+
+  .masthead__switches {
+    grid-area: switches;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-3);
+    width: 100%;
+  }
+
+  .masthead__switches > .toggle {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .masthead__signout {
+    grid-area: signout;
+    width: var(--icon-btn-size);
+    height: var(--icon-btn-size);
+    min-height: var(--icon-btn-size);
+    padding: 0;
+    justify-content: center;
+    color: var(--ink);
+  }
+
+  .masthead__signout svg {
+    display: block;
+  }
+
+  .masthead__signout-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 }

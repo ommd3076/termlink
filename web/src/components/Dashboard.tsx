@@ -42,11 +42,14 @@ function DashboardView() {
       <ToggleSwitch
         id="switch-dynamic-write"
         label="Dynamic writes"
+        shortLabel="Writes"
         description="When off, pulls write only .md. When on, files also go to ./<code>-files/."
         checked={settings.dynamic_write_enabled === '1'}
         onChange={() => void toggle('dynamic_write_enabled')}
         onText="Isolated files"
         offText="Markdown only"
+        onShort="Isolated"
+        offShort="MD only"
         onTone="forest"
         offTone="slate"
         pending={pendingKey === 'dynamic_write_enabled'}
@@ -54,6 +57,7 @@ function DashboardView() {
       <ToggleSwitch
         id="switch-public-pulls"
         label="Public access"
+        shortLabel="Public"
         description="When paused, every pull returns 'Transfers paused by host.'"
         checked={settings.public_pulls_enabled === '1'}
         onChange={() => void toggle('public_pulls_enabled')}
