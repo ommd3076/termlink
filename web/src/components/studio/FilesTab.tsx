@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { bytesToB64 } from '../../../../worker/src/base64';
 import { DropZone } from './DropZone';
+import { FileList } from './FileList';
 import { ingestDrop, type IncomingFile, type IngestState, type Rejection } from './ingest';
 import { nextFileId, type DraftFile, type StudioDraft } from './useStudioDraft';
 
@@ -73,6 +74,21 @@ export function FilesTab({ draft, setDraft }: FilesTabProps) {
     setNotices([]);
   };
 
+  const toggleFile = (id: string) => {
+    setDraft((d) => ({
+      ...d,
+      files: d.files.map((f) => (f.id === id ? { ...f, included: !f.included } : f)),
+    }));
+  };
+
+  const removeFile = (id: string) => {
+    setDraft((d) => ({ ...d, files: d.files.filter((f) => f.id !== id) }));
+  };
+
+  const setAllIncluded = (included: boolean) => {
+    setDraft((d) => ({ ...d, files: d.files.map((f) => ({ ...f, included })) }));
+  };
+
   const servedAs = `${draft.slug || '<slug>'}.md`;
 
   return (
@@ -107,6 +123,15 @@ export function FilesTab({ draft, setDraft }: FilesTabProps) {
 
       {draft.customMarkdown === null && draft.files.length === 0 && (
         <p className="studio__empty">No files yet.</p>
+      )}
+
+      {draft.files.length > 0 && (
+        <FileList
+          files={draft.files}
+          onToggle={toggleFile}
+          onRemove={removeFile}
+          onSetAll={setAllIncluded}
+        />
       )}
     </div>
   );
