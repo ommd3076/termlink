@@ -34,7 +34,31 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Origin-level commands: one muted line under the section header. */
+/* Origin-level commands: one muted line under the section header. On phones the
+   label takes its own line, then the command, copy icon and shell link share a row. */
+@media (max-width: 639px) {
+  .drops__cmdline-label {
+    flex: 1 1 100%;
+    white-space: normal;
+  }
+
+  .drops__cmdline-code {
+    flex: 1 1 0;
+    display: block;
+    overflow-x: auto;
+    text-overflow: clip;
+  }
+
+  .drops__cmdline .drops__sep {
+    display: none;
+  }
+
+  .drops__shell-copy {
+    flex: none;
+    white-space: nowrap;
+  }
+}
+
 .drops__cmdline {
   display: flex;
   flex-wrap: wrap;
@@ -155,13 +179,19 @@
   color: var(--ink-muted);
 }
 
+/* Phones: search takes the first line; the filter and the sort share the second.
+   The sort select shrinks and truncates its label rather than pushing the filter. */
 @media (max-width: 639px) {
   .drops__search {
     flex-basis: 100%;
   }
 
   .drops__sort {
-    margin-left: auto;
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 }
 
