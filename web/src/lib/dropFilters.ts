@@ -2,14 +2,24 @@ import type { DropSummary } from './types';
 
 export type DropFilter = 'all' | 'files' | 'markdown';
 export type DropSort = 'updated' | 'pulls' | 'size' | 'slug';
+export type OwnerFilter = 'all' | 'admin' | 'guest' | 'user';
 
 export interface DropView {
   query: string;
   filter: DropFilter;
   sort: DropSort;
+  /** Optional so views built before owners were listed keep working. */
+  owner?: OwnerFilter;
 }
 
-export const DEFAULT_DROP_VIEW: DropView = { query: '', filter: 'all', sort: 'updated' };
+export const DEFAULT_DROP_VIEW: DropView = { query: '', filter: 'all', sort: 'updated', owner: 'all' };
+
+/** Owner filter. Drops with no owner data match only "All". */
+export function matchesOwner(drop: DropSummary, owner: OwnerFilter = 'all'): boolean {
+  if (owner === 'all') return true;
+  const kind = owner === 'guest' ? 'guest' : owner === 'user' ? 'user' : 'admin';
+  return drop.owner_kind === kind;
+}
 
 /** Splits the free-text tags field on commas, dropping blanks. */
 export function tagList(tags: string): string[] {
@@ -66,7 +76,7 @@ export function searchRank(drop: DropSummary, query: string): number {
 export function applyDropView(drops: DropSummary[], view: DropView): DropSummary[] {
   const compare = COMPARATORS[view.sort];
   return drops
-    .filter((d) => matchesFilter(d, view.filter) && matchesQuery(d, view.query))
+    .filter((d) => matchesFilter(d, view.filter) && matchesQuery(d, view.query) && matchesOwner(d, view.owner))
     .sort(
       (a, b) =>
         searchRank(a, view.query) - searchRank(b, view.query) ||

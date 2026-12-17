@@ -2,10 +2,11 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { isUnauthorized } from './api';
 import { useApi } from './ApiContext';
 import { useTelemetry } from './TelemetryContext';
-import type { DropSummary } from './types';
+import type { DropPatch, DropSummary } from './types';
 
 export const DROPS_LOAD_ERROR_MESSAGE = "Couldn't load drops.";
 export const DROPS_DELETE_ERROR_MESSAGE = "Couldn't delete that drop. It's back in the list.";
+export const DROPS_UPDATE_ERROR_MESSAGE = "Couldn't save that change. The drop is back as it was.";
 const NOTICE_MS = 5000;
 
 export interface DropsState {
@@ -17,6 +18,8 @@ export interface DropsState {
   refresh: () => Promise<void>;
   /** Removes the row optimistically; restores it in place if the delete fails. */
   remove: (slug: string) => Promise<void>;
+  /** Applies a keep-forever or hide change in place; reverts it if the server refuses. */
+  update: (slug: string, patch: DropPatch) => Promise<void>;
 }
 
 const DropsContext = createContext<DropsState | null>(null);
@@ -96,8 +99,35 @@ export function DropsProvider({ children }: { children: ReactNode }) {
     [api, signOut, commit, telemetry],
   );
 
+  const update = useCallback(
+    async (slug: string, patch: DropPatch) => {
+      const current = dropsRef.current;
+      const before = current?.find((d) => d.slug === slug);
+      if (!current || !before) return;
+
+      const optimistic: DropSummary = { ...before, ...patch };
+      if (patch.keep_forever === true) optimistic.expires_at = null;
+      commit(current.map((d) => (d.slug === slug ? optimistic : d)));
+
+      try {
+        await api.patchDrop(slug, patch);
+        setError(null);
+        void refresh();
+      } catch (err: unknown) {
+        if (isUnauthorized(err)) {
+          signOut();
+          return;
+        }
+        const latest = dropsRef.current ?? [];
+        commit(latest.map((d) => (d.slug === slug ? before : d)));
+        setError(DROPS_UPDATE_ERROR_MESSAGE);
+      }
+    },
+    [api, signOut, commit, refresh],
+  );
+
   return (
-    <DropsContext.Provider value={{ drops, loading, error, refresh, remove }}>
+    <DropsContext.Provider value={{ drops, loading, error, refresh, remove, update }}>
       {children}
     </DropsContext.Provider>
   );

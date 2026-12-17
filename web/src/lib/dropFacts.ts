@@ -1,3 +1,4 @@
+import { describeAdminExpiry } from './countdown';
 import { formatBytes, formatRelative } from './format';
 import { tagList } from './dropFilters';
 import type { DropSummary } from './types';
@@ -16,6 +17,9 @@ export function dropFacts(drop: DropSummary, now: number = Math.floor(Date.now()
       : ['Markdown document'];
   parts.push(plural(drop.pull_count, 'pull', 'pulls'));
   parts.push(`updated ${formatRelative(drop.updated_at, now)}`);
+  if (drop.expires_at !== undefined || drop.keep_forever !== undefined) {
+    parts.push(describeAdminExpiry(drop.expires_at, drop.keep_forever, now));
+  }
   parts.push(...tagList(drop.tags));
   return parts.join(' · ');
 }

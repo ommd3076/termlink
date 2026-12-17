@@ -10,8 +10,9 @@ import {
   applyDropView,
   type DropFilter,
   type DropSort,
+  type OwnerFilter,
 } from '../lib/dropFilters';
-import type { DropDetail, DropSummary } from '../lib/types';
+import type { DropDetail, DropPatch, DropSummary, OwnerKind } from '../lib/types';
 import { CopyButton, writeClipboard } from './CopyButton';
 import { Icon } from './ui/Icon';
 import { Menu, type MenuEntry } from './ui/Menu';
@@ -29,6 +30,15 @@ const FILTERS: { id: DropFilter; label: string }[] = [
   { id: 'markdown', label: 'Markdown' },
 ];
 
+const OWNERS: { id: OwnerFilter; label: string }[] = [
+  { id: 'all', label: 'All owners' },
+  { id: 'admin', label: 'Admin' },
+  { id: 'guest', label: 'Guests' },
+  { id: 'user', label: 'Users' },
+];
+
+const OWNER_LABEL: Record<OwnerKind, string> = { admin: 'Admin', user: 'User', guest: 'Guest' };
+
 const SORTS: { id: DropSort; label: string }[] = [
   { id: 'updated', label: 'Recently updated' },
   { id: 'pulls', label: 'Most pulled' },
@@ -37,18 +47,19 @@ const SORTS: { id: DropSort; label: string }[] = [
 ];
 
 export function DropsIndex() {
-  const { drops, loading, error, refresh, remove } = useDrops();
+  const { drops, loading, error, refresh, remove, update } = useDrops();
   const { openStudio } = useStudio();
   const reduce = useReducedMotion();
 
   const [query, setQuery] = useState(DEFAULT_DROP_VIEW.query);
   const [filter, setFilter] = useState<DropFilter>(DEFAULT_DROP_VIEW.filter);
   const [sort, setSort] = useState<DropSort>(DEFAULT_DROP_VIEW.sort);
+  const [owner, setOwner] = useState<OwnerFilter>(DEFAULT_DROP_VIEW.owner ?? 'all');
   const debouncedQuery = useDebouncedValue(query, SEARCH_DEBOUNCE_MS);
 
   const visible = useMemo(
-    () => (drops ? applyDropView(drops, { query: debouncedQuery, filter, sort }) : null),
-    [drops, debouncedQuery, filter, sort],
+    () => (drops ? applyDropView(drops, { query: debouncedQuery, filter, sort, owner }) : null),
+    [drops, debouncedQuery, filter, sort, owner],
   );
 
   const total = drops?.length ?? null;
@@ -138,6 +149,22 @@ export function DropsIndex() {
             })}
           </div>
 
+          <label className="visually-hidden" htmlFor="drops-owner">
+            Filter by owner
+          </label>
+          <select
+            id="drops-owner"
+            className="drops__sort"
+            value={owner}
+            onChange={(e) => setOwner(e.target.value as OwnerFilter)}
+          >
+            {OWNERS.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+
           <label className="visually-hidden" htmlFor="drops-sort">
             Sort drops
           </label>
@@ -166,6 +193,7 @@ export function DropsIndex() {
         onNew={() => openStudio()}
         onClear={clearView}
         onRemove={(slug) => void remove(slug)}
+        onUpdate={(slug, patch) => void update(slug, patch)}
       />
     </section>
   );
@@ -220,9 +248,10 @@ interface DropsBodyProps {
   onNew: () => void;
   onClear: () => void;
   onRemove: (slug: string) => void;
+  onUpdate: (slug: string, patch: DropPatch) => void;
 }
 
-function DropsBody({ drops, visible, loading, error, query, onRetry, onNew, onClear, onRemove }: DropsBodyProps) {
+function DropsBody({ drops, visible, loading, error, query, onRetry, onNew, onClear, onRemove, onUpdate }: DropsBodyProps) {
   if (drops === null) {
     if (error) {
       return (
@@ -261,7 +290,7 @@ function DropsBody({ drops, visible, loading, error, query, onRetry, onNew, onCl
     );
   }
 
-  return <DropsList rows={visible} onRemove={onRemove} />;
+  return <DropsList rows={visible} onRemove={onRemove} onUpdate={onUpdate} />;
 }
 
 function DropsSkeleton() {
@@ -280,9 +309,10 @@ function DropsSkeleton() {
 interface DropsListProps {
   rows: DropSummary[];
   onRemove: (slug: string) => void;
+  onUpdate: (slug: string, patch: DropPatch) => void;
 }
 
-function DropsList({ rows, onRemove }: DropsListProps) {
+function DropsList({ rows, onRemove, onUpdate }: DropsListProps) {
   const [inspectSlug, setInspectSlug] = useState<string | null>(null);
   const [confirmSlug, setConfirmSlug] = useState<string | null>(null);
   const detailCache = useRef(new Map<string, DropDetail>()).current;
@@ -304,6 +334,7 @@ function DropsList({ rows, onRemove }: DropsListProps) {
               setConfirmSlug(null);
               onRemove(drop.slug);
             }}
+            onUpdate={(patch) => onUpdate(drop.slug, patch)}
           />
         ))}
       </AnimatePresence>
@@ -323,6 +354,7 @@ interface DropRowProps {
   onAskDelete: () => void;
   onCancelDelete: () => void;
   onConfirmDelete: () => void;
+  onUpdate: (patch: DropPatch) => void;
 }
 
 function DropRow({
@@ -334,6 +366,7 @@ function DropRow({
   onAskDelete,
   onCancelDelete,
   onConfirmDelete,
+  onUpdate,
 }: DropRowProps) {
   const reduce = useReducedMotion();
   const { openStudio } = useStudio();
@@ -357,6 +390,12 @@ function DropRow({
     },
     { id: 'inspect', label: inspecting ? 'Hide details' : 'Inspect', icon: 'eye', onSelect: onToggleInspect },
     { id: 'edit', label: 'Edit', icon: 'edit', onSelect: () => openStudio(drop.slug) },
+    {
+      id: 'keep',
+      label: drop.keep_forever ? 'Allow expiry' : 'Keep forever',
+      onSelect: () => onUpdate({ keep_forever: !drop.keep_forever }),
+    },
+    { id: 'hide', label: drop.hidden ? 'Unhide' : 'Hide', icon: 'eye', onSelect: () => onUpdate({ hidden: !drop.hidden }) },
     { kind: 'separator', id: 'sep' },
     { id: 'delete', label: 'Delete', icon: 'trash', tone: 'danger', onSelect: onAskDelete },
   ];
@@ -390,6 +429,8 @@ function DropRow({
         >
           <span className="drops__line">
             <span className="drops__code mono">{drop.slug}</span>
+            {drop.owner_kind && <span className="drops__owner">{OWNER_LABEL[drop.owner_kind]}</span>}
+            {drop.hidden && <span className="drops__hidden">Hidden</span>}
             {drop.title && <span className="drops__title">{drop.title}</span>}
           </span>
           <span className="drops__facts">{facts}</span>

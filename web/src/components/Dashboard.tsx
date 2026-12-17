@@ -8,6 +8,8 @@ import { Masthead } from './Masthead';
 import { ToggleSwitch } from './ToggleSwitch';
 import { DropsIndex } from './DropsIndex';
 import { ActivitySection } from './activity/ActivitySection';
+import { UsageLine } from './usage/UsageLine';
+import { ReportsSection } from './reports/ReportsSection';
 import { DropStudio } from './studio/DropStudio';
 import './Dashboard.css';
 
@@ -109,8 +111,10 @@ function DashboardView() {
       </AnimatePresence>
 
       <main className="dash__main">
+        <UsageLine />
         <DropsIndex />
         <ActivitySection />
+        <ReportsSection />
       </main>
 
       <DropStudio />
