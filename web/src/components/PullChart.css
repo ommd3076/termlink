@@ -13,35 +13,38 @@
   gap: var(--sp-3);
 }
 
+/* Quiet segmented control: no box, the active segment is a faint tint. */
 .pull-chart__filters {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 2px;
-  padding: 2px;
-  background: var(--surface);
-  border: var(--hairline);
-  border-radius: var(--radius-control);
+  gap: var(--sp-1);
 }
 
 .pull-chart__filter {
   position: relative;
   min-height: 32px;
   padding: 0 var(--sp-3);
-  border-radius: 3px;
-  font-size: var(--fs-12);
+  border-radius: var(--radius-control);
+  font-family: var(--font-sans);
+  font-size: var(--fs-13);
+  color: var(--ink-muted);
+}
+
+.pull-chart__filter:hover {
   color: var(--ink);
 }
 
 .pull-chart__filter.is-active {
-  color: var(--paper);
+  color: var(--ink);
+  font-weight: 500;
 }
 
 .pull-chart__thumb {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: var(--ink);
-  border-radius: 3px;
+  background: var(--hover-tint);
+  border-radius: var(--radius-control);
 }
 
 .pull-chart__filter-text {
@@ -56,7 +59,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: var(--fs-12);
+  font-size: var(--fs-13);
   color: var(--ink-muted);
 }
 

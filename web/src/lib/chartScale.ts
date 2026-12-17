@@ -30,3 +30,11 @@ export function niceMax(n: number): number {
 export function ticks(max: number, count: number = GRID_LINES): number[] {
   return Array.from({ length: count + 1 }, (_, i) => (max * i) / count);
 }
+
+/**
+ * Left or top edge for a tooltip of `size` anchored at `value`, kept inside
+ * [0, bound] so it never spills out of the plot.
+ */
+export function clampToBounds(value: number, size: number, bound: number): number {
+  return Math.min(Math.max(value, 0), Math.max(0, bound - size));
+}

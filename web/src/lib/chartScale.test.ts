@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { niceMax, ticks } from './chartScale';
+import { clampToBounds, niceMax, ticks } from './chartScale';
 
 describe('niceMax', () => {
   it('never drops below the minimum of 4', () => {
@@ -33,5 +33,20 @@ describe('ticks', () => {
   it('returns five evenly spaced integers from zero to max', () => {
     expect(ticks(8)).toEqual([0, 2, 4, 6, 8]);
     expect(ticks(20)).toEqual([0, 5, 10, 15, 20]);
+  });
+});
+
+describe('clampToBounds', () => {
+  it('keeps a tooltip inside the plot at both edges', () => {
+    expect(clampToBounds(-20, 156, 600)).toBe(0);
+    expect(clampToBounds(580, 156, 600)).toBe(444);
+  });
+
+  it('leaves an in-bounds tooltip where it is', () => {
+    expect(clampToBounds(100, 156, 600)).toBe(100);
+  });
+
+  it('pins to zero when the tooltip is larger than the plot', () => {
+    expect(clampToBounds(30, 112, 80)).toBe(0);
   });
 });
