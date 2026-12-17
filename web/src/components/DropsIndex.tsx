@@ -33,7 +33,7 @@ const SORTS: { id: DropSort; label: string }[] = [
   { id: 'updated', label: 'Recently updated' },
   { id: 'pulls', label: 'Most pulled' },
   { id: 'size', label: 'Largest' },
-  { id: 'slug', label: 'Slug A–Z' },
+  { id: 'slug', label: 'Code' },
 ];
 
 export function DropsIndex() {
@@ -108,7 +108,7 @@ export function DropsIndex() {
             id="drops-search"
             type="search"
             className="drops__search"
-            placeholder="Search slug, title or tag"
+            placeholder="Search by code, title or tag"
             autoComplete="off"
             value={query}
             onChange={(e) => setQuery(e.target.value)}

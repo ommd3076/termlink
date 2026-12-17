@@ -93,17 +93,25 @@
   color: var(--amber);
 }
 
-/* Toolbar: search, segmented filter, sort */
+/* Toolbar: one line. Under 640px the search takes the first line and the
+   filter and sort share the second. */
 .drops__toolbar {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--sp-2);
-  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
+}
+
+.drops__search {
+  flex: 1 1 220px;
+  min-width: 0;
+  font-size: var(--fs-13);
 }
 
 .drops__segment {
   display: inline-flex;
-  justify-self: start;
+  flex: none;
   max-width: 100%;
   gap: 2px;
   padding: 2px;
@@ -114,11 +122,12 @@
 
 .drops__seg {
   position: relative;
-  min-height: 32px;
+  isolation: isolate;
+  min-height: 30px;
   padding: 0 var(--sp-3);
-  font-size: var(--fs-12);
+  font-size: var(--fs-13);
   color: var(--ink-muted);
-  border-radius: 3px;
+  border-radius: 4px;
 }
 
 .drops__seg[aria-pressed="true"] {
@@ -128,18 +137,34 @@
 .drops__seg-indicator {
   position: absolute;
   inset: 0;
-  background: var(--paper);
-  border-radius: 3px;
+  background: color-mix(in srgb, var(--ink) 7%, var(--surface));
+  border-radius: 4px;
+  z-index: -1;
 }
 
 .drops__seg-text {
   position: relative;
-  z-index: 1;
 }
 
 .drops__sort {
-  min-width: 0;
+  flex: none;
+  width: auto;
+  min-height: 34px;
+  padding-right: var(--sp-6);
+  font-size: var(--fs-13);
+  color: var(--ink-muted);
 }
+
+@media (max-width: 639px) {
+  .drops__search {
+    flex-basis: 100%;
+  }
+
+  .drops__sort {
+    margin-left: auto;
+  }
+}
+
 
 
 .drops__act {
