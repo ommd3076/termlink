@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countWord, lastPullLabel } from './activity';
+import { clientWord, countWord, lastPullLabel, modeWord } from './activity';
 import type { PullLog } from './types';
 
 const now = 1_800_000_000;
@@ -23,5 +23,19 @@ describe('lastPullLabel', () => {
 
   it('reads the newest pull, which is first in the list', () => {
     expect(lastPullLabel([pull(2, now - 120), pull(1, now - 3600)], now)).toBe('2m ago');
+  });
+});
+
+describe('modeWord and clientWord', () => {
+  it('names the served mode the way the switch does', () => {
+    expect(modeWord('md-only')).toBe('Markdown only');
+    expect(modeWord('dynamic-write')).toBe('Isolated');
+  });
+
+  it('names each client', () => {
+    expect(clientWord('powershell')).toBe('PowerShell');
+    expect(clientWord('sh')).toBe('Shell');
+    expect(clientWord('md')).toBe('Markdown');
+    expect(clientWord('api')).toBe('API');
   });
 });
