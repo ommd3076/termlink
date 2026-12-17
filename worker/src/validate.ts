@@ -1,5 +1,5 @@
 import { b64ToBytes, decodedLength, isValidB64, looksBinary } from './base64';
-import { sanitizeFilename } from './sanitize';
+import { sanitizeFilename, sanitizePath } from './sanitize';
 import type { DropFileRow, NormalizedDropInput } from './types';
 
 export const LIMITS = {
@@ -19,6 +19,25 @@ function fail(error: string): NormalizeResult {
 
 function isPlainObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+/**
+ * A file entry names itself with `path` (relative folder path, preferred) or the
+ * legacy flat `filename`. The legacy key stays limited to one flat name.
+ */
+function sanitizeEntryName(raw: Record<string, unknown>, label: string): { ok: true; name: string } | { ok: false; error: string } {
+  if (raw.path !== undefined) {
+    if (typeof raw.path !== 'string') return { ok: false, error: `${label}.path must be a string` };
+    const checked = sanitizePath(raw.path);
+    if (!checked.ok) return { ok: false, error: `${label}: ${checked.error}` };
+    return { ok: true, name: checked.name };
+  }
+  if (typeof raw.filename !== 'string') {
+    return { ok: false, error: `${label}.filename is required and must be a string` };
+  }
+  const checked = sanitizeFilename(raw.filename);
+  if (!checked.ok) return { ok: false, error: `${label}: ${checked.error}` };
+  return { ok: true, name: checked.name };
 }
 
 function normalizeTags(raw: unknown): { ok: true; value: string } | { ok: false; error: string } {
@@ -91,16 +110,18 @@ export function normalizeDropInput(body: unknown): NormalizeResult {
       return fail(`${label} must be an object`);
     }
 
-    if (typeof raw.filename !== 'string') {
-      return fail(`${label}.filename is required and must be a string`);
-    }
-    const name = sanitizeFilename(raw.filename);
+    const name = sanitizeEntryName(raw, label);
     if (!name.ok) {
-      return fail(`${label}: ${name.error}`);
+      return fail(name.error);
     }
     const folded = name.name.toLowerCase();
     if (seenNames.has(folded)) {
       return fail(`${label}: duplicate filename "${name.name}" (names are case-insensitive)`);
+    }
+    for (const other of seenNames) {
+      if (folded.startsWith(`${other}/`) || other.startsWith(`${folded}/`)) {
+        return fail(`${label}: "${name.name}" conflicts with "${other}" (a file and a folder cannot share a name)`);
+      }
     }
     seenNames.add(folded);
 

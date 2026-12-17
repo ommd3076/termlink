@@ -218,3 +218,59 @@ describe('normalizeDropInput: emptiness', () => {
     expectError({ title: 'Blank md', custom_markdown: '   ', files: [] }, 'a drop needs at least one file or markdown');
   });
 });
+
+describe('normalizeDropInput: folder paths', () => {
+  it('stores the full path in the filename column when path is given', () => {
+    const res = normalizeDropInput(base({ files: [{ path: 'models/User.js', content_b64: APP_JS }] }));
+    expect(res.ok && res.value.files[0]?.filename).toBe('models/User.js');
+  });
+
+  it('prefers path over the legacy filename key when both are sent', () => {
+    const res = normalizeDropInput(base({ files: [{ path: 'config/passport.js', filename: 'ignored.js', content_b64: APP_JS }] }));
+    expect(res.ok && res.value.files[0]?.filename).toBe('config/passport.js');
+  });
+
+  it('keeps the legacy filename key flat', () => {
+    expectError(base({ files: [{ filename: 'models/User.js', content_b64: APP_JS }] }), 'invalid filename "models/User.js"');
+  });
+
+  it('rejects traversal and absolute paths through path', () => {
+    expectError(base({ files: [{ path: '../x', content_b64: APP_JS }] }), 'files[0]: invalid path "../x"');
+    expectError(base({ files: [{ path: '/etc/passwd', content_b64: APP_JS }] }), 'files[0]: invalid path "/etc/passwd"');
+    expectError(base({ files: [{ path: 'C:/x', content_b64: APP_JS }] }), 'files[0]: invalid path "C:/x"');
+  });
+
+  it('rejects a non-string path', () => {
+    expectError(base({ files: [{ path: 3, content_b64: APP_JS }] }), 'files[0].path must be a string');
+  });
+
+  it('detects duplicates on the full path case-insensitively', () => {
+    expectError(
+      base({ files: [{ path: 'Models/User.js', content_b64: APP_JS }, { path: 'models/user.js', content_b64: USERS_JS }] }),
+      'duplicate filename "models/user.js"',
+    );
+  });
+
+  it('treats the same basename in different folders as distinct', () => {
+    const res = normalizeDropInput(
+      base({ files: [{ path: 'a/index.js', content_b64: APP_JS }, { path: 'b/index.js', content_b64: USERS_JS }, { path: 'index.js', content_b64: APP_JS }] }),
+    );
+    expect(res.ok && res.value.files.map((f) => f.filename)).toEqual(['a/index.js', 'b/index.js', 'index.js']);
+  });
+
+  it('rejects a file and a folder that share a name', () => {
+    expectError(
+      base({ files: [{ path: 'models', content_b64: APP_JS }, { path: 'models/User.js', content_b64: USERS_JS }] }),
+      'conflicts with "models"',
+    );
+    expectError(
+      base({ files: [{ path: 'models/User.js', content_b64: USERS_JS }, { path: 'Models', content_b64: APP_JS }] }),
+      'conflicts with "models/user.js"',
+    );
+  });
+
+  it('does not treat a shared prefix without a slash as a conflict', () => {
+    const res = normalizeDropInput(base({ files: [{ path: 'app', content_b64: APP_JS }, { path: 'app.js', content_b64: USERS_JS }] }));
+    expect(res.ok).toBe(true);
+  });
+});

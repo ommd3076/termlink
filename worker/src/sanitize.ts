@@ -67,3 +67,55 @@ export function sanitizeFilename(raw: string): SanitizeResult {
   }
   return { ok: true, name };
 }
+
+export const PATH_LIMITS = {
+  maxDepth: 5,
+  maxLength: 200,
+} as const;
+
+/**
+ * Validates a relative folder path such as `models/User.js`. Each segment must
+ * pass the filename rules. Absolute paths, drive letters, backslashes, empty,
+ * `.` and `..` segments, and paths over the depth or length limit are rejected.
+ * The returned `name` is the path as given (after trimming the outer spaces).
+ */
+export function sanitizePath(raw: string): SanitizeResult {
+  const path = raw.trim();
+  if (path.length === 0) {
+    return { ok: false, error: 'invalid path: path is empty' };
+  }
+  if (path.startsWith('/')) {
+    return { ok: false, error: `invalid path "${raw}": absolute paths are not allowed` };
+  }
+  if (path.includes('\\')) {
+    return { ok: false, error: `invalid path "${raw}": backslashes are not allowed, use /` };
+  }
+  if (path.includes(':')) {
+    return { ok: false, error: `invalid path "${raw}": colons are not allowed` };
+  }
+  if (path.length > PATH_LIMITS.maxLength) {
+    return { ok: false, error: `invalid path "${raw}": at most ${PATH_LIMITS.maxLength} characters` };
+  }
+
+  const segments = path.split('/');
+  if (segments.length > PATH_LIMITS.maxDepth) {
+    return { ok: false, error: `invalid path "${raw}": at most ${PATH_LIMITS.maxDepth} folder levels` };
+  }
+  for (const segment of segments) {
+    if (segment.length === 0) {
+      return { ok: false, error: `invalid path "${raw}": empty segments are not allowed` };
+    }
+    if (segment === '.' || segment === '..') {
+      return { ok: false, error: `invalid path "${raw}": "." and ".." segments are not allowed` };
+    }
+    const checked = sanitizeFilename(segment);
+    if (!checked.ok) {
+      const reason = checked.error.slice(checked.error.indexOf(': ') + 2);
+      return { ok: false, error: `invalid path "${raw}": segment "${segment}": ${reason}` };
+    }
+    if (checked.name !== segment) {
+      return { ok: false, error: `invalid path "${raw}": segments cannot start or end with spaces` };
+    }
+  }
+  return { ok: true, name: path };
+}
