@@ -9,6 +9,7 @@ import { useToast } from '../../lib/ToastContext';
 import { formatBytes } from '../../lib/format';
 import type { DropInput } from '../../lib/types';
 import { isValidSlug } from '../../../../worker/src/sanitize';
+import { Icon } from '../ui/Icon';
 import { BundlePreview } from './BundlePreview';
 import { FilesTab } from './FilesTab';
 import { useStudioDraft, type StudioDraft } from './useStudioDraft';
@@ -238,7 +239,7 @@ function StudioPanel({ editingSlug, onClose }: StudioPanelProps) {
             </h2>
           </div>
           <button type="button" className="icon-btn studio__close" aria-label="Close drop studio" onClick={requestClose}>
-            <span aria-hidden="true">×</span>
+            <Icon name="close" />
           </button>
         </header>
 

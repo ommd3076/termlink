@@ -1,0 +1,64 @@
+/* Overflow menu. Portaled to document.body and fixed to the viewport. The
+   only shadow besides the drawer; it sits above the drawer's z-index. */
+.menu {
+  position: fixed;
+  z-index: 70;
+  display: grid;
+  box-sizing: border-box;
+  width: 200px;
+  max-width: calc(100vw - 16px);
+  padding: var(--sp-1);
+  background: var(--surface);
+  border: var(--hairline);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-overlay);
+  transform-origin: top right;
+}
+
+.menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 100%;
+  min-height: 36px;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius-control);
+  font-size: var(--fs-14);
+  color: var(--ink);
+  text-align: left;
+}
+
+.menu__item:hover:not(:disabled),
+.menu__item:focus-visible {
+  background: var(--hover-tint);
+}
+
+.menu__item:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.menu__item:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.menu__item svg {
+  flex: none;
+  color: var(--ink-muted);
+}
+
+.menu__item--danger,
+.menu__item--danger svg {
+  color: var(--amber);
+}
+
+.menu__label {
+  min-width: 0;
+}
+
+.menu__sep {
+  height: 1px;
+  margin: var(--sp-1) var(--sp-2);
+  background: var(--hairline-color);
+}

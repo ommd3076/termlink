@@ -1,5 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { formatBytes } from '../../lib/format';
+import { Icon } from '../ui/Icon';
 import type { DraftFile } from './useStudioDraft';
 
 export interface FileListProps {
@@ -91,7 +92,7 @@ export function FileList({ files, onToggle, onRemove, onSetAll, onEdit, editingI
                 aria-label={`Remove ${f.filename}`}
                 onClick={() => onRemove(f.id)}
               >
-                <span aria-hidden="true">×</span>
+                <Icon name="close" />
               </button>
             </motion.li>
           ))}

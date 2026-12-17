@@ -50,8 +50,10 @@
   height: 16px;
 }
 
-.copy-btn__icon svg {
+.copy-btn__glyph {
   grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
 }
 
 .copy-btn__label {
