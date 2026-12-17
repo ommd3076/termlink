@@ -71,4 +71,45 @@ describe('handleAdmin', () => {
     const res = await call('/api/admin/settings', { method: 'PATCH', body: JSON.stringify({ bogus: '1' }) });
     expect(res.status).toBe(400);
   });
+
+  it('returns 400 for an invalid drop slug', async () => {
+    const res = await call('/api/admin/drops/Bad%20Slug');
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: 'invalid slug' });
+  });
+
+  it('returns 400 for a malformed percent-encoding in the slug', async () => {
+    expect((await call('/api/admin/drops/%E0%A4%A')).status).toBe(400);
+  });
+
+  it('returns 405 with Allow for an unsupported method on a drop', async () => {
+    const res = await call('/api/admin/drops/smoke-test', { method: 'POST' });
+    expect(res.status).toBe(405);
+    expect(res.headers.get('allow')).toBe('GET, PUT, DELETE');
+  });
+
+  it('returns 405 for a wrong method on the drops list and pull-logs', async () => {
+    expect((await call('/api/admin/drops', { method: 'POST' })).headers.get('allow')).toBe('GET');
+    expect((await call('/api/admin/pull-logs', { method: 'GET' })).headers.get('allow')).toBe('DELETE');
+  });
+
+  it('returns 400 when pull-logs is called without a valid slug', async () => {
+    expect((await call('/api/admin/pull-logs?slug=Bad', { method: 'DELETE' })).status).toBe(400);
+    expect((await call('/api/admin/pull-logs', { method: 'DELETE' })).status).toBe(400);
+  });
+
+  it('returns 413 when the declared Content-Length exceeds 12 MiB', async () => {
+    const res = await call('/api/admin/drops/smoke-test', {
+      method: 'PUT',
+      headers: { 'content-length': String(12 * 1024 * 1024 + 1) },
+      body: '{}',
+    });
+    expect(res.status).toBe(413);
+  });
+
+  it('returns 400 for a PUT body that is not valid JSON', async () => {
+    const res = await call('/api/admin/drops/smoke-test', { method: 'PUT', body: '{bad' });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: 'invalid JSON' });
+  });
 });
