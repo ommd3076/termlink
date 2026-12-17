@@ -106,6 +106,21 @@ When a `*.njsproj` sits directly in the destination folder, the PowerShell pull 
 
 With `wrangler dev` running and `ADMIN_KEY=dev-key` in `.dev.vars`, run `scripts/smoke-local.sh [URL]` (default `http://127.0.0.1:8787`). It seeds a `smoke-test` drop, exercises every pull route, the paused switch and the dynamic switch, and removes the drop when it finishes.
 
+## Web screens
+
+The SPA serves four screens from `dist/app.html`, chosen by pathname (`web/src/lib/route.ts`):
+
+| Path | Screen |
+| --- | --- |
+| `/app`, `/app/*` | Signed-in home: passkey sign-in or account creation, the upload tool, and your drops |
+| `/admin`, `/admin/*` | Control room behind the admin key: usage line, drops with owner and hidden state, Reports |
+| `/<code>` (digits) | Public drop page: files, the three pull commands, Markdown copy, report, and delete for the owner or the guest who made it |
+| anything else | Not found |
+
+Passkeys use WebAuthn through `@simplewebauthn/browser`. Creating an account calls `POST /api/auth/register/options`, runs the browser prompt, and posts the credential to `POST /api/auth/register/verify`. Signing in does the same with `/api/auth/login/options` and `/api/auth/login/verify`. The server sets the `tl_session` cookie.
+
+Admin moderation uses `PATCH /api/admin/drops/:slug` for keep-forever and hidden, and `GET`/`DELETE /api/admin/reports` for the Reports section. The usage line reads `GET /api/admin/usage`.
+
 ## Project layout
 
 - `worker/`: Worker source (`worker/src`) and tests (`worker/test`)
@@ -127,7 +142,7 @@ npm run db:local
 npm run dev
 ```
 
-`npm run dev:web` starts the Vite dev server for the SPA (open `/app.html`), proxying `/api` to the Worker on port 8787.
+`npm run dev:web` starts the Vite dev server for the SPA. Open `/app.html` for the signed-in home. `/admin` and `/<code>` are served by the Worker from the built shell, so use `npm run build` with `wrangler dev` for those. The dev server proxies `/api` to the Worker on port 8787.
 
 `npm run build` runs `vite build` and then `tsx scripts/build-site.tsx`. The public site reads two build-time settings:
 
