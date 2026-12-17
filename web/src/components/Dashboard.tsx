@@ -2,19 +2,26 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { SettingsProvider, useSettingsContext } from '../lib/SettingsContext';
 import { TelemetryProvider, useTelemetry } from '../lib/TelemetryContext';
+import { DropsProvider } from '../lib/DropsContext';
+import { StudioProvider } from '../lib/StudioContext';
 import { Masthead } from './Masthead';
 import { CommandPill } from './CommandPill';
 import { ToggleSwitch } from './ToggleSwitch';
 import { KpiGrid } from './KpiGrid';
 import { PullChart } from './PullChart';
 import { PullLedger } from './PullLedger';
+import { DropsIndex } from './DropsIndex';
 import './Dashboard.css';
 
 export function Dashboard() {
   return (
     <SettingsProvider>
       <TelemetryProvider>
-        <DashboardView />
+        <DropsProvider>
+          <StudioProvider>
+            <DashboardView />
+          </StudioProvider>
+        </DropsProvider>
       </TelemetryProvider>
     </SettingsProvider>
   );
@@ -94,6 +101,8 @@ function DashboardView() {
           </h2>
           <PullChartSection />
         </section>
+
+        <DropsIndex />
 
         <section className="dash__section" aria-labelledby="dash-ledger">
           <h2 id="dash-ledger" className="label">
