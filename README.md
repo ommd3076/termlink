@@ -105,21 +105,21 @@ npm run dev
 
 ## Live deployment
 
-Live at **https://termlink.cerenetics-om.workers.dev**
+Live at **https://termlink.tlnk.workers.dev**
 
 Pull from Windows PowerShell:
 
 ```powershell
-irm https://termlink.cerenetics-om.workers.dev/<code> | iex
+irm https://termlink.tlnk.workers.dev/<code> | iex
 ```
 
 Pull from any POSIX shell:
 
 ```sh
-curl -sL https://termlink.cerenetics-om.workers.dev/<code>/sh | sh
+curl -sL https://termlink.tlnk.workers.dev/<code>/sh | sh
 ```
 
-Open the menu for every live drop: `irm https://termlink.cerenetics-om.workers.dev | iex` (PowerShell) or `curl -sL https://termlink.cerenetics-om.workers.dev | sh` (POSIX).
+Open the menu for every live drop: `irm https://termlink.tlnk.workers.dev | iex` (PowerShell) or `curl -sL https://termlink.tlnk.workers.dev | sh` (POSIX).
 
 ### Deploy steps
 
@@ -141,7 +141,7 @@ Generate `ADMIN_KEY` with `node -e "console.log(require('crypto').randomBytes(16
 `scripts/verify-live.mjs` runs end-to-end checks against a deployment and needs no dependencies (Node 20+):
 
 ```sh
-ADMIN_KEY="$(cat <path-to-key-file>)" node scripts/verify-live.mjs https://termlink.cerenetics-om.workers.dev
+ADMIN_KEY="$(cat <path-to-key-file>)" node scripts/verify-live.mjs https://termlink.tlnk.workers.dev
 ```
 
 It prints a PASS/FAIL table, exits non-zero on any failure, and removes its own drop and pull logs afterwards. It also restores both host switches to their original values. Set `KEEP=1` to leave the test drop in place for a manual terminal check.
