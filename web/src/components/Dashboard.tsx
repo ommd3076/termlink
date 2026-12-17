@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { SettingsProvider, useSettingsContext } from '../lib/SettingsContext';
 import { Masthead } from './Masthead';
+import { CommandPill } from './CommandPill';
 import { ToggleSwitch } from './ToggleSwitch';
 import './Dashboard.css';
 
@@ -51,7 +52,7 @@ function DashboardView() {
 
   return (
     <div className="dash">
-      <Masthead switches={switches} />
+      <Masthead command={<CommandPill />} switches={switches} />
 
       <AnimatePresence initial={false}>
         {error && (
