@@ -1,0 +1,25 @@
+.dash {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.dash__main {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--sp-6);
+  display: grid;
+  gap: var(--sp-6);
+}
+
+.dash__section {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+@media (max-width: 759px) {
+  .dash__main {
+    padding: var(--sp-4);
+  }
+}
