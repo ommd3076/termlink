@@ -40,10 +40,11 @@ function DashboardView() {
     <>
       <ToggleSwitch
         id="switch-dynamic-write"
-        label="Dynamic file writing"
+        label="Dynamic writes"
+        description="When off, pulls write only .md. When on, files also go to ./<code>-files/."
         checked={settings.dynamic_write_enabled === '1'}
         onChange={() => void toggle('dynamic_write_enabled')}
-        onText="Dynamic writes on"
+        onText="Isolated files"
         offText="Markdown only"
         onTone="forest"
         offTone="slate"
@@ -52,6 +53,7 @@ function DashboardView() {
       <ToggleSwitch
         id="switch-public-pulls"
         label="Public access"
+        description="When paused, every pull returns 'Transfers paused by host.'"
         checked={settings.public_pulls_enabled === '1'}
         onChange={() => void toggle('public_pulls_enabled')}
         onText="Live"
@@ -63,7 +65,7 @@ function DashboardView() {
     </>
   ) : (
     <>
-      <SwitchSkeleton label="Dynamic file writing" />
+      <SwitchSkeleton label="Dynamic writes" />
       <SwitchSkeleton label="Public access" />
     </>
   );
@@ -178,10 +180,13 @@ function SwitchSkeleton({ label }: { label: string }) {
   return (
     <div className="toggle" aria-busy="true">
       <span className="dash__skeleton-track" aria-hidden="true" />
-      <div className="toggle__text">
+      <span className="toggle__text">
         <span className="toggle__label">{label}</span>
+        <span className="toggle__sep" aria-hidden="true">
+          ·
+        </span>
         <span className="toggle__status dash__skeleton-dash">—</span>
-      </div>
+      </span>
     </div>
   );
 }

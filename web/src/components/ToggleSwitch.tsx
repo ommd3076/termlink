@@ -6,6 +6,8 @@ export type SwitchTone = 'forest' | 'slate' | 'amber';
 export interface ToggleSwitchProps {
   id: string;
   label: string;
+  /** Plain-language explanation, read by screen readers through aria-describedby. */
+  description: string;
   checked: boolean;
   onChange: (next: boolean) => void;
   onText: string;
@@ -23,11 +25,17 @@ const TONE_COLOR: Record<SwitchTone, string> = {
 };
 
 const KNOB_SPRING = { type: 'spring' as const, stiffness: 520, damping: 32, mass: 0.6 };
-const KNOB_TRAVEL = 20; // track 44 - 2 * 2px inset - 18px knob
+/** Track 36px, knob 16px, 2px inset on each side: 36 - 2 - 16 - 2 = 16px of travel. */
+const KNOB_TRAVEL = 16;
 
+/**
+ * One compact row: a 36x20 track, then "Name · State" on a single line.
+ * The whole row is the hit target and carries role="switch".
+ */
 export function ToggleSwitch({
   id,
   label,
+  description,
   checked,
   onChange,
   onText,
@@ -41,66 +49,72 @@ export function ToggleSwitch({
   const tone = checked ? onTone : offTone;
   const statusText = checked ? onText : offText;
   const labelId = `${id}-label`;
-  const statusId = `${id}-status`;
+  const descId = `${id}-desc`;
 
   const knobTransition = reduce ? { duration: 0 } : KNOB_SPRING;
 
   return (
-    <div className="toggle">
+    <>
       <button
         type="button"
         id={id}
         role="switch"
         aria-checked={checked}
         aria-labelledby={labelId}
-        aria-describedby={statusId}
-        className="toggle__hit"
+        aria-describedby={descId}
+        className="toggle"
         disabled={disabled}
         onClick={() => onChange(!checked)}
       >
         <span
           className="toggle__track"
+          aria-hidden="true"
           style={{ background: checked ? TONE_COLOR[onTone] : 'var(--hairline-color)' }}
         >
           <motion.span
             className="toggle__knob"
-            aria-hidden="true"
             initial={false}
             animate={{ x: checked ? KNOB_TRAVEL : 0 }}
             transition={knobTransition}
             whileTap={reduce ? undefined : { scaleX: 1.15 }}
           />
         </span>
-      </button>
 
-      <div className="toggle__text">
-        <span id={labelId} className="toggle__label">
-          {label}
+        <span className="toggle__text">
+          <span id={labelId} className="toggle__label">
+            {label}
+          </span>
+          <span className="toggle__sep" aria-hidden="true">
+            ·
+          </span>
+          <span className="toggle__status" style={{ color: TONE_COLOR[tone] }}>
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.span
+                key={statusText}
+                className="toggle__status-text"
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                transition={reduce ? { duration: 0 } : { duration: 0.16, ease: 'easeOut' }}
+              >
+                {statusText}
+              </motion.span>
+            </AnimatePresence>
+            {pending && (
+              <motion.span
+                className="toggle__pending"
+                aria-hidden="true"
+                style={{ background: TONE_COLOR[tone] }}
+                animate={reduce ? undefined : { opacity: [1, 0.25, 1] }}
+                transition={reduce ? undefined : { duration: 0.9, repeat: Infinity, ease: 'easeInOut' }}
+              />
+            )}
+          </span>
         </span>
-        <span id={statusId} className="toggle__status" style={{ color: TONE_COLOR[tone] }}>
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span
-              key={statusText}
-              className="toggle__status-text"
-              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
-              transition={reduce ? { duration: 0 } : { duration: 0.16, ease: 'easeOut' }}
-            >
-              {statusText}
-            </motion.span>
-          </AnimatePresence>
-          {pending && (
-            <motion.span
-              className="toggle__pending"
-              aria-hidden="true"
-              style={{ background: TONE_COLOR[tone] }}
-              animate={reduce ? undefined : { opacity: [1, 0.25, 1] }}
-              transition={reduce ? undefined : { duration: 0.9, repeat: Infinity, ease: 'easeInOut' }}
-            />
-          )}
-        </span>
-      </div>
-    </div>
+      </button>
+      <span id={descId} className="visually-hidden">
+        {description}
+      </span>
+    </>
   );
 }

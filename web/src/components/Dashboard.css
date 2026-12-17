@@ -48,9 +48,8 @@
 
 .dash__skeleton-track {
   flex: none;
-  width: 44px;
-  height: 24px;
-  margin: 10px;
+  width: 36px;
+  height: 20px;
   border: var(--hairline);
   border-radius: 999px;
   background: var(--surface);
