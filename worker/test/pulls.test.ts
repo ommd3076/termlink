@@ -82,8 +82,8 @@ describe('menu handlers', () => {
     const { env, logs, flush } = fakeEnv();
     const ps = await (await handlePsMenu(env, ORIGIN)).text();
     const sh = await (await handleShMenu(env, ORIGIN)).text();
-    expect(ps).toContain('[1] smoke-test');
-    expect(sh).toContain("'smoke-test'");
+    expect(ps).toMatch(/1 +smoke-test/);
+    expect(sh).toMatch(/1 +smoke-test/);
     await flush();
     expect(logs).toHaveLength(0);
   });

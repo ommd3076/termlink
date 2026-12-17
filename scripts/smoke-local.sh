@@ -73,7 +73,7 @@ check "PUT drop stores two files" 2 "$(printf '%s' "$seed" | grep -o '"file_coun
 
 echo "== menus and browser"
 check "browser / is HTML" '<div id="root">' "$(curl -s "$BASE/" -A 'Mozilla/5.0 Chrome' | grep -o '<div id="root">' | head -1)"
-check "curl / lists drop (POSIX menu)" 1 "$(curl -s "$BASE/" -A 'curl/8' | grep -c "1 '$SLUG'")"
+check "curl / lists drop (POSIX menu)" 1 "$(curl -s "$BASE/" -A 'curl/8' | grep -c "1  $SLUG")"
 check "?ps=1 gives PowerShell menu" 1 "$(curl -s "$BASE/?ps=1" | grep -c 'Invoke-RestMethod')"
 
 echo "== script routes (md-only)"

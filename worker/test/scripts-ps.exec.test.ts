@@ -56,6 +56,8 @@ function makePayload(files?: PullFile[]): PullPayload {
     mode: files === undefined ? 'md-only' : 'dynamic-write',
     markdown_filename: 'smoke-test.md',
     markdown_b64: utf8ToB64(MD_TEXT),
+    file_names: files?.map((f) => f.filename) ?? [],
+    file_count: files?.length ?? 0,
   };
   if (files !== undefined) base.files = files;
   return base;

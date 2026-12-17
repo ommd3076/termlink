@@ -13,6 +13,8 @@ function mdOnlyPayload(overrides: Partial<PullPayload> = {}): PullPayload {
     mode: 'md-only',
     markdown_filename: 'smoke-test.md',
     markdown_b64: utf8ToB64(MD_TEXT),
+    file_names: [],
+    file_count: 0,
     ...overrides,
   };
 }
@@ -84,7 +86,7 @@ describe('psPullScript (md-only)', () => {
   it('keeps a hostile title inside a single-quoted literal', () => {
     const hostile = mdOnlyPayload({ title: "O'Brien\r\n$(Remove-Item x) '@" });
     const out = psPullScript(hostile, OPTS);
-    expect(out).toContain("$title = 'O''Brien  $(Remove-Item x) ''@'");
+    expect(out).toContain("$title = 'O''Brien $(Remove-Item x) ''@'");
     expect(out).not.toContain('\r');
   });
 
@@ -93,8 +95,8 @@ describe('psPullScript (md-only)', () => {
   });
 
   it('does not treat an md-only payload as dynamic', () => {
-    expect(script).toContain('[MD-ONLY]');
-    expect(script).not.toContain('[DYNAMIC');
+    expect(script).toContain('.md only -> writes smoke-test.md');
+    expect(script).not.toContain('isolated ->');
   });
 });
 
@@ -104,6 +106,8 @@ describe('psPullScript (dynamic)', () => {
   const APP_B64 = utf8ToB64(APP_JS);
   const USERS_B64 = utf8ToB64(USERS_JS);
   const payload = mdOnlyPayload({
+    file_names: ['app.js', 'users.js'],
+    file_count: 2,
     files: [
       { filename: 'app.js', content_b64: APP_B64, size_bytes: APP_JS.length },
       { filename: 'users.js', content_b64: USERS_B64, size_bytes: USERS_JS.length },
@@ -136,13 +140,15 @@ describe('psPullScript (dynamic)', () => {
   });
 
   it('uses the banner for isolated mode', () => {
-    expect(script).toContain('[DYNAMIC - ISOLATED]');
+    expect(script).toContain('isolated -> writes smoke-test.md and smoke-test-files\\ (2 files)');
   });
 });
 
 describe('psPullScript (njsproj update block)', () => {
   const dynamic = mdOnlyPayload({
     mode: 'dynamic-write',
+    file_names: ['app.js'],
+    file_count: 1,
     files: [{ filename: 'app.js', content_b64: utf8ToB64('x'), size_bytes: 1 }],
   });
 
@@ -192,11 +198,20 @@ describe('psMenuScript', () => {
     expect(script).toContain('Line one line two');
   });
 
-  it('prints a numbered list with the file count', () => {
+  it('prints a table with code, title, file count and updated date', () => {
     const script = psMenuScript(DROPS, { origin: OPTS.origin, mode: 'md-only' });
-    expect(script).toContain('[1] smoke-test');
-    expect(script).toContain('2 files');
-    expect(script).toContain('1 file\'');
+    expect(script).toContain("Write-Host '  #  Code");
+    expect(script).toMatch(/1  smoke-test  O''Brien''s drop  +2  +1970-01-01/);
+    expect(script).toMatch(/2  notes  +Line one line two  +1  +1970-01-01/);
+  });
+
+  it('prints the selection before fetching the drop', () => {
+    const script = psMenuScript(DROPS, { origin: OPTS.origin, mode: 'md-only' });
+    const selected = script.indexOf("Write-Host ('Selected ' + $choice + ' - ' + $titles[$idx])");
+    const fetched = script.indexOf('Invoke-RestMethod');
+    expect(selected).toBeGreaterThan(0);
+    expect(selected).toBeLessThan(fetched);
+    expect(script).toContain("$titles = @('O''Brien''s drop', 'Line one line two')");
   });
 
   it('shows the mode line for each mode', () => {

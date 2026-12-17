@@ -24,6 +24,9 @@ export interface PullPayload {
   mode: ModeServed;
   markdown_filename: string;
   markdown_b64: string;
+  /** Names only, in every mode. File contents appear solely in `files`. */
+  file_names: string[];
+  file_count: number;
   files?: PullFile[];
 }
 
@@ -40,6 +43,8 @@ export function buildPullPayload(drop: DropWithFiles, settings: Settings): PullP
     mode: modeFor(settings),
     markdown_filename: bundleFilename(drop.slug),
     markdown_b64: utf8ToB64(resolveBundle(drop)),
+    file_names: drop.files.map((f) => f.filename),
+    file_count: drop.files.length,
   };
 
   if (settings.dynamic_write_enabled === '1') {
