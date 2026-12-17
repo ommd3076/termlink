@@ -5,6 +5,8 @@ import { Masthead } from './Masthead';
 import { CommandPill } from './CommandPill';
 import { ToggleSwitch } from './ToggleSwitch';
 import { KpiGrid } from './KpiGrid';
+import { PullChart } from './PullChart';
+import { useTelemetry } from '../lib/TelemetryContext';
 import './Dashboard.css';
 
 export function Dashboard() {
@@ -81,9 +83,21 @@ function DashboardView() {
           </h2>
           <KpiGrid />
         </section>
+
+        <section className="dash__section" aria-labelledby="dash-pulls">
+          <h2 id="dash-pulls" className="label">
+            Pulls · last 14 days
+          </h2>
+          <PullChartSection />
+        </section>
       </main>
     </div>
   );
+}
+
+function PullChartSection() {
+  const { data } = useTelemetry();
+  return <PullChart series={data ? data.series : null} />;
 }
 
 /** Placeholder shown until settings load: disabled track and a muted dash. */

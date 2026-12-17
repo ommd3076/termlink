@@ -1,0 +1,51 @@
+.pull-chart {
+  width: 100%;
+  min-width: 0;
+}
+
+.pull-chart svg {
+  overflow: visible;
+}
+
+.pull-chart__grid {
+  stroke: #E6E4DD;
+  stroke-width: 1;
+}
+
+.pull-chart__baseline {
+  stroke: var(--ink-muted);
+  stroke-opacity: 0.5;
+  stroke-width: 1;
+}
+
+.pull-chart__tick {
+  font-size: 11px;
+  fill: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.pull-chart__tick--today {
+  fill: var(--ink);
+  font-weight: 500;
+}
+
+.pull-chart__bar {
+  transition: opacity 160ms ease;
+}
+
+.pull-chart__bar--md {
+  fill: var(--slate);
+}
+
+.pull-chart__bar--dynamic {
+  fill: var(--forest);
+}
+
+.pull-chart__empty {
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  fill: var(--ink-muted);
+  stroke: var(--paper);
+  stroke-width: 6px;
+  paint-order: stroke;
+}
