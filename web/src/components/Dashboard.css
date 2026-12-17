@@ -56,3 +56,29 @@
     padding: var(--sp-2) var(--sp-4);
   }
 }
+
+.dash__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.dash__refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.dash__updated {
+  font-size: var(--fs-xs);
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.dash__refresh-btn {
+  min-height: 32px;
+  padding: 0 var(--sp-3);
+  font-size: var(--fs-xs);
+}
