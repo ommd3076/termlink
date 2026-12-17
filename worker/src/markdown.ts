@@ -34,10 +34,28 @@ function renderFile(file: BundleFile): string {
   return `${heading}\n\n${fence}${languageFor(file.filename)}\n${body}${fence}`;
 }
 
+/**
+ * Bundle order: root files first, then folder files grouped by folder, folders
+ * alphabetically (case-insensitive), files alphabetically within a folder.
+ */
+export function bundleOrder(files: BundleFile[]): BundleFile[] {
+  const key = (name: string): [number, string] => {
+    const slash = name.lastIndexOf('/');
+    return [slash < 0 ? 0 : 1, name.toLowerCase()];
+  };
+  return [...files].sort((a, b) => {
+    const [rootA, lowerA] = key(a.filename);
+    const [rootB, lowerB] = key(b.filename);
+    if (rootA !== rootB) return rootA - rootB;
+    if (lowerA !== lowerB) return lowerA < lowerB ? -1 : 1;
+    return a.filename < b.filename ? -1 : a.filename > b.filename ? 1 : 0;
+  });
+}
+
 export function buildBundle(input: { slug: string; title: string; files: BundleFile[] }): string {
   const count = input.files.length;
   const meta = `Termlink drop \`${input.slug}\` · ${count} ${count === 1 ? 'file' : 'files'}`;
-  const sections = [`# ${input.title}`, meta, ...input.files.map(renderFile)];
+  const sections = [`# ${input.title}`, meta, ...bundleOrder(input.files).map(renderFile)];
   return `${sections.join('\n\n')}\n`;
 }
 

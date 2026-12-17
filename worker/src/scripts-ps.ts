@@ -5,6 +5,7 @@
 // `-AsHashtable`, and `&&` in anything emitted here.
 
 import { decodedLength } from './base64';
+import { pathSegments } from './sanitize';
 import type { PullFile, PullPayload } from './pull';
 import { fileSummary, flatten, menuTable, modeLabel } from './presentation';
 import type { ModeServed } from './types';
@@ -28,6 +29,11 @@ export function psQuote(value: string): string {
 /** Emit one byte-exact write: the Base64 literal never passes through an encoder. */
 function writeBytesLine(targetVar: string, b64: string): string {
   return `[System.IO.File]::WriteAllBytes(${targetVar}, [Convert]::FromBase64String(${psQuote(b64)}))`;
+}
+
+/** Windows form of a stored relative path: `models/User.js` becomes `models\User.js`. */
+function winPath(path: string): string {
+  return pathSegments(path).join('\\');
 }
 
 /** Friendly per-file status line, e.g. `  + smoke-test-files\app.js  (12 bytes)`. */
@@ -61,7 +67,9 @@ function mdOnlyBody(payload: PullPayload): string[] {
 
 /**
  * Dynamic mode: the markdown goes to $dest, every drop file goes into the
- * isolated `<slug>-files` folder. Nothing but `<slug>.md` lands in $dest root.
+ * isolated `<slug>-files` folder, in its subfolder when the path has one.
+ * Nothing but `<slug>.md` lands in $dest root. Each target is checked to sit
+ * under the drop folder before anything is written.
  */
 function dynamicBody(payload: PullPayload, files: PullFile[]): string[] {
   const folderName = `${payload.slug}-files`;
@@ -73,11 +81,19 @@ function dynamicBody(payload: PullPayload, files: PullFile[]): string[] {
     `$filesDirName = ${psQuote(folderName)}`,
     '$filesDir = Join-Path $dest $filesDirName',
     'New-Item -ItemType Directory -Force -Path $filesDir | Out-Null',
+    "$filesRoot = [System.IO.Path]::GetFullPath($filesDir).TrimEnd('\\') + '\\'",
   ];
   for (const file of files) {
-    lines.push(`$filePath = Join-Path $filesDir ${psQuote(file.filename)}`);
+    const rel = winPath(file.filename);
+    lines.push(`$filePath = Join-Path $filesDir ${psQuote(rel)}`);
+    lines.push(
+      `if (-not [System.IO.Path]::GetFullPath($filePath).StartsWith($filesRoot, [StringComparison]::OrdinalIgnoreCase)) { throw ${psQuote('Refusing to write outside the drop folder')} }`,
+    );
+    if (pathSegments(file.filename).length > 1) {
+      lines.push('New-Item -ItemType Directory -Force -Path (Split-Path -Parent $filePath) | Out-Null');
+    }
     lines.push(writeBytesLine('$filePath', file.content_b64));
-    lines.push(reportLine(`${folderName}\\${file.filename}`, file.content_b64));
+    lines.push(reportLine(`${folderName}\\${rel}`, file.content_b64));
   }
   return lines;
 }
@@ -89,28 +105,28 @@ function dynamicBody(payload: PullPayload, files: PullFile[]): string[] {
  * It never removes anything, and any failure is reported as a warning.
  */
 function njsprojBody(payload: PullPayload): string[] {
+  const folderName = `${payload.slug}-files`;
   const wanted = [payload.markdown_filename];
-  const isDynamic = payload.files !== undefined;
+  const wantedFolders: string[] = [];
   if (payload.files !== undefined) {
-    const folderName = `${payload.slug}-files`;
+    const seen = new Set<string>();
+    const addFolder = (dir: string): void => {
+      if (!seen.has(dir.toLowerCase())) {
+        seen.add(dir.toLowerCase());
+        wantedFolders.push(dir);
+      }
+    };
+    addFolder(`${folderName}\\`);
     for (const file of payload.files) {
-      wanted.push(`${folderName}\\${file.filename}`);
+      wanted.push(`${folderName}\\${winPath(file.filename)}`);
+      const segments = pathSegments(file.filename);
+      for (let i = 1; i < segments.length; i++) {
+        addFolder(`${folderName}\\${segments.slice(0, i).join('\\')}\\`);
+      }
     }
   }
   const wantedList = wanted.map((w) => psQuote(w)).join(', ');
-  const folderLines = isDynamic
-    ? [
-        `    $folderEntry = ${psQuote(`${payload.slug}-files\\`)}`,
-        '    $needFolder = -not $present.ContainsKey($folderEntry.ToLowerInvariant())',
-      ]
-    : ['    $needFolder = $false'];
-  const folderAdd = isDynamic
-    ? [
-        "      $fe = $xml.CreateElement('Folder', $ns)",
-        '      $fe.SetAttribute(\'Include\', $folderEntry)',
-        '      [void]$group.AppendChild($fe)',
-      ]
-    : [];
+  const folderList = wantedFolders.map((w) => psQuote(w)).join(', ');
   return [
     'try {',
     "  $proj = Get-ChildItem -LiteralPath $dest -Filter '*.njsproj' -File | Select-Object -First 1",
@@ -125,10 +141,10 @@ function njsprojBody(payload: PullPayload): string[] {
     '    $present = @{}',
     "    $xml.SelectNodes('//*[@Include]') | ForEach-Object { $present[$_.GetAttribute('Include').ToLowerInvariant()] = $true }",
     `    $wanted = @(${wantedList})`,
+    `    $wantedFolders = @(${folderList})`,
     '    $missing = @($wanted | Where-Object { -not $present.ContainsKey($_.ToLowerInvariant()) })',
-    ...folderLines,
-    '    $added = $missing.Count',
-    '    if ($needFolder) { $added++ }',
+    '    $missingFolders = @($wantedFolders | Where-Object { -not $present.ContainsKey($_.ToLowerInvariant()) })',
+    '    $added = $missing.Count + $missingFolders.Count',
     '    if ($added -eq 0) {',
     "      Write-Host ('  = ' + $projName + ' already lists these files')",
     '    } else {',
@@ -138,7 +154,11 @@ function njsprojBody(payload: PullPayload): string[] {
     "        $el.SetAttribute('Include', $_)",
     '        [void]$group.AppendChild($el)',
     '      }',
-    ...(isDynamic ? ['      if ($needFolder) {', ...folderAdd.map((l) => '  ' + l), '      }'] : []),
+    '      $missingFolders | ForEach-Object {',
+    "        $fe = $xml.CreateElement('Folder', $ns)",
+    "        $fe.SetAttribute('Include', $_)",
+    '        [void]$group.AppendChild($fe)',
+    '      }',
     '      [void]$xml.DocumentElement.AppendChild($group)',
     '      $xml.Save($projPath)',
     "      Write-Host ('  ~ ' + $projName + '  (+' + $added + ' item(s), backup: ' + $bakName + ')')",

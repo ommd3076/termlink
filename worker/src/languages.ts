@@ -56,8 +56,12 @@ const SPECIAL_NAMES: Readonly<Record<string, string>> = {
   '.env': 'dotenv',
 };
 
-export function languageFor(filename: string): string {
-  const lower = filename.toLowerCase();
+/**
+ * Language for a fence. Only the last path segment counts, so a folder with a
+ * dot in its name (`v1.2/README`) does not change the answer.
+ */
+export function languageFor(path: string): string {
+  const lower = path.slice(path.lastIndexOf('/') + 1).toLowerCase();
   const special = SPECIAL_NAMES[lower];
   if (special !== undefined) return special;
   if (lower.startsWith('.env.')) return 'dotenv';

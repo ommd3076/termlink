@@ -4,7 +4,7 @@
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, existsSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, existsSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { psPullScript } from '../src/scripts-ps';
@@ -147,4 +147,58 @@ describe.skipIf(!RUN)('psPullScript exec (powershell.exe)', () => {
     expect(afterSecond.split('Include="smoke-test-files\\app.js"').length - 1).toBe(1);
     expect(readFileSync(bakPath).equals(Buffer.from(PROJ_XML, 'utf8'))).toBe(true);
   }, 240000);
+
+  it('nested paths: creates the subfolder tree, keeps root app.js, writes nothing outside the drop folder', () => {
+    const outer = mkdtempSync(join(tmpdir(), 'termlink-nest-'));
+    try {
+      const dir = join(outer, 'project');
+      mkdirSync(dir);
+      writeFileSync(join(dir, 'app.js'), 'ROOT-ORIGINAL');
+      const models = 'export class User {}\n';
+      const authorize = 'module.exports = () => {};\n';
+      const passport = "passport.use('local', null);\n";
+      const files: PullFile[] = [
+        { filename: 'app.js', content_b64: utf8ToB64('DROP-APP'), size_bytes: 8 },
+        { filename: 'models/User.js', content_b64: utf8ToB64(models), size_bytes: 0 },
+        { filename: 'middleware/authorize.js', content_b64: utf8ToB64(authorize), size_bytes: 0 },
+        { filename: 'config/passport.js', content_b64: utf8ToB64(passport), size_bytes: 0 },
+      ];
+      const res = runPull(makePayload(files), dir);
+      expect(res.status, res.stderr).toBe(0);
+
+      const folder = join(dir, 'smoke-test-files');
+      expect(readFileSync(join(folder, 'app.js'), 'utf8')).toBe('DROP-APP');
+      expect(readFileSync(join(folder, 'models', 'User.js'), 'utf8')).toBe(models);
+      expect(readFileSync(join(folder, 'middleware', 'authorize.js'), 'utf8')).toBe(authorize);
+      expect(readFileSync(join(folder, 'config', 'passport.js'), 'utf8')).toBe(passport);
+      expect(readFileSync(join(dir, 'app.js'), 'utf8')).toBe('ROOT-ORIGINAL');
+      expect(existsSync(join(dir, 'models'))).toBe(false);
+      expect(existsSync(join(dir, 'config'))).toBe(false);
+
+      expect(readdirSync(outer)).toEqual(['project']);
+      expect(readdirSync(dir).sort()).toEqual(['app.js', 'smoke-test-files', 'smoke-test.md']);
+    } finally {
+      rmSync(outer, { recursive: true, force: true });
+    }
+  }, 120000);
+
+  it('njsproj with nested paths: adds Content per file and Folder per new subfolder', () => {
+    mkdirSync(work, { recursive: true });
+    writeFileSync(join(work, 'Demo.njsproj'), Buffer.from(PROJ_XML, 'utf8'));
+    const files: PullFile[] = [
+      { filename: 'app.js', content_b64: utf8ToB64('x'), size_bytes: 1 },
+      { filename: 'models/User.js', content_b64: utf8ToB64('y'), size_bytes: 1 },
+      { filename: 'middleware/authorize.js', content_b64: utf8ToB64('z'), size_bytes: 1 },
+    ];
+    const res = runPull(makePayload(files), work);
+    expect(res.status, res.stderr).toBe(0);
+    const proj = readFileSync(join(work, 'Demo.njsproj'), 'utf8');
+    expect(proj).toMatch(/<Content Include="smoke-test-files\\models\\User\.js"/);
+    expect(proj).toMatch(/<Content Include="smoke-test-files\\middleware\\authorize\.js"/);
+    expect(proj).toMatch(/<Folder Include="smoke-test-files\\"/);
+    expect(proj).toMatch(/<Folder Include="smoke-test-files\\models\\"/);
+    expect(proj).toMatch(/<Folder Include="smoke-test-files\\middleware\\"/);
+    expect(proj).not.toMatch(/Include="smoke-test-files\\config\\"/);
+    expect(proj.split('Include="smoke-test-files\\models\\"').length - 1).toBe(1);
+  }, 120000);
 });

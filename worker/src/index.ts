@@ -18,9 +18,12 @@ export type Route =
   | { kind: 'sh-pull'; slug: string }
   | { kind: 'md'; slug: string }
   | { kind: 'method-not-allowed' }
+  | { kind: 'app-shell' }
   | { kind: 'asset' };
 
 const SCRIPT_PATH = /^\/([^/]+)(\/sh|\/md)?$/;
+/** The SPA shell: the signed-in app at /app and the admin dashboard at /admin. */
+const SHELL_PATH = /^\/(app|admin)(\/.*)?$/;
 /** A typed code may use any letter case; it is lowercased before the slug check. */
 const CODE_TEXT_RE = /^[A-Za-z0-9-]{1,64}$/;
 
@@ -29,6 +32,7 @@ export function matchRoute(method: string, pathname: string): Route {
 
   const isRead = method === 'GET' || method === 'HEAD';
   if (pathname === '/') return isRead ? { kind: 'root' } : { kind: 'method-not-allowed' };
+  if (SHELL_PATH.test(pathname)) return isRead ? { kind: 'app-shell' } : { kind: 'method-not-allowed' };
 
   const match = SCRIPT_PATH.exec(pathname);
   if (match === null) return { kind: 'asset' };
@@ -47,6 +51,21 @@ export function matchRoute(method: string, pathname: string): Route {
     default:
       return { kind: 'ps-pull', slug };
   }
+}
+
+/**
+ * Serves the SPA shell (dist/app.html) for any client. Falls back to the landing
+ * page when the shell has not been built yet. `headers` is layered on top.
+ */
+async function serveAppShell(request: Request, env: Env, url: URL, headers?: Record<string, string>): Promise<Response> {
+  let res = await env.ASSETS.fetch(new Request(new URL('/app.html', url), request));
+  if (res.status === 404) {
+    res = await env.ASSETS.fetch(new Request(new URL('/index.html', url), request));
+  }
+  if (headers === undefined) return res;
+  const merged = new Headers(res.headers);
+  for (const [name, value] of Object.entries(headers)) merged.set(name, value);
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers: merged });
 }
 
 function isAdminPath(pathname: string): boolean {
@@ -89,7 +108,14 @@ export default {
             : await handleShMenu(env, url.origin);
         }
 
+        case 'app-shell':
+          return await serveAppShell(request, env, url);
+
         case 'ps-pull':
+          // A browser opening a drop code gets the SPA drop page, kept out of search.
+          if (detectClient(request, url) === 'browser') {
+            return await serveAppShell(request, env, url, { 'x-robots-tag': 'noindex' });
+          }
           return await handlePsPull(env, ctx, route.slug, url.origin);
 
         case 'sh-pull':

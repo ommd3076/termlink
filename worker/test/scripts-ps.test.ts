@@ -167,14 +167,14 @@ describe('psPullScript (njsproj update block)', () => {
   it('md-only block lists only <slug>.md and never a -files folder', () => {
     const script = psPullScript(mdOnlyPayload(), OPTS);
     expect(script).toContain("$wanted = @('smoke-test.md')");
-    expect(script).toContain('$needFolder = $false');
+    expect(script).toContain('$wantedFolders = @()');
     expect(script).not.toContain('-files');
   });
 
   it('dynamic block lists the md file, each file, and the folder entry', () => {
     const script = psPullScript(dynamic, OPTS);
     expect(script).toContain("'smoke-test-files\\app.js'");
-    expect(script).toContain("$folderEntry = 'smoke-test-files\\'");
+    expect(script).toContain("$wantedFolders = @('smoke-test-files\\')");
   });
 
   it('keeps the Done line as the last status line before the closing brace', () => {
@@ -236,5 +236,50 @@ describe('psMenuScript', () => {
     const script = psMenuScript(DROPS, { origin: OPTS.origin, mode: 'md-only' });
     expect(script).toContain("Invoke-RestMethod -Uri ($origin + '/' + $choice) -UseBasicParsing | Invoke-Expression");
     expect(script).toContain("Read-Host 'Pick a number or slug (Enter to cancel)'");
+  });
+});
+
+describe('psPullScript (folder paths)', () => {
+  const NESTED = [
+    { filename: 'app.js', content_b64: utf8ToB64('a'), size_bytes: 1 },
+    { filename: 'models/User.js', content_b64: utf8ToB64('b'), size_bytes: 1 },
+    { filename: 'middleware/authorize.js', content_b64: utf8ToB64('c'), size_bytes: 1 },
+    { filename: 'config/passport.js', content_b64: utf8ToB64('d'), size_bytes: 1 },
+  ];
+  const payload = mdOnlyPayload({
+    mode: 'dynamic-write',
+    file_names: NESTED.map((f) => f.filename),
+    file_count: NESTED.length,
+    files: NESTED,
+  });
+  const script = psPullScript(payload, OPTS);
+
+  it('joins nested segments with backslashes under the drop folder', () => {
+    expect(script).toContain("$filePath = Join-Path $filesDir 'models\\User.js'");
+    expect(script).toContain("$filePath = Join-Path $filesDir 'middleware\\authorize.js'");
+    expect(script).toContain("$filePath = Join-Path $filesDir 'app.js'");
+  });
+
+  it('creates the parent of nested files and not for root files', () => {
+    expect(countOf(script, 'New-Item -ItemType Directory -Force -Path (Split-Path -Parent $filePath)')).toBe(3);
+  });
+
+  it('refuses any target that resolves outside the drop folder', () => {
+    expect(script).toContain('StartsWith($filesRoot, [StringComparison]::OrdinalIgnoreCase)');
+    expect(script).toContain("throw 'Refusing to write outside the drop folder'");
+  });
+
+  it('shows relative paths in the status lines', () => {
+    expect(script).toContain("Write-Host ('  + ' + 'smoke-test-files\\models\\User.js'");
+  });
+
+  it('lists a Content entry per file and a Folder entry per new subfolder', () => {
+    expect(script).toContain("$wanted = @('smoke-test.md', 'smoke-test-files\\app.js', 'smoke-test-files\\models\\User.js', 'smoke-test-files\\middleware\\authorize.js', 'smoke-test-files\\config\\passport.js')");
+    expect(script).toContain("$wantedFolders = @('smoke-test-files\\', 'smoke-test-files\\models\\', 'smoke-test-files\\middleware\\', 'smoke-test-files\\config\\')");
+  });
+
+  it('refuses to generate a script for an unsafe stored path', () => {
+    expect(() => psPullScript(mdOnlyPayload({ mode: 'dynamic-write', files: [{ filename: '../x.js', content_b64: utf8ToB64('x'), size_bytes: 1 }] }), OPTS)).toThrow(/unsafe relative path/);
+    expect(() => psPullScript(mdOnlyPayload({ mode: 'dynamic-write', files: [{ filename: 'C:/x', content_b64: utf8ToB64('x'), size_bytes: 1 }] }), OPTS)).toThrow(/unsafe relative path/);
   });
 });

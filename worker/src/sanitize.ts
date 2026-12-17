@@ -12,6 +12,14 @@ export const RESERVED_SLUGS = new Set([
   'sh',
   'md',
   'ps',
+  'app',
+  'guides',
+  'legal',
+  'og',
+  'sitemap.xml',
+  'llms.txt',
+  'ads.txt',
+  'manifest.webmanifest',
 ]);
 
 const FILENAME_RE = /^[A-Za-z0-9._+@()-]{1,128}$/;
@@ -66,4 +74,69 @@ export function sanitizeFilename(raw: string): SanitizeResult {
     return fail(raw, 'reserved device names are not allowed');
   }
   return { ok: true, name };
+}
+
+export const PATH_LIMITS = {
+  maxDepth: 5,
+  maxLength: 200,
+} as const;
+
+/**
+ * Validates a relative folder path such as `models/User.js`. Each segment must
+ * pass the filename rules. Absolute paths, drive letters, backslashes, empty,
+ * `.` and `..` segments, and paths over the depth or length limit are rejected.
+ * The returned `name` is the path as given (after trimming the outer spaces).
+ */
+export function sanitizePath(raw: string): SanitizeResult {
+  const path = raw.trim();
+  if (path.length === 0) {
+    return { ok: false, error: 'invalid path: path is empty' };
+  }
+  if (path.startsWith('/')) {
+    return { ok: false, error: `invalid path "${raw}": absolute paths are not allowed` };
+  }
+  if (path.includes('\\')) {
+    return { ok: false, error: `invalid path "${raw}": backslashes are not allowed, use /` };
+  }
+  if (path.includes(':')) {
+    return { ok: false, error: `invalid path "${raw}": colons are not allowed` };
+  }
+  if (path.length > PATH_LIMITS.maxLength) {
+    return { ok: false, error: `invalid path "${raw}": at most ${PATH_LIMITS.maxLength} characters` };
+  }
+
+  const segments = path.split('/');
+  if (segments.length > PATH_LIMITS.maxDepth) {
+    return { ok: false, error: `invalid path "${raw}": at most ${PATH_LIMITS.maxDepth} folder levels` };
+  }
+  for (const segment of segments) {
+    if (segment.length === 0) {
+      return { ok: false, error: `invalid path "${raw}": empty segments are not allowed` };
+    }
+    if (segment === '.' || segment === '..') {
+      return { ok: false, error: `invalid path "${raw}": "." and ".." segments are not allowed` };
+    }
+    const checked = sanitizeFilename(segment);
+    if (!checked.ok) {
+      const reason = checked.error.slice(checked.error.indexOf(': ') + 2);
+      return { ok: false, error: `invalid path "${raw}": segment "${segment}": ${reason}` };
+    }
+    if (checked.name !== segment) {
+      return { ok: false, error: `invalid path "${raw}": segments cannot start or end with spaces` };
+    }
+  }
+  return { ok: true, name: path };
+}
+
+/**
+ * Splits a stored relative path into its segments for the script generators.
+ * Stored names were validated on write; this re-checks them so a bad row can
+ * never reach a generated script (it throws, and the pull fails with a 500).
+ */
+export function pathSegments(path: string): string[] {
+  const checked = sanitizePath(path);
+  if (!checked.ok || checked.name !== path) {
+    throw new Error(`unsafe relative path: ${JSON.stringify(path)}`);
+  }
+  return path.split('/');
 }

@@ -26,7 +26,22 @@ All `/api/admin/*` routes require `Authorization: Bearer <ADMIN_KEY>`. The Worke
 | DELETE | `/api/admin/drops/:slug` | Delete a drop and its files |
 | DELETE | `/api/admin/pull-logs?slug=:slug` | Delete a drop's pull logs; returns `{ deleted }` |
 
-`PUT` accepts `{ title, tags?, custom_markdown?, files: [{ filename, content_b64, is_binary? }] }`.
+`PUT` accepts `{ title, tags?, custom_markdown?, files: [{ path, content_b64 }] }`. The legacy `filename` key still works for a flat name; when both are sent, `path` wins.
+
+### Folder paths
+
+A file's `path` may include folders, such as `models/User.js`. The rules:
+
+- Segments are joined by `/`. Each segment follows the filename rules: letters, digits and `. _ + @ ( ) -`, up to 128 characters, no reserved Windows device names.
+- At most 5 levels deep and 200 characters in total.
+- Rejected: a leading `/`, backslashes, colons (so no drive letters), empty segments (`a//b`, trailing `/`), `.` and `..` segments, and any segment with spaces at its edges.
+- Duplicates are checked case-insensitively on the full path, so `Models/User.js` and `models/user.js` clash. A file and a folder cannot share a name (`models` and `models/User.js` together is an error).
+
+The full path is stored as the file's name. Markdown headings show it (`## models/User.js`), and the language comes from the last segment's extension. The bundle lists root files first, then folders alphabetically, with files sorted inside each folder.
+
+### Text-only uploads
+
+Termlink shares code and text. Every file must decode as UTF-8 with no NUL byte. A byte-order mark is fine. Anything else (images, archives, UTF-16 files) is refused with `400`, for example `"logo.png" is not a text file. Termlink shares code and text only.` The `is_binary` field is no longer used for new uploads. Drops stored before this rule keep their old binary flag and still render with a note that the file is not inlined.
 
 ## Drop codes
 
@@ -68,17 +83,21 @@ Every pull writes `<slug>.md` into the folder you run it from. Whether anything 
 | `GET /<slug>/sh` | Any POSIX shell | `curl -sL https://<host>/<slug>/sh \| sh` |
 | `GET /<slug>/md` | Any HTTP client | Raw combined markdown, served as a download (`<slug>.md`) |
 | `GET /` | Chosen by User-Agent | Interactive menu: PowerShell menu for PowerShell, POSIX menu for curl or Wget; browsers get the web app |
+| `GET /<slug>` in a browser | Browser | The web app's drop page, served with `X-Robots-Tag: noindex` |
+| `GET /app`, `/app/*`, `/admin`, `/admin/*` | Browser | The web app shell (`app.html`), for any client. Falls back to the landing page when the shell is not built |
+
+Codes that collide with these names or other site paths are reserved and never resolve as drops: `api`, `assets`, `admin`, `app`, `guides`, `legal`, `og`, `static`, `sh`, `md`, `ps`, `sitemap.xml`, `llms.txt`, `ads.txt`, `manifest.webmanifest`, `robots.txt`, `favicon.svg`, `favicon.ico` and `index.html`.
 
 Add `?ps=1` or `?sh=1` to `/` to force a menu flavour. The menus list live drops and ask for a number or slug. The POSIX menu reads the answer from `/dev/tty`, so run it from an interactive terminal. Menus are not logged as pulls.
 
 - **MD-ONLY** (default, `dynamic_write_enabled = 0`): the script writes `<slug>.md` only. It creates no folders and touches no other file.
-- **DYNAMIC** (`dynamic_write_enabled = 1`): the script also writes every drop file, byte for byte, into `<slug>-files/` inside the current folder. Other files in the current folder are left alone; only `<slug>.md` is replaced.
+- **DYNAMIC** (`dynamic_write_enabled = 1`): the script also writes every drop file, byte for byte, into `<slug>-files/` inside the current folder. A file with a folder path goes into the matching subfolder, which is created as needed, so `models/User.js` lands in `<slug>-files/models/User.js`. Other files in the current folder are left alone, and a file already in the current folder is never overwritten; only `<slug>.md` is replaced. Every target is checked to sit inside `<slug>-files/` before it is written.
 
 Both modes write the markdown bundle byte for byte. `/<slug>/md` is always md-only, whatever the switch says.
 
 ### Visual Studio helper (PowerShell only)
 
-When a `*.njsproj` sits directly in the destination folder, the PowerShell pull backs it up once to `<name>.njsproj.bak` and appends `Content` entries (and a `Folder` entry in DYNAMIC mode) for the files it just wrote that the project does not list yet. It never removes entries, and a failure is reported as a warning without stopping the pull. The POSIX script does not touch project files.
+When a `*.njsproj` sits directly in the destination folder, the PowerShell pull backs it up once to `<name>.njsproj.bak` and appends `Content` entries (and a `Folder` entry in DYNAMIC mode) for the files it just wrote that the project does not list yet. Nested files get backslash paths (`<slug>-files\models\User.js`), and each new subfolder gets its own `Folder` entry. It never removes entries, and a failure is reported as a warning without stopping the pull. The POSIX script does not touch project files.
 
 ### Checking a local server
 

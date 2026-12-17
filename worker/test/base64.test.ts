@@ -5,6 +5,7 @@ import {
   bytesToB64,
   decodedLength,
   isValidB64,
+  isTextBytes,
   looksBinary,
   utf8ToB64,
 } from '../src/base64';
@@ -96,6 +97,33 @@ describe('decodedLength', () => {
       const bytes = new Uint8Array(n).fill(0xab);
       expect(decodedLength(bytesToB64(bytes))).toBe(n);
     }
+  });
+});
+
+describe('isTextBytes', () => {
+  it('rejects a NUL byte anywhere in the content', () => {
+    expect(isTextBytes(new Uint8Array([72, 105, 0]))).toBe(false);
+    const late = new Uint8Array(20000).fill(65);
+    late[19999] = 0;
+    expect(isTextBytes(late)).toBe(false);
+  });
+
+  it('rejects invalid UTF-8', () => {
+    expect(isTextBytes(new Uint8Array([0xff, 0xfe]))).toBe(false);
+  });
+
+  it('accepts normal UTF-8 text, emoji, and empty content', () => {
+    expect(isTextBytes(new TextEncoder().encode('hello 🚀 日本語'))).toBe(true);
+    expect(isTextBytes(new Uint8Array(0))).toBe(true);
+  });
+
+  it('accepts a UTF-8 byte-order mark', () => {
+    expect(isTextBytes(new Uint8Array([0xef, 0xbb, 0xbf, 0x61, 0x0a]))).toBe(true);
+  });
+
+  it('rejects a PNG header and a UTF-16 file', () => {
+    expect(isTextBytes(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00]))).toBe(false);
+    expect(isTextBytes(new Uint8Array([0xff, 0xfe, 0x61, 0x00, 0x62, 0x00]))).toBe(false);
   });
 });
 
