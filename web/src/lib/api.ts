@@ -1,9 +1,12 @@
 import type {
   DropDetail,
   DropInput,
+  DropPatch,
   DropSummary,
+  ReportItem,
   Settings,
   Telemetry,
+  Usage,
 } from './types';
 
 export class ApiError extends Error {
@@ -115,6 +118,24 @@ export function createApi(key: string) {
 
     async deleteDrop(slug: string): Promise<void> {
       await request<unknown>(key, 'DELETE', `/api/admin/drops/${encodeURIComponent(slug)}`);
+    },
+
+    /** Keep-forever and hide flags for one drop. */
+    async patchDrop(slug: string, patch: DropPatch): Promise<void> {
+      await request<unknown>(key, 'PATCH', `/api/admin/drops/${encodeURIComponent(slug)}`, patch);
+    },
+
+    usage(): Promise<Usage> {
+      return request<Usage>(key, 'GET', '/api/admin/usage');
+    },
+
+    async listReports(): Promise<ReportItem[]> {
+      const r = await request<{ reports: ReportItem[] }>(key, 'GET', '/api/admin/reports');
+      return r.reports;
+    },
+
+    async dismissReport(id: number): Promise<void> {
+      await request<unknown>(key, 'DELETE', `/api/admin/reports/${encodeURIComponent(String(id))}`);
     },
   };
 }

@@ -575,3 +575,15 @@
     text-overflow: ellipsis;
   }
 }
+
+/* Owner and hidden marks on admin rows: text only. */
+.drops__owner,
+.drops__hidden {
+  flex: none;
+  font-size: var(--fs-12);
+  color: var(--ink-muted);
+}
+
+.drops__hidden {
+  color: var(--amber);
+}
