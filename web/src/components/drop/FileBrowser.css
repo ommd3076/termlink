@@ -1,0 +1,142 @@
+.fb {
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+  background: var(--surface);
+  border: var(--hairline);
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+  min-height: 240px;
+}
+
+.fb__tree {
+  border-right: var(--hairline);
+  overflow: auto;
+  max-height: 560px;
+  padding: var(--sp-2) 0;
+  scrollbar-width: thin;
+}
+
+.fb__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fb__folder,
+.fb__file {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 32px;
+  padding-right: var(--sp-3);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  font-size: var(--fs-13);
+  cursor: pointer;
+}
+
+.fb__folder:hover,
+.fb__file:hover {
+  background: var(--hover-tint);
+}
+
+.fb__file--current {
+  background: var(--selection-tint);
+}
+
+.fb__caret {
+  display: inline-block;
+  width: 10px;
+  color: var(--ink-muted);
+  transition: transform var(--dur-fast) ease;
+}
+
+.fb__caret--open {
+  transform: rotate(90deg);
+}
+
+.fb__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-13);
+}
+
+.fb__file .fb__name {
+  flex: 1;
+}
+
+.fb__size {
+  flex: none;
+  font-size: var(--fs-12);
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.fb__viewer {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.fb__viewer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: var(--hairline);
+}
+
+.fb__viewer-path {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-13);
+}
+
+.fb__code {
+  margin: 0;
+  padding: var(--sp-3) 0;
+  overflow: auto;
+  max-height: 560px;
+  font-size: var(--fs-13);
+  line-height: 1.6;
+  color: var(--ink);
+  scrollbar-width: thin;
+}
+
+.fb__line {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+}
+
+.fb__num {
+  padding-right: var(--sp-3);
+  text-align: right;
+  color: var(--ink-muted);
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.fb__text {
+  white-space: pre;
+  padding-right: var(--sp-4);
+}
+
+@media (max-width: 640px) {
+  .fb {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fb__tree {
+    border-right: 0;
+    border-bottom: var(--hairline);
+    max-height: 220px;
+  }
+}

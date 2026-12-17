@@ -1,0 +1,126 @@
+.drop-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.drop-page__main {
+  flex: 1;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: var(--sp-7) var(--sp-6) var(--sp-8);
+  display: grid;
+  gap: var(--sp-7);
+  align-content: start;
+}
+
+.drop-page__head {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.drop-page__code {
+  font-size: var(--fs-13);
+  color: var(--ink-muted);
+}
+
+.drop-page__title {
+  font-size: var(--fs-28);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.drop-page__meta {
+  font-size: var(--fs-14);
+  color: var(--ink-muted);
+}
+
+.drop-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+}
+
+.drop-page__danger {
+  color: var(--amber);
+}
+
+.drop-page__confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-14);
+}
+
+.drop-page__confirm-text {
+  color: var(--amber);
+  margin-right: var(--sp-2);
+}
+
+.drop-page__error,
+.drop-page__deleted {
+  display: grid;
+  gap: var(--sp-3);
+  justify-items: start;
+  padding: var(--sp-8) 0;
+}
+
+.drop-page__error-text {
+  font-size: var(--fs-14);
+  color: var(--amber);
+}
+
+.drop-page__text {
+  font-size: var(--fs-14);
+  color: var(--ink-muted);
+}
+
+.drop-page__cta {
+  text-decoration: none;
+}
+
+.drop-page__skeleton {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.drop-page__bar {
+  display: block;
+  border-radius: var(--radius-control);
+  background: var(--hover-tint);
+}
+
+.drop-page__bar--title {
+  width: min(360px, 70%);
+  height: 28px;
+}
+
+.drop-page__bar--meta {
+  width: 200px;
+  height: 14px;
+}
+
+.drop-page__bar--block {
+  width: 100%;
+  height: 240px;
+  border-radius: var(--radius-panel);
+}
+
+@media (max-width: 640px) {
+  .drop-page__main {
+    padding: var(--sp-6) var(--sp-4) var(--sp-7);
+    gap: var(--sp-6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drop-page__bar {
+    animation: none;
+  }
+}
