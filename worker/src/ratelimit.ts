@@ -56,5 +56,8 @@ export async function rateLimited(
   if (style === 'text') {
     return text(SLOW_PULLS_TEXT, 429, headers);
   }
-  return json({ error: 'rate_limited', retry_after: RATE_WINDOW_SECONDS }, { status: 429, headers });
+  return json(
+    { error: 'rate_limited', message: 'Too many requests. Try again in a minute.', retry_after: RATE_WINDOW_SECONDS },
+    { status: 429, headers },
+  );
 }

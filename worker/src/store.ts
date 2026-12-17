@@ -176,7 +176,12 @@ export async function chooseShard(env: ShardEnv, existing: DropRow | null): Prom
 }
 
 export interface ReplaceOptions {
+  /** Owner for a new drop. Existing drops keep their owner. */
   owner?: OwnerKind;
+  /** Signed-in owner of a new user drop. */
+  ownerId?: string | null;
+  /** SHA-256 of a guest's delete token. Set once, on create. */
+  deleteTokenHash?: string | null;
 }
 
 /**
@@ -220,8 +225,8 @@ export async function replaceDrop(
   const statements: D1PreparedStatement[] = [
     db
       .prepare(
-        `INSERT INTO drops (slug, title, tags, custom_markdown, updated_at, owner_kind, created_at, shard, total_bytes, file_count, expires_at, keep_forever)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO drops (slug, title, tags, custom_markdown, updated_at, owner_kind, created_at, shard, total_bytes, file_count, expires_at, keep_forever, owner_id, delete_token_hash)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(slug) DO UPDATE SET
            title = excluded.title,
            tags = excluded.tags,
@@ -245,6 +250,8 @@ export async function replaceDrop(
         input.files.length,
         expiresAt,
         keepForever ? 1 : 0,
+        options.ownerId ?? null,
+        options.deleteTokenHash ?? null,
       ),
     db.prepare('DELETE FROM drop_files WHERE drop_slug = ?').bind(slug),
   ];
@@ -301,6 +308,12 @@ export async function replaceDrop(
       await previous.prepare('DELETE FROM files WHERE drop_slug = ?').bind(slug).run();
     }
   }
+}
+
+/** The SHA-256 of a drop's delete token, or null when the drop has none. */
+export async function readDeleteTokenHash(db: D1Database, slug: string): Promise<string | null> {
+  const row = await db.prepare('SELECT delete_token_hash AS h FROM drops WHERE slug = ?').bind(slug).first<{ h: string | null }>();
+  return row?.h ?? null;
 }
 
 /** Removes a drop: content first, then metadata. Returns false when the drop does not exist. */

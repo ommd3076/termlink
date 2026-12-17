@@ -12,6 +12,11 @@ export interface Env {
   CONTENT_7?: D1Database;
   CONTENT_8?: D1Database;
   CONTENT_9?: D1Database;
+  /** Turnstile. The site key is public (served by /api/status); the secret is a Worker secret. */
+  TURNSTILE_SITE_KEY?: string;
+  TURNSTILE_SECRET?: string;
+  /** Local development only: `"1"` allows uploads without a Turnstile secret. */
+  TURNSTILE_BYPASS?: string;
   /** Workers Rate Limiting bindings (wrangler.toml [[ratelimits]]). Optional: absent means no limit. */
   UPLOAD_LIMITER?: RateLimit;
   PULL_LIMITER?: RateLimit;

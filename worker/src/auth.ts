@@ -38,3 +38,23 @@ export function checkAdmin(request: Request, env: Pick<Env, 'ADMIN_KEY'>): Respo
   }
   return null;
 }
+
+/** A signed-in account. Passkey sessions fill this in; until then nobody is signed in. */
+export interface SessionUser {
+  id: string;
+  display_name: string;
+}
+
+/**
+ * The signed-in user for this request, or null. Guest-only today: every request is
+ * a guest until the passkey sessions land, and then this reads the `tl_session` cookie.
+ */
+export async function getSessionUser(_request: Request, _env: Pick<Env, 'DB'>): Promise<SessionUser | null> {
+  return null;
+}
+
+/** SHA-256 hex of a string. Used to store token hashes, never the tokens themselves. */
+export async function sha256Hex(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}

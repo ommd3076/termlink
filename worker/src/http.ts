@@ -11,6 +11,11 @@ export function jsonError(status: number, message: string, headers?: HeadersInit
   return json({ error: message }, { status, headers });
 }
 
+/** The API error shape from the public contract: a short code and a readable message. */
+export function apiError(status: number, error: string, message: string, headers?: HeadersInit): Response {
+  return json({ error, message }, { status, headers });
+}
+
 export function text(body: string, status = 200, headers?: HeadersInit): Response {
   const h = new Headers(headers);
   h.set('content-type', 'text/plain; charset=utf-8');

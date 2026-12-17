@@ -38,7 +38,10 @@ export const TIER_LIMITS: Readonly<Record<Tier, TierLimits>> = {
 
 export const MAX_UPLOAD_TITLE = 120;
 
-export type NormalizeResult = { ok: true; value: NormalizedDropInput } | { ok: false; error: string };
+/** `tooLarge` marks size-limit failures, which the API answers with 413 instead of 400. */
+export type NormalizeResult =
+  | { ok: true; value: NormalizedDropInput }
+  | { ok: false; error: string; tooLarge?: true };
 
 function fail(error: string): NormalizeResult {
   return { ok: false, error };
@@ -249,11 +252,11 @@ export function normalizeUploadInput(body: unknown, tier: Tier): NormalizeResult
 
     const size = new TextEncoder().encode(raw.content).length;
     if (size > limits.max_file_bytes) {
-      return fail(`${label} ("${checked.name}") is ${size} bytes; the limit is ${limits.max_file_bytes} bytes per file`);
+      return { ok: false, tooLarge: true, error: `${label} ("${checked.name}") is ${size} bytes; the limit is ${limits.max_file_bytes} bytes per file` };
     }
     totalBytes += size;
     if (totalBytes > limits.max_bytes) {
-      return fail(`total file size exceeds ${limits.max_bytes} bytes for a ${tier} drop`);
+      return { ok: false, tooLarge: true, error: `total file size exceeds ${limits.max_bytes} bytes for a ${tier} drop` };
     }
 
     files.push({

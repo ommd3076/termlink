@@ -1,4 +1,5 @@
 import { handleAdmin } from './admin';
+import { handleDrops } from './drops';
 import { detectClient } from './client';
 import { checkAdmin } from './auth';
 import { jsonError, text } from './http';
@@ -81,9 +82,16 @@ function isPublicPath(pathname: string): boolean {
   return pathname === '/api/public' || pathname.startsWith('/api/public/');
 }
 
+function isDropsPath(pathname: string): boolean {
+  return pathname === '/api/drops' || pathname.startsWith('/api/drops/');
+}
+
 async function handleApi(request: Request, env: Env, ctx: ExecutionContext, url: URL): Promise<Response> {
   if (isAdminPath(url.pathname)) {
     return handleAdmin(request, env, url);
+  }
+  if (isDropsPath(url.pathname)) {
+    return handleDrops(request, env, ctx, url);
   }
   if (isPublicPath(url.pathname)) {
     return handlePublic(request, env, ctx, url);

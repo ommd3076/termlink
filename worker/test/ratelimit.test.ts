@@ -49,7 +49,11 @@ describe('rateLimited', () => {
     const res = await rateLimited(new Request('https://x/', { headers: IP }), { ...env, API_LIMITER: limiter }, 'API_LIMITER', 'json');
     expect(res?.status).toBe(429);
     expect(res?.headers.get('retry-after')).toBe('60');
-    expect(await res?.json()).toEqual({ error: 'rate_limited', retry_after: 60 });
+    expect(await res?.json()).toEqual({
+      error: 'rate_limited',
+      message: 'Too many requests. Try again in a minute.',
+      retry_after: 60,
+    });
   });
 
   it('returns plain text on the text style', async () => {
@@ -118,7 +122,7 @@ describe('worker fetch: rate limits on routes', () => {
     const { env, ctx } = setup({ API_LIMITER: limiter });
     const res = await worker.fetch(new Request('https://termlink.example/api/public/drops', { headers: IP }), env, ctx);
     expect(res.status).toBe(429);
-    expect(await res.json()).toEqual({ error: 'rate_limited', retry_after: 60 });
+    expect(await res.json()).toMatchObject({ error: 'rate_limited', retry_after: 60 });
   });
 
   it('passes requests that are under the limit', async () => {
