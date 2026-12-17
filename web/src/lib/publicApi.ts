@@ -86,3 +86,34 @@ export async function getMyDrops(): Promise<MyDrop[]> {
   const r = await call<{ drops: MyDrop[] }>('GET', '/api/me/drops');
   return r.drops;
 }
+
+// Passkey (WebAuthn) endpoints. Options come back as JSON for @simplewebauthn/browser;
+// verify takes the credential JSON the browser produced.
+
+/** Accepts either the bare options object or one wrapped in `optionsJSON`. */
+export function unwrapOptions<T>(body: unknown): T {
+  if (body && typeof body === 'object' && 'optionsJSON' in body) {
+    return (body as { optionsJSON: T }).optionsJSON;
+  }
+  return body as T;
+}
+
+export async function registerOptions(displayName: string): Promise<unknown> {
+  return call<unknown>('POST', '/api/auth/register/options', { body: { display_name: displayName } });
+}
+
+export async function registerVerify(credential: unknown): Promise<void> {
+  await call<unknown>('POST', '/api/auth/register/verify', { body: credential });
+}
+
+export async function loginOptions(): Promise<unknown> {
+  return call<unknown>('POST', '/api/auth/login/options');
+}
+
+export async function loginVerify(credential: unknown): Promise<void> {
+  await call<unknown>('POST', '/api/auth/login/verify', { body: credential });
+}
+
+export async function logout(): Promise<void> {
+  await call<unknown>('POST', '/api/auth/logout');
+}
