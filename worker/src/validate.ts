@@ -1,4 +1,4 @@
-import { b64ToBytes, decodedLength, isValidB64, looksBinary } from './base64';
+import { b64ToBytes, decodedLength, isTextBytes, isValidB64 } from './base64';
 import { sanitizeFilename, sanitizePath } from './sanitize';
 import type { DropFileRow, NormalizedDropInput } from './types';
 
@@ -137,15 +137,15 @@ export function normalizeDropInput(body: unknown): NormalizeResult {
     if (totalBytes > LIMITS.maxTotalBytes) {
       return fail(`total file size exceeds ${LIMITS.maxTotalBytes} bytes`);
     }
-
-    const isBinary =
-      typeof raw.is_binary === 'boolean' ? raw.is_binary : looksBinary(b64ToBytes(b64));
+    if (!isTextBytes(b64ToBytes(b64))) {
+      return fail(`"${name.name}" is not a text file. Termlink shares code and text only.`);
+    }
 
     files.push({
       filename: name.name,
       content_b64: b64,
       size_bytes: size,
-      is_binary: isBinary ? 1 : 0,
+      is_binary: 0,
     });
   }
 

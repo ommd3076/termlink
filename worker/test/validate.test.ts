@@ -170,12 +170,12 @@ describe('normalizeDropInput: files', () => {
   });
 
   it('accepts a file exactly at the per-file byte limit', () => {
-    const exact = bytesToB64(new Uint8Array(LIMITS.maxFileBytes));
+    const exact = bytesToB64(new Uint8Array(LIMITS.maxFileBytes).fill(97));
     expect(normalizeDropInput(base({ files: [{ filename: 'exact.bin', content_b64: exact }] })).ok).toBe(true);
   });
 
   it('rejects when the total size exceeds the limit', () => {
-    const chunk = bytesToB64(new Uint8Array(LIMITS.maxFileBytes));
+    const chunk = bytesToB64(new Uint8Array(LIMITS.maxFileBytes).fill(97));
     const files = Array.from({ length: 9 }, (_, i) => ({ filename: `c${i}.bin`, content_b64: chunk }));
     expectError(base({ files }), `total file size exceeds ${LIMITS.maxTotalBytes}`);
   });
@@ -186,29 +186,47 @@ describe('normalizeDropInput: files', () => {
   });
 });
 
-describe('normalizeDropInput: binary detection', () => {
-  it('uses an explicit boolean is_binary over detection', () => {
-    const res = normalizeDropInput(base({ files: [{ filename: 'a.txt', content_b64: APP_JS, is_binary: true }] }));
-    expect(res.ok && res.value.files[0]?.is_binary).toBe(1);
-    const res2 = normalizeDropInput(base({ files: [{ filename: 'a.png', content_b64: bytesToB64(new Uint8Array([0, 1])), is_binary: false }] }));
-    expect(res2.ok && res2.value.files[0]?.is_binary).toBe(0);
+describe('normalizeDropInput: text only', () => {
+  const TEXT_ERROR = (name: string) => `"${name}" is not a text file. Termlink shares code and text only.`;
+
+  it('rejects a PNG header', () => {
+    const png = bytesToB64(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d]));
+    expectError(base({ files: [{ path: 'logo.png', content_b64: png }] }), TEXT_ERROR('logo.png'));
+    const res = normalizeDropInput(base({ files: [{ path: 'logo.png', content_b64: png }] }));
+    expect(res.ok).toBe(false);
+    if (!res.ok) expect(res.error).toBe(TEXT_ERROR('logo.png'));
   });
 
-  it('detects NUL bytes as binary when is_binary is omitted', () => {
-    const res = normalizeDropInput(base({ files: [{ filename: 'logo.png', content_b64: bytesToB64(new Uint8Array([137, 80, 0, 13])) }] }));
-    expect(res.ok && res.value.files[0]?.is_binary).toBe(1);
+  it('rejects a UTF-16 file', () => {
+    const utf16 = bytesToB64(new Uint8Array([0xff, 0xfe, 0x61, 0x00, 0x62, 0x00, 0x0a, 0x00]));
+    const res = normalizeDropInput(base({ files: [{ path: 'src/a.js', content_b64: utf16 }] }));
+    expect(res).toEqual({ ok: false, error: TEXT_ERROR('src/a.js') });
   });
 
-  it('detects invalid UTF-8 as binary and text as text when is_binary is omitted', () => {
+  it('rejects invalid UTF-8 and a NUL byte deep inside the content', () => {
     const bad = normalizeDropInput(base({ files: [{ filename: 'x.dat', content_b64: bytesToB64(new Uint8Array([0xff, 0xfe])) }] }));
-    expect(bad.ok && bad.value.files[0]?.is_binary).toBe(1);
-    const good = normalizeDropInput(base());
-    expect(good.ok && good.value.files.map((f) => f.is_binary)).toEqual([0, 0]);
+    expect(bad).toEqual({ ok: false, error: TEXT_ERROR('x.dat') });
+    const nul = new Uint8Array(30000).fill(97);
+    nul[29999] = 0;
+    const late = normalizeDropInput(base({ files: [{ filename: 'late.txt', content_b64: bytesToB64(nul) }] }));
+    expect(late).toEqual({ ok: false, error: TEXT_ERROR('late.txt') });
   });
 
-  it('ignores a non-boolean is_binary and falls back to detection', () => {
-    const res = normalizeDropInput(base({ files: [{ filename: 'a.js', content_b64: APP_JS, is_binary: 'yes' }] }));
+  it('accepts a valid emoji file and a BOM-prefixed file', () => {
+    const emoji = normalizeDropInput(base({ files: [{ path: 'notes/rocket.md', content_b64: utf8ToB64('ship it 🚀\n') }] }));
+    expect(emoji.ok && emoji.value.files[0]?.is_binary).toBe(0);
+    const bom = normalizeDropInput(base({ files: [{ path: 'bom.txt', content_b64: bytesToB64(new Uint8Array([0xef, 0xbb, 0xbf, 0x61])) }] }));
+    expect(bom.ok).toBe(true);
+  });
+
+  it('always stores is_binary 0, ignoring a client flag', () => {
+    const res = normalizeDropInput(base({ files: [{ filename: 'a.txt', content_b64: APP_JS, is_binary: true }] }));
     expect(res.ok && res.value.files[0]?.is_binary).toBe(0);
+  });
+
+  it('names the path that failed, not a generic index', () => {
+    const res = normalizeDropInput(base({ files: [{ filename: 'ok.js', content_b64: APP_JS }, { filename: 'b.png', content_b64: bytesToB64(new Uint8Array([0, 1])) }] }));
+    expect(res).toEqual({ ok: false, error: TEXT_ERROR('b.png') });
   });
 });
 

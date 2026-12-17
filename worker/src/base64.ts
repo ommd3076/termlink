@@ -42,6 +42,19 @@ export function decodedLength(b64: string): number {
   return Math.floor(b64.length / 4) * 3 - padding;
 }
 
+/**
+ * True when the bytes are text Termlink can show: no NUL byte anywhere and valid
+ * UTF-8. A leading byte-order mark is valid. UTF-16 and binary formats fail.
+ */
+export function isTextBytes(bytes: Uint8Array): boolean {
+  if (bytes.indexOf(0) !== -1) return false;
+  try {
+    new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    return true;
+  } catch {
+    return false;
+  }
+}
 export function looksBinary(bytes: Uint8Array): boolean {
   const scanLength = Math.min(bytes.length, 8000);
   for (let i = 0; i < scanLength; i++) {
