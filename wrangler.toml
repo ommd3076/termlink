@@ -39,5 +39,28 @@ database_name = "termlink-content-3"
 database_id = "00000000-0000-0000-0000-000000000003"
 migrations_dir = "migrations-content"
 
+# Workers Rate Limiting (free). Keys are salted SHA-256 digests of the client IP
+# (worker/src/ratelimit.ts). Namespace ids are local to this account and only need
+# to be unique among its rate limiters. Period is 10 or 60 seconds.
+[[ratelimits]]
+name = "UPLOAD_LIMITER"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
+
+[[ratelimits]]
+name = "PULL_LIMITER"
+namespace_id = "1002"
+simple = { limit = 60, period = 60 }
+
+[[ratelimits]]
+name = "API_LIMITER"
+namespace_id = "1003"
+simple = { limit = 120, period = 60 }
+
+[[ratelimits]]
+name = "AUTH_LIMITER"
+namespace_id = "1004"
+simple = { limit = 20, period = 60 }
+
 [triggers]
 crons = ["17 * * * *"]

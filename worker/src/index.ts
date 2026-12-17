@@ -1,6 +1,7 @@
 import { handleAdmin } from './admin';
 import { detectClient } from './client';
 import { jsonError, text } from './http';
+import { rateLimited } from './ratelimit';
 import { handlePublic } from './public';
 import { handleMd, handlePsMenu, handlePsPull, handleShMenu, handleShPull } from './pulls';
 import { isValidSlug } from './sanitize';
@@ -88,6 +89,29 @@ async function handleApi(request: Request, env: Env, ctx: ExecutionContext, url:
   return jsonError(404, 'not found');
 }
 
+/**
+ * Applies the per-client limiter a route calls for. Terminal pulls, menus and
+ * markdown share the pull limiter and answer in plain text. Public API reads use
+ * the API limiter and answer JSON. A browser opening a drop code is not a pull.
+ */
+async function rateLimitRoute(request: Request, env: Env, route: Route, url: URL): Promise<Response | null> {
+  switch (route.kind) {
+    case 'root':
+    case 'ps-pull':
+      if (detectClient(request, url) === 'browser') return null;
+      return rateLimited(request, env, 'PULL_LIMITER', 'text');
+    case 'sh-pull':
+    case 'md':
+      return rateLimited(request, env, 'PULL_LIMITER', 'text');
+    case 'api':
+      return isPublicPath(url.pathname) && request.method === 'GET'
+        ? rateLimited(request, env, 'API_LIMITER', 'json')
+        : null;
+    default:
+      return null;
+  }
+}
+
 export default {
   async fetch(request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
@@ -98,6 +122,9 @@ export default {
     }
 
     try {
+      const denied = await rateLimitRoute(request, env, route, url);
+      if (denied) return denied;
+
       switch (route.kind) {
         case 'api':
           return await handleApi(request, env, ctx, url);

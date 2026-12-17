@@ -12,7 +12,14 @@ export interface Env {
   CONTENT_7?: D1Database;
   CONTENT_8?: D1Database;
   CONTENT_9?: D1Database;
+  /** Workers Rate Limiting bindings (wrangler.toml [[ratelimits]]). Optional: absent means no limit. */
+  UPLOAD_LIMITER?: RateLimit;
+  PULL_LIMITER?: RateLimit;
+  API_LIMITER?: RateLimit;
+  AUTH_LIMITER?: RateLimit;
 }
+
+export type LimiterBinding = 'UPLOAD_LIMITER' | 'PULL_LIMITER' | 'API_LIMITER' | 'AUTH_LIMITER';
 
 export type ContentBinding =
   | 'CONTENT_1'
