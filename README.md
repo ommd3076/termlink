@@ -103,6 +103,45 @@ npm run dev
 
 `npm run dev:web` starts the Vite dev server for the SPA, proxying `/api` to the Worker on port 8787.
 
-## Deploy
+## Live deployment
 
-Placeholder. The full deploy steps land with the deploy PR.
+Live at **https://termlink.cerenetics-om.workers.dev**
+
+Pull from Windows PowerShell:
+
+```powershell
+irm https://termlink.cerenetics-om.workers.dev/<code> | iex
+```
+
+Pull from any POSIX shell:
+
+```sh
+curl -sL https://termlink.cerenetics-om.workers.dev/<code>/sh | sh
+```
+
+Open the menu for every live drop: `irm https://termlink.cerenetics-om.workers.dev | iex` (PowerShell) or `curl -sL https://termlink.cerenetics-om.workers.dev | sh` (POSIX).
+
+### Deploy steps
+
+Run from the repository root with Node 20 or later.
+
+```sh
+npx wrangler login
+npx wrangler d1 create termlink-db              # then put the printed database_id in wrangler.toml
+npx wrangler d1 execute termlink-db --remote --file=schema.sql
+printf "%s" "$ADMIN_KEY" | npx wrangler secret put ADMIN_KEY
+npm run build
+npx wrangler deploy
+```
+
+Generate `ADMIN_KEY` with `node -e "console.log(require('crypto').randomBytes(16).toString('hex'))"` and keep it out of the repository. The schema is idempotent, so re-applying it is safe.
+
+### Verify the live site
+
+`scripts/verify-live.mjs` runs end-to-end checks against a deployment and needs no dependencies (Node 20+):
+
+```sh
+ADMIN_KEY="$(cat <path-to-key-file>)" node scripts/verify-live.mjs https://termlink.cerenetics-om.workers.dev
+```
+
+It prints a PASS/FAIL table, exits non-zero on any failure, and removes its own drop and pull logs afterwards. It also restores both host switches to their original values. Set `KEEP=1` to leave the test drop in place for a manual terminal check.
