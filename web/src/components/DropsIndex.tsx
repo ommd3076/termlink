@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { useDrops } from '../lib/DropsContext';
@@ -36,7 +36,7 @@ const SORTS: { id: DropSort; label: string }[] = [
 ];
 
 export function DropsIndex() {
-  const { drops, loading, error, refresh } = useDrops();
+  const { drops, loading, error, refresh, remove } = useDrops();
   const { openStudio } = useStudio();
   const reduce = useReducedMotion();
 
@@ -155,6 +155,7 @@ export function DropsIndex() {
         onRetry={() => void refresh()}
         onNew={() => openStudio()}
         onClear={clearView}
+        onRemove={(slug) => void remove(slug)}
       />
     </section>
   );
@@ -169,9 +170,10 @@ interface DropsBodyProps {
   onRetry: () => void;
   onNew: () => void;
   onClear: () => void;
+  onRemove: (slug: string) => void;
 }
 
-function DropsBody({ drops, visible, loading, error, query, onRetry, onNew, onClear }: DropsBodyProps) {
+function DropsBody({ drops, visible, loading, error, query, onRetry, onNew, onClear, onRemove }: DropsBodyProps) {
   if (drops === null) {
     if (error) {
       return (
@@ -210,7 +212,7 @@ function DropsBody({ drops, visible, loading, error, query, onRetry, onNew, onCl
     );
   }
 
-  return <DropsList rows={visible} />;
+  return <DropsList rows={visible} onRemove={onRemove} />;
 }
 
 function DropsSkeleton() {
@@ -226,8 +228,14 @@ function DropsSkeleton() {
   );
 }
 
-function DropsList({ rows }: { rows: DropSummary[] }) {
+interface DropsListProps {
+  rows: DropSummary[];
+  onRemove: (slug: string) => void;
+}
+
+function DropsList({ rows, onRemove }: DropsListProps) {
   const [inspectSlug, setInspectSlug] = useState<string | null>(null);
+  const [confirmSlug, setConfirmSlug] = useState<string | null>(null);
   const detailCache = useRef(new Map<string, DropDetail>()).current;
 
   return (
@@ -254,6 +262,13 @@ function DropsList({ rows }: { rows: DropSummary[] }) {
               inspecting={inspectSlug === drop.slug}
               onToggleInspect={() => setInspectSlug((cur) => (cur === drop.slug ? null : drop.slug))}
               detailCache={detailCache}
+              confirming={confirmSlug === drop.slug}
+              onAskDelete={() => setConfirmSlug(drop.slug)}
+              onCancelDelete={() => setConfirmSlug(null)}
+              onConfirmDelete={() => {
+                setConfirmSlug(null);
+                onRemove(drop.slug);
+              }}
             />
           ))}
         </AnimatePresence>
@@ -268,9 +283,23 @@ interface DropRowProps {
   inspecting: boolean;
   onToggleInspect: () => void;
   detailCache: Map<string, DropDetail>;
+  confirming: boolean;
+  onAskDelete: () => void;
+  onCancelDelete: () => void;
+  onConfirmDelete: () => void;
 }
 
-function DropRow({ drop, index, inspecting, onToggleInspect, detailCache }: DropRowProps) {
+function DropRow({
+  drop,
+  index,
+  inspecting,
+  onToggleInspect,
+  detailCache,
+  confirming,
+  onAskDelete,
+  onCancelDelete,
+  onConfirmDelete,
+}: DropRowProps) {
   const reduce = useReducedMotion();
   const { openStudio } = useStudio();
   const commands = dropCommands(window.location.origin, drop.slug);
@@ -327,26 +356,49 @@ function DropRow({ drop, index, inspecting, onToggleInspect, detailCache }: Drop
         </div>
 
         <div className="drops__actions">
-          <span className="drops__shell mono" aria-hidden="true">
-            PS
-          </span>
-          <CopyButton compact label={`Copy PowerShell command for ${drop.slug}`} text={commands.powershell} />
-          <span className="drops__shell mono" aria-hidden="true">
-            sh
-          </span>
-          <CopyButton compact label={`Copy shell command for ${drop.slug}`} text={commands.posix} />
-          <button
-            type="button"
-            className="btn-ghost drops__act"
-            aria-expanded={inspecting}
-            aria-controls={panelId}
-            onClick={onToggleInspect}
-          >
-            {inspecting ? 'Close' : 'Inspect'}
-          </button>
-          <button type="button" className="btn-ghost drops__act" onClick={() => openStudio(drop.slug)}>
-            Edit
-          </button>
+          <AnimatePresence mode="wait" initial={false}>
+            {confirming ? (
+              <DeleteConfirm
+                key="confirm"
+                slug={drop.slug}
+                onCancel={onCancelDelete}
+                onConfirm={onConfirmDelete}
+              />
+            ) : (
+              <motion.div
+                key="actions"
+                className="drops__action-group"
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                transition={reduce ? { duration: 0 } : { duration: 0.16, ease: 'easeOut' }}
+              >
+                <span className="drops__shell mono" aria-hidden="true">
+                  PS
+                </span>
+                <CopyButton compact label={`Copy PowerShell command for ${drop.slug}`} text={commands.powershell} />
+                <span className="drops__shell mono" aria-hidden="true">
+                  sh
+                </span>
+                <CopyButton compact label={`Copy shell command for ${drop.slug}`} text={commands.posix} />
+                <button
+                  type="button"
+                  className="btn-ghost drops__act"
+                  aria-expanded={inspecting}
+                  aria-controls={panelId}
+                  onClick={onToggleInspect}
+                >
+                  {inspecting ? 'Close' : 'Inspect'}
+                </button>
+                <button type="button" className="btn-ghost drops__act" onClick={() => openStudio(drop.slug)}>
+                  Edit
+                </button>
+                <button type="button" className="btn-ghost drops__act drops__act--delete" onClick={onAskDelete}>
+                  Delete
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 
@@ -370,6 +422,59 @@ function DropRow({ drop, index, inspecting, onToggleInspect, detailCache }: Drop
           </motion.div>
         )}
       </AnimatePresence>
+    </motion.div>
+  );
+}
+
+interface DeleteConfirmProps {
+  slug: string;
+  onCancel: () => void;
+  onConfirm: () => void;
+}
+
+/** Inline, two-step confirm for deleting a drop. Focuses the destructive action; Escape cancels. */
+function DeleteConfirm({ slug, onCancel, onConfirm }: DeleteConfirmProps) {
+  const reduce = useReducedMotion();
+  const confirmRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    confirmRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCancel();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onCancel]);
+
+  return (
+    <motion.div
+      className="drops__confirm"
+      role="group"
+      aria-label={`Confirm delete ${slug}`}
+      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
+      transition={reduce ? { duration: 0 } : { duration: 0.16, ease: 'easeOut' }}
+    >
+      <p className="drops__confirm-text">
+        Delete <span className="mono">{slug}</span>? Pull commands for it will stop working.
+      </p>
+      <div className="drops__confirm-actions">
+        <button type="button" className="btn-ghost drops__act" onClick={onCancel}>
+          Cancel
+        </button>
+        <button
+          ref={confirmRef}
+          type="button"
+          className="drops__danger drops__act"
+          onClick={onConfirm}
+        >
+          Delete
+        </button>
+      </div>
     </motion.div>
   );
 }

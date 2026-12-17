@@ -10,6 +10,7 @@ import { ToggleSwitch } from './ToggleSwitch';
 import { KpiGrid } from './KpiGrid';
 import { PullChart } from './PullChart';
 import { PullLedger } from './PullLedger';
+import { DropsIndex } from './DropsIndex';
 import './Dashboard.css';
 
 export function Dashboard() {
@@ -100,6 +101,8 @@ function DashboardView() {
           </h2>
           <PullChartSection />
         </section>
+
+        <DropsIndex />
 
         <section className="dash__section" aria-labelledby="dash-ledger">
           <h2 id="dash-ledger" className="label">
