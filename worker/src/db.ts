@@ -52,20 +52,15 @@ export function buildSeries(
   return points;
 }
 
-export async function listDrops(db: D1Database): Promise<DropSummary[]> {
-  const { results } = await db
-    .prepare(
-      `SELECT d.slug, d.title, d.tags, d.updated_at,
+const DROP_SUMMARY_SQL = `SELECT d.slug, d.title, d.tags, d.updated_at,
               (SELECT COUNT(*) FROM drop_files f WHERE f.drop_slug = d.slug) AS file_count,
               (SELECT COALESCE(SUM(f.size_bytes), 0) FROM drop_files f WHERE f.drop_slug = d.slug) AS total_bytes,
               (SELECT COUNT(*) FROM pull_logs p WHERE p.drop_slug = d.slug) AS pull_count,
               (d.custom_markdown IS NOT NULL AND d.custom_markdown != '') AS has_custom_markdown
-         FROM drops d
-        ORDER BY d.updated_at DESC, d.slug ASC`,
-    )
-    .all<Record<string, unknown>>();
+         FROM drops d`;
 
-  return results.map((r) => ({
+function toDropSummary(r: Record<string, unknown>): DropSummary {
+  return {
     slug: String(r.slug),
     title: String(r.title),
     tags: String(r.tags),
@@ -74,7 +69,22 @@ export async function listDrops(db: D1Database): Promise<DropSummary[]> {
     total_bytes: Number(r.total_bytes),
     has_custom_markdown: Number(r.has_custom_markdown) === 1,
     pull_count: Number(r.pull_count),
-  }));
+  };
+}
+
+export async function listDrops(db: D1Database): Promise<DropSummary[]> {
+  const { results } = await db
+    .prepare(`${DROP_SUMMARY_SQL} ORDER BY d.updated_at DESC, d.slug ASC`)
+    .all<Record<string, unknown>>();
+  return results.map(toDropSummary);
+}
+
+export async function getDropSummary(db: D1Database, slug: string): Promise<DropSummary | null> {
+  const row = await db
+    .prepare(`${DROP_SUMMARY_SQL} WHERE d.slug = ?`)
+    .bind(slug)
+    .first<Record<string, unknown>>();
+  return row ? toDropSummary(row) : null;
 }
 
 export async function getDrop(db: D1Database, slug: string): Promise<DropWithFiles | null> {
