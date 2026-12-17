@@ -34,7 +34,8 @@ export function Dashboard() {
 function DashboardView() {
   const { settings, error, pendingKey, toggle } = useSettingsContext();
   const reduce = useReducedMotion();
-  const noticeTransition = reduce ? { duration: 0 } : { type: 'spring' as const, stiffness: 260, damping: 26 };
+  const noticeTransition = reduce ? { duration: 0 } : { duration: 0.2, ease: [0.22, 1, 0.36, 1] as const };
+  const paused = settings !== null && settings.public_pulls_enabled === '0';
 
   const switches = settings ? (
     <>
@@ -74,8 +75,9 @@ function DashboardView() {
     <div className="dash">
       <Masthead switches={switches} />
 
+      {/* One notice area under the top bar. It pushes content down; it never overlaps it. */}
       <AnimatePresence initial={false}>
-        {error && (
+        {(error || paused) && (
           <motion.div
             key="notice"
             role="status"
@@ -85,7 +87,23 @@ function DashboardView() {
             exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
             transition={noticeTransition}
           >
-            <p className="dash__notice-text">{error}</p>
+            {error ? (
+              <p className="dash__notice-text">{error}</p>
+            ) : (
+              <div className="dash__notice-row">
+                <p className="dash__notice-text">
+                  Pulls are paused. Anyone running a pull command gets &quot;Transfers paused by host.&quot;
+                </p>
+                <button
+                  type="button"
+                  className="btn-secondary dash__resume"
+                  disabled={pendingKey === 'public_pulls_enabled'}
+                  onClick={() => void toggle('public_pulls_enabled')}
+                >
+                  Resume pulls
+                </button>
+              </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
