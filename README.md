@@ -254,6 +254,23 @@ curl -sL https://termlink.tlnk.workers.dev/<code>/sh | sh
 
 Open the menu for every live drop: `irm https://termlink.tlnk.workers.dev | iex` (PowerShell) or `curl -sL https://termlink.tlnk.workers.dev | sh` (POSIX).
 
+### Live resources
+
+All on the Cloudflare free plan, in one account (no card, no R2, no paid features).
+
+| Resource | Name | Id or setting |
+|----------|------|---------------|
+| Worker | `termlink` (cron `17 * * * *`) | `https://termlink.tlnk.workers.dev` |
+| D1 metadata | `termlink-db` (`DB`) | `5cda5dbb-56e2-47c6-89aa-36b1ccd0793b` |
+| D1 content shard 1 | `termlink-content-1` (`CONTENT_1`) | `d3bb8046-b619-400d-a2a7-91e4c4c37e19` |
+| D1 content shard 2 | `termlink-content-2` (`CONTENT_2`) | `cd1538cc-e3d0-4ab6-889b-a0dbc6cd0e9a` |
+| D1 content shard 3 | `termlink-content-3` (`CONTENT_3`) | `66dfc8e2-3ef8-4604-82b9-68d2ba9f12c8` |
+| Rate limiters | `UPLOAD_LIMITER`, `PULL_LIMITER`, `API_LIMITER`, `AUTH_LIMITER` | Workers Rate Limiting bindings in `wrangler.toml` |
+| Turnstile widget | `termlink`, managed mode, for `termlink.tlnk.workers.dev` | Site key `0x4AAAAAAG1CvtqM0SlFiHUm` in `wrangler.toml` `[vars]` |
+| Worker secrets | `ADMIN_KEY`, `TURNSTILE_SECRET` | Set with `wrangler secret put`; never committed |
+
+The site key is public and lives in `wrangler.toml`. The Turnstile secret exists only as the `TURNSTILE_SECRET` Worker secret. Uploads by guests and signed-in users are refused with `turnstile_failed` when the token does not verify. The admin key skips that check and the daily capacity brake for test uploads. Rotate the widget secret in the Cloudflare dashboard and run `wrangler secret put TURNSTILE_SECRET` again if it is ever exposed.
+
 ### Deploy steps
 
 Run from the repository root with Node 20 or later.
@@ -261,6 +278,7 @@ Run from the repository root with Node 20 or later.
 ```sh
 npx wrangler login
 npx wrangler d1 create termlink-db              # then put the printed database_id in wrangler.toml
+npx wrangler d1 migrations list termlink-db --remote    # shows pending files
 npx wrangler d1 migrations apply termlink-db --remote
 # Content shards: see "Storage shards, retention and migrations" below.
 printf "%s" "$ADMIN_KEY" | npx wrangler secret put ADMIN_KEY
@@ -274,7 +292,7 @@ Generate `ADMIN_KEY` with `node -e "console.log(require('crypto').randomBytes(16
 
 **Schema.** `migrations/0001_initial.sql` is the original schema. `migrations/0002_ownership_and_expiry.sql` adds ownership, expiry, moderation flags, shard placement, counters, the `shards`, `reports` and `usage_daily` tables, and backfills existing drops. `migrations/0003_accounts.sql` adds `users`, `passkeys`, `sessions` and `auth_challenges`. File text for a content shard lives in `migrations-content/0001_files.sql`. Apply migrations with wrangler; do not run `schema.sql` against a database that already has the schema, because its `ALTER TABLE` statements are not idempotent.
 
-**Existing live database.** The live `termlink-db` was built from the old `schema.sql` before migrations existed. Before the first `migrations apply` against it, check `npx wrangler d1 migrations list termlink-db --remote`. If it shows `0001_initial.sql` as pending, record that file as already applied, then apply the rest. Do not re-run `0001` on the live database by hand.
+**Existing live database.** The live `termlink-db` was built from the old `schema.sql` before migrations existed. Its tables were checked before the first `migrations apply`, and `0001` was applied as is: its statements are idempotent, so the existing `drops` and `drop_files` rows were kept. The launch applied `0001` to `0003` in order, and `migrations list` now reports nothing pending. Do not re-run `0001` on the live database by hand.
 
 **Content shards.** Each shard is a separate D1 database (free plan: 500 MB each, 10 databases per account). `wrangler.toml` ships with `CONTENT_1` to `CONTENT_3`, and the Worker uses up to nine.
 
@@ -287,7 +305,7 @@ npx wrangler d1 create termlink-content-3
 npx wrangler d1 migrations apply termlink-content-3 --remote
 ```
 
-The `database_id` values in `wrangler.toml` are placeholders (`00000000-0000-0000-0000-00000000000N`). Replace them before deploying, or the deploy fails. For local development, apply the same migrations with `--local`, for example `npx wrangler d1 migrations apply termlink-content-1 --local`.
+The `database_id` values in `wrangler.toml` are the live ids listed under "Live resources". For a new account, replace them with the ids that `wrangler d1 create` prints before deploying. For local development, apply the same migrations with `--local`, for example `npx wrangler d1 migrations apply termlink-content-1 --local`.
 
 **Adding a shard.** Create the database, add a `[[d1_databases]]` entry with `binding = "CONTENT_<n>"` (`n` from 4 to 9), `migrations_dir = "migrations-content"`, and the new id, apply its migrations, then deploy. New drops go to the bound shard with the fewest bytes. Existing drops stay where they are while their shard is bound.
 
@@ -303,4 +321,4 @@ The `database_id` values in `wrangler.toml` are placeholders (`00000000-0000-000
 ADMIN_KEY="$(cat <path-to-key-file>)" node scripts/verify-live.mjs https://termlink.tlnk.workers.dev
 ```
 
-It prints a PASS/FAIL table, exits non-zero on any failure, and removes its own drop and pull logs afterwards. It also restores both host switches to their original values. Set `KEEP=1` to leave the test drop in place for a manual terminal check.
+It prints a PASS/FAIL/WARN table, exits non-zero on any FAIL, and removes every drop and pull log it created. It also restores both host switches to their original values and confirms that only the drops present before the run remain. A WARN is reported, not failed: the pull rate limiter is eventually consistent, so a run may not reach 429 in 70 pulls. Set `KEEP=1` to leave the test drops in place for a manual terminal check.

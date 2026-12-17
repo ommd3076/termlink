@@ -11,12 +11,11 @@ binding = "ASSETS"
 run_worker_first = ["/*", "!/assets/*", "!/guides/*", "!/legal/*", "!/og/*", "!/*.*"]
 not_found_handling = "404-page"
 
-# Public Turnstile site key. This is a published test key that always passes, so
-# local and preview deploys work before a real widget is set up. Replace it in the
-# dashboard or here for production. The secret (TURNSTILE_SECRET) is set with
+# Public Turnstile site key (widget "termlink", managed mode, domain termlink.tlnk.workers.dev).
+# The secret (TURNSTILE_SECRET) is set with
 # `wrangler secret put TURNSTILE_SECRET` and is never committed.
 [vars]
-TURNSTILE_SITE_KEY = "1x00000000000000000000AA"
+TURNSTILE_SITE_KEY = "0x4AAAAAAG1CvtqM0SlFiHUm"
 
 # Metadata and legacy file rows. Schema: migrations/ (wrangler d1 migrations apply).
 [[d1_databases]]
@@ -31,19 +30,19 @@ migrations_dir = "migrations"
 [[d1_databases]]
 binding = "CONTENT_1"
 database_name = "termlink-content-1"
-database_id = "00000000-0000-0000-0000-000000000001"
+database_id = "d3bb8046-b619-400d-a2a7-91e4c4c37e19"
 migrations_dir = "migrations-content"
 
 [[d1_databases]]
 binding = "CONTENT_2"
 database_name = "termlink-content-2"
-database_id = "00000000-0000-0000-0000-000000000002"
+database_id = "cd1538cc-e3d0-4ab6-889b-a0dbc6cd0e9a"
 migrations_dir = "migrations-content"
 
 [[d1_databases]]
 binding = "CONTENT_3"
 database_name = "termlink-content-3"
-database_id = "00000000-0000-0000-0000-000000000003"
+database_id = "66dfc8e2-3ef8-4604-82b9-68d2ba9f12c8"
 migrations_dir = "migrations-content"
 
 # Workers Rate Limiting (free). Keys are salted SHA-256 digests of the client IP

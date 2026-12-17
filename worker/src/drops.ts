@@ -3,7 +3,7 @@
 // Turnstile check, in that order, before anything is stored. Admin drops keep the
 // /api/admin routes and are not handled here.
 
-import { checkSessionOrigin, getSessionUser, sha256Hex, timingSafeEqual } from './auth';
+import { checkAdmin, checkSessionOrigin, getSessionUser, sha256Hex, timingSafeEqual } from './auth';
 import { generatePublicCode, type RandomUint32 } from './codes';
 import { getDropSummary } from './db';
 import { b64ToBytes } from './base64';
@@ -78,15 +78,39 @@ function commandsFor(origin: string, code: string) {
   };
 }
 
+/**
+ * True when the request carries the admin key. The admin key is the only way past
+ * the Turnstile check and the capacity brake for a public upload; without it the
+ * X-Termlink-Tier header is ignored.
+ */
+function isAdminCaller(request: Request, env: Env): boolean {
+  return checkAdmin(request, env) === null;
+}
+
+/**
+ * The tier an admin-key upload is stored as. Admin by default; the X-Termlink-Tier
+ * header may pick `guest` or `user` so the admin can exercise those flows. Any
+ * other value is null (refused).
+ */
+export function adminUploadTier(request: Request): Tier | null {
+  const raw = request.headers.get('x-termlink-tier');
+  if (raw === null) return 'admin';
+  const value = raw.trim().toLowerCase();
+  return value === 'guest' || value === 'user' ? value : null;
+}
+
 async function createDrop(request: Request, env: Env, ctx: ExecutionContext, url: URL, options: DropsOptions): Promise<Response> {
   const limited = await rateLimited(request, env, 'UPLOAD_LIMITER', 'json');
   if (limited) return limited;
 
-  const capacity = uploadCapacityResponse(await safeBudget(env));
-  if (capacity) return capacity;
+  const admin = isAdminCaller(request, env);
+  if (!admin) {
+    const capacity = uploadCapacityResponse(await safeBudget(env));
+    if (capacity) return capacity;
+  }
 
   const mode = turnstileMode(env);
-  if (mode === 'unconfigured') {
+  if (!admin && mode === 'unconfigured') {
     return apiError(503, 'uploads_not_configured', 'Uploads are not configured on this server yet.');
   }
 
@@ -100,8 +124,18 @@ async function createDrop(request: Request, env: Env, ctx: ExecutionContext, url
     return apiError(400, 'invalid_request', 'body must be valid JSON');
   }
 
-  const session = await getSessionUser(request, env);
-  const tier: Tier = session === null ? 'guest' : 'user';
+  let tier: Tier;
+  let session: Awaited<ReturnType<typeof getSessionUser>> = null;
+  if (admin) {
+    const adminTier = adminUploadTier(request);
+    if (adminTier === null) {
+      return apiError(400, 'invalid_request', 'X-Termlink-Tier must be guest or user');
+    }
+    tier = adminTier;
+  } else {
+    session = await getSessionUser(request, env);
+    tier = session === null ? 'guest' : 'user';
+  }
 
   const normalized = normalizeUploadInput(body, tier);
   if (!normalized.ok) {
@@ -110,7 +144,7 @@ async function createDrop(request: Request, env: Env, ctx: ExecutionContext, url
       : apiError(400, 'invalid_request', normalized.error);
   }
 
-  if (mode === 'verify') {
+  if (!admin && mode === 'verify') {
     const token = isPlainObject(body) && typeof body.turnstile_token === 'string' ? body.turnstile_token : '';
     const verified =
       token.length > 0 &&
