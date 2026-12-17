@@ -65,11 +65,15 @@ export function matchRoute(method: string, pathname: string): Route {
 /**
  * Serves the SPA shell (dist/app.html) for any client. Falls back to the landing
  * page when the shell has not been built yet. `headers` is layered on top.
+ *
+ * The shell is requested by its pretty path (`/app`), not `/app.html`: the assets
+ * binding answers a `.html` path with a 307 to the pretty path, so asking for it
+ * would redirect every browser back to itself.
  */
 async function serveAppShell(request: Request, env: Env, url: URL, headers?: Record<string, string>): Promise<Response> {
-  let res = await env.ASSETS.fetch(new Request(new URL('/app.html', url), request));
+  let res = await env.ASSETS.fetch(new Request(new URL('/app', url), request));
   if (res.status === 404) {
-    res = await env.ASSETS.fetch(new Request(new URL('/index.html', url), request));
+    res = await env.ASSETS.fetch(new Request(new URL('/', url), request));
   }
   if (headers === undefined) return res;
   const merged = new Headers(res.headers);
