@@ -1,4 +1,5 @@
 import { checkAdmin } from './auth';
+import { CODE_RE, generateUniqueCode } from './codes';
 import {
   deleteDrop,
   deletePullLogs,
@@ -7,6 +8,7 @@ import {
   getTelemetry,
   listDrops,
   replaceDrop,
+  slugExists,
 } from './db';
 import { jsonError, json, methodNotAllowed } from './http';
 import { resolveBundle } from './markdown';
@@ -65,8 +67,7 @@ function slugParam(raw: string): string | null {
   return isValidSlug(slug) ? slug : null;
 }
 
-async function handleDropsList(request: Request, env: Env): Promise<Response> {
-  if (request.method !== 'GET') return methodNotAllowed(['GET']);
+async function handleDropsList(env: Env): Promise<Response> {
   return json({ drops: await listDrops(env.DB) });
 }
 
@@ -82,31 +83,74 @@ async function handleDropGet(env: Env, slug: string): Promise<Response> {
   return json({ drop: { ...drop, bundle } });
 }
 
-async function handleDropPut(request: Request, env: Env, slug: string): Promise<Response> {
+type BodyResult = { ok: true; body: unknown } | { ok: false; response: Response };
+
+/** Reads a JSON request body under the 12 MiB cap. */
+async function readJsonBody(request: Request): Promise<BodyResult> {
   const declared = Number(request.headers.get('content-length') ?? '0');
   if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) {
-    return jsonError(413, 'payload too large (limit is 12 MiB)');
+    return { ok: false, response: jsonError(413, 'payload too large (limit is 12 MiB)') };
   }
 
   const raw = await request.text();
   if (new TextEncoder().encode(raw).byteLength > MAX_BODY_BYTES) {
-    return jsonError(413, 'payload too large (limit is 12 MiB)');
+    return { ok: false, response: jsonError(413, 'payload too large (limit is 12 MiB)') };
   }
 
-  let body: unknown;
   try {
-    body = JSON.parse(raw);
+    return { ok: true, body: JSON.parse(raw) };
   } catch {
-    return jsonError(400, 'invalid JSON');
+    return { ok: false, response: jsonError(400, 'invalid JSON') };
   }
+}
 
-  const normalized = normalizeDropInput(body);
+async function handleDropPut(request: Request, env: Env, slug: string): Promise<Response> {
+  const parsed = await readJsonBody(request);
+  if (!parsed.ok) return parsed.response;
+
+  const normalized = normalizeDropInput(parsed.body);
   if (!normalized.ok) return jsonError(400, normalized.error);
 
   await replaceDrop(env.DB, slug, normalized.value, now());
   const summary = await getDropSummary(env.DB, slug);
   if (!summary) return jsonError(500, 'internal error');
   return json({ drop: summary });
+}
+
+/**
+ * POST /api/admin/drops. Creates a drop from the PUT body plus an optional
+ * `slug`. Without one the server issues an unused code; with one the slug must
+ * be valid and not already taken. Responds 201 with the new summary.
+ */
+async function handleDropCreate(request: Request, env: Env): Promise<Response> {
+  const parsed = await readJsonBody(request);
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.body;
+
+  const requested = isPlainObject(body) ? body.slug : undefined;
+  let slug: string | null = null;
+  if (requested !== undefined && requested !== null && requested !== '') {
+    if (typeof requested !== 'string') return jsonError(400, 'slug must be a string');
+    if (/^[0-9]+$/.test(requested) && !CODE_RE.test(requested)) {
+      return jsonError(400, 'codes are 3–8 digits, no leading zero');
+    }
+    if (!isValidSlug(requested)) return jsonError(400, 'invalid slug');
+    slug = requested;
+  }
+
+  const normalized = normalizeDropInput(body);
+  if (!normalized.ok) return jsonError(400, normalized.error);
+
+  if (slug !== null) {
+    if (await slugExists(env.DB, slug)) return jsonError(409, `code "${slug}" is already taken`);
+  } else {
+    slug = await generateUniqueCode(env.DB);
+  }
+
+  await replaceDrop(env.DB, slug, normalized.value, now());
+  const summary = await getDropSummary(env.DB, slug);
+  if (!summary) return jsonError(500, 'internal error');
+  return json({ drop: summary }, { status: 201 });
 }
 
 async function handleDrop(request: Request, env: Env, rawSlug: string): Promise<Response> {
@@ -155,8 +199,14 @@ export async function handleAdmin(request: Request, env: Env, url: URL): Promise
       }
       return methodNotAllowed(['GET', 'PATCH']);
 
+    case '/api/admin/codes/new':
+      if (request.method !== 'GET') return methodNotAllowed(['GET']);
+      return json({ code: await generateUniqueCode(env.DB) });
+
     case '/api/admin/drops':
-      return handleDropsList(request, env);
+      if (request.method === 'GET') return handleDropsList(env);
+      if (request.method === 'POST') return handleDropCreate(request, env);
+      return methodNotAllowed(['GET', 'POST']);
 
     case '/api/admin/pull-logs':
       return handlePullLogs(request, env, url);

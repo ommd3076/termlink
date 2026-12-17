@@ -15,6 +15,8 @@ function mdOnlyPayload(overrides: Partial<PullPayload> = {}): PullPayload {
     mode: 'md-only',
     markdown_filename: 'smoke-test.md',
     markdown_b64: utf8ToB64(MD_TEXT),
+    file_names: [],
+    file_count: 0,
     ...overrides,
   };
 }
@@ -74,9 +76,9 @@ describe('shPullScript (md-only)', () => {
     expect(script).not.toMatch(/^\s*for /m);
   });
 
-  it('captures the destination with pwd and embeds the origin once', () => {
+  it('captures the destination with pwd and keeps the origin out of the banner', () => {
     expect(script).toContain('dest=$(pwd)');
-    expect(countOf(script, OPTS.origin)).toBe(1);
+    expect(countOf(script, OPTS.origin)).toBe(0);
   });
 
   it('reports the decoded size of the markdown', () => {
@@ -84,14 +86,14 @@ describe('shPullScript (md-only)', () => {
   });
 
   it('is labelled MD-ONLY and never DYNAMIC', () => {
-    expect(script).toContain('[MD-ONLY]');
-    expect(script).not.toContain('[DYNAMIC');
+    expect(script).toContain('.md only -> writes smoke-test.md');
+    expect(script).not.toContain('isolated ->');
   });
 
   it('keeps a hostile title inside a single-quoted literal', () => {
     const hostile = mdOnlyPayload({ title: "O'Brien\r\n$(rm -rf x) '" });
     const out = shPullScript(hostile, OPTS);
-    expect(out).toContain("'  title: O'\\''Brien  $(rm -rf x) '\\'''");
+    expect(out).toContain("'  Title : O'\\''Brien $(rm -rf x) '\\'''");
     expect(out).not.toContain('\r');
   });
 
@@ -107,6 +109,8 @@ describe('shPullScript (dynamic)', () => {
   const USERS_B64 = utf8ToB64(USERS_JS);
   const payload = mdOnlyPayload({
     mode: 'dynamic-write',
+    file_names: ['app.js', 'users.js'],
+    file_count: 2,
     files: [
       { filename: 'app.js', content_b64: APP_B64, size_bytes: APP_JS.length },
       { filename: 'users.js', content_b64: USERS_B64, size_bytes: USERS_JS.length },
@@ -136,7 +140,7 @@ describe('shPullScript (dynamic)', () => {
   });
 
   it('is labelled DYNAMIC - ISOLATED and reports the total file count', () => {
-    expect(script).toContain('[DYNAMIC - ISOLATED]');
+    expect(script).toContain('isolated -> writes smoke-test.md and smoke-test-files/ (2 files)');
     expect(script).toContain("printf '  Done. Wrote %s file(s) to %s\\n' 3 \"$dest\"");
   });
 });
@@ -154,11 +158,20 @@ describe('shMenuScript', () => {
     expect(script).toContain("'Line one line two'");
   });
 
-  it('prints a numbered list with the file count', () => {
+  it('prints a table with code, title, file count and updated date', () => {
     const script = shMenuScript(DROPS, { origin: OPTS.origin, mode: 'md-only' });
-    expect(script).toContain("printf '  [%s] %-16s %s   %s\\n' 1 'smoke-test'");
-    expect(script).toContain("'2 files'");
-    expect(script).toContain("'1 file'");
+    expect(script).toContain("printf '%s\\n' '  #  Code");
+    expect(script).toContain('1  smoke-test  O');
+    expect(script).toContain('1970-01-01');
+  });
+
+  it('prints the selection before fetching the drop', () => {
+    const script = shMenuScript(DROPS, { origin: OPTS.origin, mode: 'md-only' });
+    const selected = script.indexOf('printf \'Selected %s - %s\\n\' "$choice" "$title"');
+    const fetched = script.indexOf('curl -fsSL');
+    expect(selected).toBeGreaterThan(0);
+    expect(selected).toBeLessThan(fetched);
+    expect(script).toContain("'smoke-test') title='O'\\''Brien'\\''s drop' ;;");
   });
 
   it('shows the mode line for each mode', () => {

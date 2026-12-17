@@ -24,6 +24,9 @@ export interface PullPayload {
   mode: ModeServed;
   markdown_filename: string;
   markdown_b64: string;
+  /** Names only, in every mode. File contents appear solely in `files`. */
+  file_names: string[];
+  file_count: number;
   files?: PullFile[];
 }
 
@@ -40,6 +43,8 @@ export function buildPullPayload(drop: DropWithFiles, settings: Settings): PullP
     mode: modeFor(settings),
     markdown_filename: bundleFilename(drop.slug),
     markdown_b64: utf8ToB64(resolveBundle(drop)),
+    file_names: drop.files.map((f) => f.filename),
+    file_count: drop.files.length,
   };
 
   if (settings.dynamic_write_enabled === '1') {
@@ -61,28 +66,33 @@ export type PreparePullResult =
   | { ok: true; payload: PullPayload; settings: Settings }
   | { ok: false; reason: 'paused' | 'not_found'; response: Response };
 
-export async function preparePull(env: Env, slug: string): Promise<PreparePullResult> {
+/**
+ * `hint` is appended to the not-found text (for example a suggested command).
+ * Routes without one keep the plain message.
+ */
+export async function preparePull(env: Env, slug: string, hint?: string): Promise<PreparePullResult> {
   const settings = await getSettings(env.DB);
   if (settings.public_pulls_enabled !== '1') {
     return { ok: false, reason: 'paused', response: pausedResponse() };
   }
 
   if (!isValidSlug(slug)) {
-    return notFound(slug);
+    return notFound(slug, hint);
   }
 
   const drop = await getDrop(env.DB, slug);
   if (!drop) {
-    return notFound(slug);
+    return notFound(slug, hint);
   }
 
   return { ok: true, payload: buildPullPayload(drop, settings), settings };
 }
 
-function notFound(slug: string): PreparePullResult {
+function notFound(slug: string, hint?: string): PreparePullResult {
+  const tail = hint === undefined ? '' : ` ${hint}`;
   return {
     ok: false,
     reason: 'not_found',
-    response: text(`Drop "${slug}" not found.\n`, 404),
+    response: text(`Drop "${slug}" not found.${tail}\n`, 404),
   };
 }

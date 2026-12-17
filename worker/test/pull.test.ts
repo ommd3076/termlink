@@ -23,6 +23,19 @@ const DROP: DropWithFiles = {
 };
 
 describe('buildPullPayload', () => {
+  it('lists file names and count in md-only mode, never contents', () => {
+    const payload = buildPullPayload(DROP, MD_ONLY);
+    expect(payload.file_names).toEqual(['app.js', 'users.js']);
+    expect(payload.file_count).toBe(2);
+    expect(JSON.stringify(payload)).not.toContain(utf8ToB64(USERS_JS));
+  });
+
+  it('reports zero files for a markdown-only drop', () => {
+    const payload = buildPullPayload({ ...DROP, files: [] }, MD_ONLY);
+    expect(payload.file_names).toEqual([]);
+    expect(payload.file_count).toBe(0);
+  });
+
   it('omits the files key entirely in md-only mode', () => {
     const payload = buildPullPayload(DROP, MD_ONLY);
     expect(payload.mode).toBe('md-only');

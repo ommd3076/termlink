@@ -89,7 +89,7 @@ describe('handleAdmin', () => {
   });
 
   it('returns 405 for a wrong method on the drops list and pull-logs', async () => {
-    expect((await call('/api/admin/drops', { method: 'POST' })).headers.get('allow')).toBe('GET');
+    expect((await call('/api/admin/drops', { method: 'PUT' })).headers.get('allow')).toBe('GET, POST');
     expect((await call('/api/admin/pull-logs', { method: 'GET' })).headers.get('allow')).toBe('DELETE');
   });
 

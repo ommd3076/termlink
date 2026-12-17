@@ -5,6 +5,7 @@
 
 import { decodedLength } from './base64';
 import type { PullPayload } from './pull';
+import { fileSummary, flatten, menuTable, modeLabel } from './presentation';
 import type { MenuDrop } from './scripts-ps';
 import type { ModeServed } from './types';
 
@@ -63,8 +64,6 @@ function reportLine(displayName: string, b64: string): string {
  */
 export function shPullScript(payload: PullPayload, opts: ShScriptOptions): string {
   const files = payload.files;
-  const isDynamic = files !== undefined;
-  const modeLabel = isDynamic ? 'DYNAMIC - ISOLATED' : 'MD-ONLY';
   const folderName = `${payload.slug}-files`;
   const mdTarget = `"$dest"/${shQuote(payload.markdown_filename)}`;
 
@@ -75,9 +74,11 @@ export function shPullScript(payload: PullPayload, opts: ShScriptOptions): strin
     'set -eu',
     ...TL_B64_FUNCTION,
     'dest=$(pwd)',
-    `printf '%s\\n' ${shQuote(`Termlink  pull ${payload.slug}  [${modeLabel}]`)}`,
-    `printf '%s\\n' ${shQuote(`  from ${opts.origin}`)}`,
-    `printf '%s\\n' ${shQuote(`  title: ${payload.title}`)}`,
+    `printf '%s\\n' ${shQuote(`Termlink - pulling drop ${payload.slug}`)}`,
+    `printf '%s\\n' ${shQuote(`  Title : ${flatten(payload.title)}`)}`,
+    `printf '%s\\n' ${shQuote(`  Files : ${fileSummary(payload.file_names, payload.file_count)}`)}`,
+    `printf '%s\\n' ${shQuote(`  Mode  : ${modeLabel(payload, '/')}`)}`,
+    'printf \'  Into  : %s\\n\' "$dest"',
     writeBytesLine(mdTarget, payload.markdown_b64),
     reportLine(payload.markdown_filename, payload.markdown_b64),
   ];
@@ -122,12 +123,9 @@ export function shMenuScript(drops: MenuDrop[], opts: ShMenuScriptOptions): stri
     return `${lines.join('\n')}\n`;
   }
 
-  drops.forEach((d, i) => {
-    const count = `${d.file_count} ${d.file_count === 1 ? 'file' : 'files'}`;
-    lines.push(
-      `printf '  [%s] %-16s %s   %s\\n' ${i + 1} ${shQuote(d.slug)} ${shQuote(d.title)} ${shQuote(count)}`,
-    );
-  });
+  for (const row of menuTable(drops)) {
+    lines.push(`printf '%s\\n' ${shQuote(row)}`);
+  }
 
   const slugArgs = drops.map((d) => shQuote(d.slug)).join(' ');
   lines.push(
@@ -156,6 +154,10 @@ export function shMenuScript(drops: MenuDrop[], opts: ShMenuScriptOptions): stri
     `  printf '%s\\n' ${shQuote('Unknown choice.')}`,
     '  exit 1',
     'fi',
+    'case $choice in',
+    ...drops.map((d) => `  ${shQuote(d.slug)}) title=${shQuote(flatten(d.title))} ;;`),
+    'esac',
+    'printf \'Selected %s - %s\\n\' "$choice" "$title"',
     'if command -v curl >/dev/null 2>&1; then',
     '  script=$(curl -fsSL "$origin/$choice/sh") || { printf \'Could not fetch %s.\\n\' "$choice"; exit 1; }',
     'elif command -v wget >/dev/null 2>&1; then',

@@ -6,6 +6,7 @@
 
 import { decodedLength } from './base64';
 import type { PullFile, PullPayload } from './pull';
+import { fileSummary, flatten, menuTable, modeLabel } from './presentation';
 import type { ModeServed } from './types';
 
 export interface PullScriptOptions {
@@ -35,11 +36,23 @@ function reportLine(displayName: string, b64: string): string {
   return `Write-Host ('  + ' + ${psQuote(displayName)} + '  (${size} bytes)')`;
 }
 
+/**
+ * Announce block printed before any write: what is being pulled, what it holds,
+ * whether files are isolated, and the destination folder.
+ */
+function psBanner(payload: PullPayload): string[] {
+  return [
+    `Write-Host ${psQuote(`Termlink - pulling drop ${payload.slug}`)}`,
+    "Write-Host ('  Title : ' + $title)",
+    `Write-Host ${psQuote(`  Files : ${fileSummary(payload.file_names, payload.file_count)}`)}`,
+    `Write-Host ${psQuote(`  Mode  : ${modeLabel(payload, '\\')}`)}`,
+    "Write-Host ('  Into  : ' + $dest)",
+  ];
+}
+
 function mdOnlyBody(payload: PullPayload): string[] {
   return [
-    "Write-Host ('Termlink  pull ' + $slug + '  [MD-ONLY]')",
-    "Write-Host ('  from ' + $origin)",
-    "Write-Host ('  title: ' + $title)",
+    ...psBanner(payload),
     '$mdPath = Join-Path $dest $mdName',
     writeBytesLine('$mdPath', payload.markdown_b64),
     reportLine(payload.markdown_filename, payload.markdown_b64),
@@ -53,9 +66,7 @@ function mdOnlyBody(payload: PullPayload): string[] {
 function dynamicBody(payload: PullPayload, files: PullFile[]): string[] {
   const folderName = `${payload.slug}-files`;
   const lines = [
-    "Write-Host ('Termlink  pull ' + $slug + '  [DYNAMIC - ISOLATED]')",
-    "Write-Host ('  from ' + $origin)",
-    "Write-Host ('  title: ' + $title)",
+    ...psBanner(payload),
     '$mdPath = Join-Path $dest $mdName',
     writeBytesLine('$mdPath', payload.markdown_b64),
     reportLine(payload.markdown_filename, payload.markdown_b64),
@@ -155,7 +166,7 @@ export function psPullScript(payload: PullPayload, opts: PullScriptOptions): str
     '$dest = (Get-Location).ProviderPath',
     `$origin = ${psQuote(opts.origin)}`,
     `$slug = ${psQuote(payload.slug)}`,
-    `$title = ${psQuote(payload.title)}`,
+    `$title = ${psQuote(flatten(payload.title))}`,
     `$mdName = ${psQuote(payload.markdown_filename)}`,
   ];
   const body = payload.files === undefined ? mdOnlyBody(payload) : dynamicBody(payload, payload.files);
@@ -201,14 +212,15 @@ export function psMenuScript(drops: MenuDrop[], opts: MenuScriptOptions): string
     return `${lines.join('\n')}\n`;
   }
 
-  drops.forEach((d, i) => {
-    const label = `  [${i + 1}] ${d.slug.padEnd(16)} ${d.title}   ${d.file_count} ${d.file_count === 1 ? 'file' : 'files'}`;
-    lines.push(`Write-Host ${psQuote(label)}`);
-  });
+  for (const row of menuTable(drops)) {
+    lines.push(`Write-Host ${psQuote(row)}`);
+  }
 
   const slugList = drops.map((d) => psQuote(d.slug)).join(', ');
+  const titleList = drops.map((d) => psQuote(flatten(d.title))).join(', ');
   lines.push(
     `$slugs = @(${slugList})`,
+    `$titles = @(${titleList})`,
     "$pick = (Read-Host 'Pick a number or slug (Enter to cancel)').Trim()",
     'if ($pick -eq \'\') { Write-Host \'Cancelled.\'; return }',
     '$choice = $null',
@@ -216,6 +228,8 @@ export function psMenuScript(drops: MenuDrop[], opts: MenuScriptOptions): string
     'if ([int]::TryParse($pick, [ref]$n)) { if ($n -ge 1 -and $n -le $slugs.Count) { $choice = $slugs[$n - 1] } }',
     'elseif ($slugs -contains $pick) { $choice = $pick }',
     'if ($null -eq $choice) { Write-Host \'Unknown choice.\'; return }',
+    '$idx = [array]::IndexOf($slugs, $choice)',
+    "Write-Host ('Selected ' + $choice + ' - ' + $titles[$idx])",
     "Invoke-RestMethod -Uri ($origin + '/' + $choice) -UseBasicParsing | Invoke-Expression",
     '}',
   );
