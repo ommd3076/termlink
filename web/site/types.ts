@@ -1,0 +1,47 @@
+// Shared types for the static public site. Pages are plain data plus a render
+// function; scripts/build-site.tsx turns them into files in dist/.
+
+export interface PageMeta {
+  /** Full <title>, 60 characters or fewer. */
+  title: string;
+  /** Meta description, 155 characters or fewer. */
+  description: string;
+  /** Site-relative canonical path, for example "/guides/x/". */
+  path: string;
+  /** JSON-LD objects emitted as separate script tags. */
+  jsonLd?: object[];
+  /** OG image path. Defaults to /og/default.png. */
+  ogImage?: string;
+  /** Set to true for pages that should not be indexed. */
+  noindex?: boolean;
+}
+
+export interface GuideSummary {
+  slug: string;
+  title: string;
+  description: string;
+  group: 'AI agents' | 'Terminal' | 'Fix errors' | 'Alternatives';
+}
+
+export interface SiteContext {
+  origin: string;
+  /** Hashed stylesheet path, for example /assets/site-1a2b3c4d5e.css. */
+  cssHref: string;
+  /** Hashed island script path, when the upload tool bundle was built. */
+  islandSrc?: string;
+  islandCss?: string[];
+  /** AdSense publisher client id (ca-pub-...), when ads are enabled. */
+  adsenseClient?: string;
+  /** Build date as YYYY-MM-DD. */
+  date: string;
+  guides: GuideSummary[];
+}
+
+export interface SitePage {
+  /** Output file relative to dist/, for example "guides/x/index.html". */
+  file: string;
+  meta: PageMeta;
+  /** Include in sitemap.xml. */
+  sitemap: boolean;
+  render: (ctx: SiteContext) => import('react').ReactNode;
+}

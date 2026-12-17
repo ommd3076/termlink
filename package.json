@@ -9,8 +9,8 @@
   "scripts": {
     "dev": "wrangler dev",
     "dev:web": "vite",
-    "build": "vite build",
-    "typecheck": "tsc -p worker/tsconfig.json --noEmit && tsc -p web/tsconfig.json --noEmit",
+    "build": "vite build && tsx scripts/build-site.tsx",
+    "typecheck": "tsc -p worker/tsconfig.json --noEmit && tsc -p web/tsconfig.json --noEmit && tsc -p scripts/tsconfig.json --noEmit",
     "test": "vitest run --passWithNoTests",
     "check": "npm run typecheck && npm test && npm run build",
     "deploy": "npm run build && wrangler deploy",
