@@ -304,8 +304,8 @@ if (CLEANUP_ONLY) {
       const sitemap = await call('GET', '/sitemap.xml');
       const llms = await call('GET', '/llms.txt');
       const guides = await call('GET', '/guides/');
-      const guide = await call('GET', '/guides/share-files-to-powershell');
-      const privacy = await call('GET', '/legal/privacy');
+      const guide = await call('GET', '/guides/share-files-to-powershell/');
+      const privacy = await call('GET', '/legal/privacy/');
       const og = await call('GET', '/og/default.png');
       const favicon = await call('GET', '/favicon.svg');
       const urls = countOf(sitemap.text, '<loc>');
@@ -445,12 +445,17 @@ if (CLEANUP_ONLY) {
       return { ok, detail: `status ${r.status}, read ${read.status}, total_bytes ${size}, deleted` };
     });
 
-    await step(22, 'GET /api/admin/usage has four metrics and three shards', async () => {
+    await step(22, 'GET /api/admin/usage has four metrics and shards 0-3', async () => {
       const r = await admin('GET', '/api/admin/usage');
       const metrics = r.json?.metrics ?? {};
       const names = ['worker_requests', 'd1_writes', 'd1_reads', 'storage_bytes'];
-      const ok = r.status === 200 && names.every((n) => n in metrics) && Array.isArray(r.json?.shards) && r.json.shards.length === 3;
-      return { ok, detail: `status ${r.status}, metrics ${Object.keys(metrics).length}, shards ${r.json?.shards?.length ?? 'none'}` };
+      const idx = (r.json?.shards ?? []).map((s) => s.index).sort();
+      // Shard 0 is the legacy drop_files table; 1-3 are CONTENT_1..3.
+      const ok =
+        r.status === 200 &&
+        names.every((n) => n in metrics) &&
+        JSON.stringify(idx) === JSON.stringify([0, 1, 2, 3]);
+      return { ok, detail: `status ${r.status}, metrics ${Object.keys(metrics).length}, shard indexes [${idx.join(', ')}]` };
     });
 
     await step(23, 'Pull rate limit: 70 rapid pulls reach 429', async () => {
