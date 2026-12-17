@@ -10,6 +10,8 @@ export interface TelemetryState {
   data: Telemetry | null;
   loading: boolean;
   error: string | null;
+  /** Epoch ms of the last successful load, or null before the first one. */
+  updatedAt: number | null;
   refresh: () => Promise<void>;
 }
 
@@ -25,12 +27,14 @@ export function TelemetryProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<Telemetry | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [updatedAt, setUpdatedAt] = useState<number | null>(null);
 
   const refresh = useCallback(async () => {
     try {
       const next = await api.telemetry();
       setData(next);
       setError(null);
+      setUpdatedAt(Date.now());
     } catch (err: unknown) {
       if (isUnauthorized(err)) {
         signOut();
@@ -60,7 +64,7 @@ export function TelemetryProvider({ children }: { children: ReactNode }) {
   }, [refresh]);
 
   return (
-    <TelemetryContext.Provider value={{ data, loading, error, refresh }}>
+    <TelemetryContext.Provider value={{ data, loading, error, updatedAt, refresh }}>
       {children}
     </TelemetryContext.Provider>
   );

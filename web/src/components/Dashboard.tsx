@@ -1,12 +1,13 @@
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { SettingsProvider, useSettingsContext } from '../lib/SettingsContext';
-import { TelemetryProvider } from '../lib/TelemetryContext';
+import { TelemetryProvider, useTelemetry } from '../lib/TelemetryContext';
 import { Masthead } from './Masthead';
 import { CommandPill } from './CommandPill';
 import { ToggleSwitch } from './ToggleSwitch';
 import { KpiGrid } from './KpiGrid';
 import { PullChart } from './PullChart';
-import { useTelemetry } from '../lib/TelemetryContext';
+import { PullLedger } from './PullLedger';
 import './Dashboard.css';
 
 export function Dashboard() {
@@ -78,9 +79,12 @@ function DashboardView() {
 
       <main className="dash__main">
         <section className="dash__section" aria-labelledby="dash-overview">
-          <h2 id="dash-overview" className="label">
-            Overview
-          </h2>
+          <div className="dash__head">
+            <h2 id="dash-overview" className="label">
+              Overview
+            </h2>
+            <RefreshControl />
+          </div>
           <KpiGrid />
         </section>
 
@@ -90,6 +94,13 @@ function DashboardView() {
           </h2>
           <PullChartSection />
         </section>
+
+        <section className="dash__section" aria-labelledby="dash-ledger">
+          <h2 id="dash-ledger" className="label">
+            Pull activity
+          </h2>
+          <PullLedgerSection />
+        </section>
       </main>
     </div>
   );
@@ -98,6 +109,48 @@ function DashboardView() {
 function PullChartSection() {
   const { data } = useTelemetry();
   return <PullChart series={data ? data.series : null} />;
+}
+
+function PullLedgerSection() {
+  const { data } = useTelemetry();
+  return <PullLedger recent={data ? data.recent.slice(0, 100) : null} />;
+}
+
+function formatAgo(ms: number, now: number): string {
+  const s = Math.max(0, Math.floor((now - ms) / 1000));
+  if (s < 60) return `${s}s ago`;
+  return `${Math.floor(s / 60)}m ago`;
+}
+
+function RefreshControl() {
+  const { refresh, updatedAt } = useTelemetry();
+  const [busy, setBusy] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 5000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const onClick = async () => {
+    setBusy(true);
+    try {
+      await refresh();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="dash__refresh">
+      <span className="mono dash__updated" aria-live="polite">
+        {updatedAt === null ? 'Not loaded yet' : `Updated ${formatAgo(updatedAt, now)}`}
+      </span>
+      <button type="button" className="btn-ghost dash__refresh-btn" onClick={onClick} disabled={busy}>
+        {busy ? 'Refreshing' : 'Refresh'}
+      </button>
+    </div>
+  );
 }
 
 /** Placeholder shown until settings load: disabled track and a muted dash. */
