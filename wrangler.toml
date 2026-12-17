@@ -11,12 +11,11 @@ binding = "ASSETS"
 run_worker_first = ["/*", "!/assets/*", "!/guides/*", "!/legal/*", "!/og/*", "!/*.*"]
 not_found_handling = "404-page"
 
-# Public Turnstile site key. This is a published test key that always passes, so
-# local and preview deploys work before a real widget is set up. Replace it in the
-# dashboard or here for production. The secret (TURNSTILE_SECRET) is set with
+# Public Turnstile site key (widget "termlink", managed mode, domain termlink.tlnk.workers.dev).
+# The secret (TURNSTILE_SECRET) is set with
 # `wrangler secret put TURNSTILE_SECRET` and is never committed.
 [vars]
-TURNSTILE_SITE_KEY = "1x00000000000000000000AA"
+TURNSTILE_SITE_KEY = "0x4AAAAAAG1CvtqM0SlFiHUm"
 
 # Metadata and legacy file rows. Schema: migrations/ (wrangler d1 migrations apply).
 [[d1_databases]]
