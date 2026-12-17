@@ -1,27 +1,27 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { useDrops } from '../lib/DropsContext';
 import { dropCommands } from '../lib/dropCommands';
+import { dropFacts } from '../lib/dropFacts';
 import { useStudio } from '../lib/StudioContext';
 import {
   DEFAULT_DROP_VIEW,
   applyDropView,
-  tagList,
   type DropFilter,
   type DropSort,
 } from '../lib/dropFilters';
-import { formatBytes, formatDateTime, formatRelative } from '../lib/format';
 import type { DropDetail, DropSummary } from '../lib/types';
-import { CopyButton } from './CopyButton';
+import { CopyButton, writeClipboard } from './CopyButton';
+import { Icon } from './ui/Icon';
+import { Menu, type MenuEntry } from './ui/Menu';
 import { Toast } from './Toast';
 import { DropInspect } from './DropInspect';
 import './DropsIndex.css';
 
 const SEARCH_DEBOUNCE_MS = 120;
-const STAGGER = 0.03;
-const STAGGER_CAP = 15;
 const SKELETON_ROWS = 3;
+const SHELL_COPY_MS = 1600;
 
 const FILTERS: { id: DropFilter; label: string }[] = [
   { id: 'all', label: 'All' },
@@ -33,7 +33,7 @@ const SORTS: { id: DropSort; label: string }[] = [
   { id: 'updated', label: 'Recently updated' },
   { id: 'pulls', label: 'Most pulled' },
   { id: 'size', label: 'Largest' },
-  { id: 'slug', label: 'Slug A–Z' },
+  { id: 'slug', label: 'Code' },
 ];
 
 export function DropsIndex() {
@@ -66,16 +66,22 @@ export function DropsIndex() {
   return (
     <section className="drops" aria-labelledby="dash-drops">
       <div className="drops__head">
-        <h2 id="dash-drops" className="section-title">
-          Drops <span className="drops__count">{countText}</span>
-        </h2>
+        <div className="drops__title-row">
+          <h2 id="dash-drops" className="section-title">
+            Drops
+          </h2>
+          <span className="drops__count">{countText}</span>
+        </div>
         <div className="drops__head-end">
           <Toast />
           <button type="button" className="btn-primary drops__new" onClick={() => openStudio()}>
+            <Icon name="plus" />
             New drop
           </button>
         </div>
       </div>
+
+      <ListCommand />
 
       <AnimatePresence initial={false}>
         {error && drops !== null && (
@@ -102,7 +108,7 @@ export function DropsIndex() {
             id="drops-search"
             type="search"
             className="drops__search"
-            placeholder="Search slug, title or tag"
+            placeholder="Search by code, title or tag"
             autoComplete="off"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -162,6 +168,45 @@ export function DropsIndex() {
         onRemove={(slug) => void remove(slug)}
       />
     </section>
+  );
+}
+
+/** The origin-level commands for recipients who pick from the list, rather than a drop's own command. */
+function ListCommand() {
+  const origin = window.location.origin;
+  const pull = `irm ${origin} | iex`;
+  const shell = `curl -sL ${origin} | sh`;
+  return (
+    <div className="drops__cmdline">
+      <span className="drops__cmdline-label">Recipients can also pick from a list:</span>
+      <code className="mono drops__cmdline-code">{pull}</code>
+      <CopyButton compact label="Copy list command" text={pull} />
+      <span className="drops__sep" aria-hidden="true">
+        ·
+      </span>
+      <ShellCopyButton text={shell} />
+    </div>
+  );
+}
+
+/** Quiet text button that copies the shell variant and confirms in place. */
+function ShellCopyButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const id = window.setTimeout(() => setCopied(false), SHELL_COPY_MS);
+    return () => window.clearTimeout(id);
+  }, [copied]);
+
+  const onClick = async () => {
+    if (await writeClipboard(text)) setCopied(true);
+  };
+
+  return (
+    <button type="button" className="btn-quiet drops__shell-copy" onClick={onClick}>
+      {copied ? 'Copied' : 'Shell version'}
+    </button>
   );
 }
 
@@ -243,47 +288,34 @@ function DropsList({ rows, onRemove }: DropsListProps) {
   const detailCache = useRef(new Map<string, DropDetail>()).current;
 
   return (
-    <div className="drops__table">
-      <div className="drops__cols" aria-hidden="true">
-        <span>Drop</span>
-        <span>Tags</span>
-        <div className="drops__meta-cols">
-          <span>Files</span>
-          <span>Size</span>
-          <span>Pulls</span>
-          <span>Updated</span>
-        </div>
-        <span />
-      </div>
-
-      <div className="drops__list hairline-card">
-        <AnimatePresence initial={false}>
-          {rows.map((drop, i) => (
-            <DropRow
-              key={drop.slug}
-              drop={drop}
-              index={i}
-              inspecting={inspectSlug === drop.slug}
-              onToggleInspect={() => setInspectSlug((cur) => (cur === drop.slug ? null : drop.slug))}
-              detailCache={detailCache}
-              confirming={confirmSlug === drop.slug}
-              onAskDelete={() => setConfirmSlug(drop.slug)}
-              onCancelDelete={() => setConfirmSlug(null)}
-              onConfirmDelete={() => {
-                setConfirmSlug(null);
-                onRemove(drop.slug);
-              }}
-            />
-          ))}
-        </AnimatePresence>
-      </div>
+    <div className="drops__list hairline-card">
+      <AnimatePresence initial={false}>
+        {rows.map((drop) => (
+          <DropRow
+            key={drop.slug}
+            drop={drop}
+            inspecting={inspectSlug === drop.slug}
+            onToggleInspect={() => setInspectSlug((cur) => (cur === drop.slug ? null : drop.slug))}
+            detailCache={detailCache}
+            confirming={confirmSlug === drop.slug}
+            onAskDelete={() => setConfirmSlug(drop.slug)}
+            onCancelDelete={() => setConfirmSlug(null)}
+            onConfirmDelete={() => {
+              setConfirmSlug(null);
+              onRemove(drop.slug);
+            }}
+          />
+        ))}
+      </AnimatePresence>
     </div>
   );
 }
 
+/** Elements that handle their own clicks. A click on anything else in the row toggles Inspect. */
+const INTERACTIVE = 'button, a, input, select, pre, [role="menu"]';
+
 interface DropRowProps {
   drop: DropSummary;
-  index: number;
   inspecting: boolean;
   onToggleInspect: () => void;
   detailCache: Map<string, DropDetail>;
@@ -295,7 +327,6 @@ interface DropRowProps {
 
 function DropRow({
   drop,
-  index,
   inspecting,
   onToggleInspect,
   detailCache,
@@ -307,57 +338,62 @@ function DropRow({
   const reduce = useReducedMotion();
   const { openStudio } = useStudio();
   const commands = dropCommands(window.location.origin, drop.slug);
-  const tags = tagList(drop.tags);
   const panelId = `drop-panel-${drop.slug}`;
-  const delay = !reduce && index < STAGGER_CAP ? index * STAGGER : 0;
   const panelTransition = reduce ? { duration: 0 } : { type: 'spring' as const, stiffness: 300, damping: 32 };
+  const facts = dropFacts(drop);
+
+  const menuItems: MenuEntry[] = [
+    {
+      id: 'shell',
+      label: 'Copy shell command',
+      icon: 'terminal',
+      onSelect: () => void writeClipboard(commands.posix),
+    },
+    {
+      id: 'md',
+      label: 'Open .md',
+      icon: 'external-link',
+      onSelect: () => window.open(commands.markdown, '_blank', 'noopener,noreferrer'),
+    },
+    { id: 'inspect', label: inspecting ? 'Hide details' : 'Inspect', icon: 'eye', onSelect: onToggleInspect },
+    { id: 'edit', label: 'Edit', icon: 'edit', onSelect: () => openStudio(drop.slug) },
+    { kind: 'separator', id: 'sep' },
+    { id: 'delete', label: 'Delete', icon: 'trash', tone: 'danger', onSelect: onAskDelete },
+  ];
+
+  const onRowClick = (e: MouseEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest(INTERACTIVE)) return;
+    onToggleInspect();
+  };
 
   return (
     <motion.div
       layout={!reduce}
       className="drops__row"
-      initial={reduce ? false : { opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
+      onClick={onRowClick}
+      initial={reduce ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
       exit={
         reduce
           ? { opacity: 0, transition: { duration: 0 } }
           : { opacity: 0, x: -12, height: 0, transition: { duration: 0.22, ease: 'easeIn' } }
       }
-      transition={reduce ? { duration: 0 } : { duration: 0.3, ease: 'easeOut', delay }}
+      transition={reduce ? { duration: 0 } : { duration: 0.15, ease: 'easeOut' }}
     >
       <div className="drops__cells">
-        <div className="drops__ident">
-          <span className="drops__slug mono">{drop.slug}</span>
-          {drop.title && <span className="drops__title">{drop.title}</span>}
-        </div>
-
-        <div className="drops__tags">
-          {tags.map((t) => (
-            <span key={t} className="drops__tag">
-              {t}
-            </span>
-          ))}
-        </div>
-
-        <div className="drops__meta">
-          <span className="drops__stat mono" data-label="Files">
-            {drop.file_count}
+        <button
+          type="button"
+          className="drops__open"
+          aria-expanded={inspecting}
+          aria-controls={panelId}
+          onClick={onToggleInspect}
+        >
+          <span className="drops__line">
+            <span className="drops__code mono">{drop.slug}</span>
+            {drop.title && <span className="drops__title">{drop.title}</span>}
           </span>
-          <span className="drops__stat mono" data-label="Size">
-            {formatBytes(drop.total_bytes)}
-          </span>
-          <span className="drops__stat mono" data-label="Pulls">
-            {drop.pull_count}
-          </span>
-          <time
-            className="drops__stat drops__time"
-            data-label="Updated"
-            dateTime={new Date(drop.updated_at * 1000).toISOString()}
-            title={formatDateTime(drop.updated_at)}
-          >
-            {formatRelative(drop.updated_at)}
-          </time>
-        </div>
+          <span className="drops__facts">{facts}</span>
+        </button>
 
         <div className="drops__actions">
           <AnimatePresence mode="wait" initial={false}>
@@ -377,29 +413,8 @@ function DropRow({
                 exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
                 transition={reduce ? { duration: 0 } : { duration: 0.16, ease: 'easeOut' }}
               >
-                <span className="drops__shell" aria-hidden="true">
-                  PS
-                </span>
-                <CopyButton compact label={`Copy PowerShell command for ${drop.slug}`} text={commands.powershell} />
-                <span className="drops__shell" aria-hidden="true">
-                  sh
-                </span>
-                <CopyButton compact label={`Copy shell command for ${drop.slug}`} text={commands.posix} />
-                <button
-                  type="button"
-                  className="btn-secondary drops__act"
-                  aria-expanded={inspecting}
-                  aria-controls={panelId}
-                  onClick={onToggleInspect}
-                >
-                  {inspecting ? 'Close' : 'Inspect'}
-                </button>
-                <button type="button" className="btn-secondary drops__act" onClick={() => openStudio(drop.slug)}>
-                  Edit
-                </button>
-                <button type="button" className="btn-quiet drops__act drops__act--delete" onClick={onAskDelete}>
-                  Delete
-                </button>
+                <CopyButton label="Copy command" text={commands.powershell} />
+                <Menu label={`More actions for drop ${drop.slug}`} items={menuItems} />
               </motion.div>
             )}
           </AnimatePresence>
@@ -464,7 +479,7 @@ function DeleteConfirm({ slug, onCancel, onConfirm }: DeleteConfirmProps) {
       transition={reduce ? { duration: 0 } : { duration: 0.16, ease: 'easeOut' }}
     >
       <p className="drops__confirm-text">
-        Delete <span className="mono">{slug}</span>? Pull commands for it will stop working.
+        Delete <span className="mono drops__confirm-code">{slug}</span>? Its pull command will stop working.
       </p>
       <div className="drops__confirm-actions">
         <button type="button" className="btn-quiet drops__act" onClick={onCancel}>

@@ -16,7 +16,7 @@ export interface DropInspectProps {
   commands: DropCommands;
 }
 
-/** Inline detail panel for one drop: pull commands, files and a bundle preview. */
+/** Inline detail for one drop: its three commands, its files and an optional markdown preview. */
 export function DropInspect({ slug, cacheKey, cache, commands }: DropInspectProps) {
   const { api, signOut } = useApi();
   const [detail, setDetail] = useState<DropDetail | null>(() => cache.get(cacheKey) ?? null);
@@ -50,22 +50,11 @@ export function DropInspect({ slug, cacheKey, cache, commands }: DropInspectProp
 
   return (
     <div className="drops__inspect">
-      <div className="drops__cmds">
+      <dl className="drops__cmds">
         <CommandLine label="PowerShell" value={commands.powershell} />
-        <CommandLine label="POSIX" value={commands.posix} />
-        <div className="drops__cmd">
-          <span className="drops__cmd-label">Markdown</span>
-          <a
-            className="mono drops__cmd-value drops__link"
-            href={commands.markdown}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {commands.markdown}
-          </a>
-          <CopyButton text={commands.markdown} />
-        </div>
-      </div>
+        <CommandLine label="Shell" value={commands.posix} />
+        <CommandLine label="Markdown" value={commands.markdown} />
+      </dl>
 
       {failed && (
         <div className="drops__inspect-state">
@@ -90,14 +79,17 @@ export function DropInspect({ slug, cacheKey, cache, commands }: DropInspectProp
 function CommandLine({ label, value }: { label: string; value: string }) {
   return (
     <div className="drops__cmd">
-      <span className="drops__cmd-label">{label}</span>
-      <code className="mono drops__cmd-value">{value}</code>
-      <CopyButton text={value} />
+      <dt className="drops__cmd-label">{label}</dt>
+      <dd className="drops__cmd-row">
+        <code className="mono drops__cmd-value">{value}</code>
+        <CopyButton compact label={`Copy ${label} command`} text={value} />
+      </dd>
     </div>
   );
 }
 
 function DropDetailBody({ detail }: { detail: DropDetail }) {
+  const [showPreview, setShowPreview] = useState(false);
   const lines = detail.bundle.split('\n');
   const preview = lines.slice(0, PREVIEW_LINES).join('\n');
   const truncated = lines.length > PREVIEW_LINES;
@@ -111,26 +103,35 @@ function DropDetailBody({ detail }: { detail: DropDetail }) {
           {detail.files.map((f) => (
             <li key={f.filename} className="drops__file">
               <span className="mono drops__fname">{f.filename}</span>
-              <span className="mono drops__ext">{extensionOf(f.filename)}</span>
-              <span className="mono drops__fsize">{formatBytes(f.size_bytes)}</span>
-              {f.is_binary === 1 && <span className="drops__binary">binary</span>}
+              <span className="drops__fsize">
+                {formatBytes(f.size_bytes)}
+                {f.is_binary === 1 && ' · binary'}
+              </span>
             </li>
           ))}
         </ul>
       )}
 
-      <div className="drops__preview-head">
-        <span className="mono drops__preview-name">{detail.slug}.md</span>
-        {truncated && <span className="drops__muted">first {PREVIEW_LINES} lines</span>}
-      </div>
-      <pre className="drops__preview mono" tabIndex={0}>
-        {preview}
-      </pre>
+      <button
+        type="button"
+        className="btn-quiet drops__preview-toggle"
+        aria-expanded={showPreview}
+        onClick={() => setShowPreview((v) => !v)}
+      >
+        {showPreview ? 'Hide .md preview' : 'Show .md preview'}
+      </button>
+
+      {showPreview && (
+        <div className="drops__preview-block">
+          <div className="drops__preview-head">
+            <span className="mono drops__preview-name">{detail.slug}.md</span>
+            {truncated && <span className="drops__muted">first {PREVIEW_LINES} lines</span>}
+          </div>
+          <pre className="drops__preview mono" tabIndex={0}>
+            {preview}
+          </pre>
+        </div>
+      )}
     </div>
   );
-}
-
-function extensionOf(filename: string): string {
-  const i = filename.lastIndexOf('.');
-  return i > 0 && i < filename.length - 1 ? filename.slice(i + 1).toLowerCase() : '—';
 }

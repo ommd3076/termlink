@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DropSummary } from './types';
-import { DEFAULT_DROP_VIEW, applyDropView, matchesQuery, tagList } from './dropFilters';
+import { DEFAULT_DROP_VIEW, applyDropView, matchesQuery, searchRank, tagList } from './dropFilters';
 
 const base = (over: Partial<DropSummary>): DropSummary => ({
   slug: 'alpha',
@@ -76,5 +76,35 @@ describe('applyDropView', () => {
     const out = applyDropView(drops, { query: 'a', filter: 'files', sort: 'slug' });
     expect(out.map((d) => d.slug)).toEqual(['bravo', 'charlie']);
     expect(drops.map((d) => d.slug)).toEqual(before);
+  });
+});
+
+describe('searchRank', () => {
+  it('ranks an exact code first, then a code prefix, then other matches', () => {
+    const d531 = base({ slug: '531' });
+    const d5300 = base({ slug: '5300' });
+    const titled = base({ slug: '900', title: 'Run 53 tests' });
+    expect(searchRank(d531, '531')).toBe(0);
+    expect(searchRank(d5300, '53')).toBe(1);
+    expect(searchRank(titled, '53')).toBe(2);
+    expect(searchRank(d531, '  ')).toBe(0);
+  });
+});
+
+describe('applyDropView code search', () => {
+  it('puts a code that starts with the query above title matches', () => {
+    const list = [
+      base({ slug: '900', title: 'Run 53 tests', updated_at: 9_000 }),
+      base({ slug: '531', updated_at: 100 }),
+      base({ slug: '53', updated_at: 50 }),
+    ];
+    const out = applyDropView(list, { query: '53', filter: 'all', sort: 'updated' });
+    expect(out.map((d) => d.slug)).toEqual(['53', '531', '900']);
+  });
+
+  it('sorts codes numerically when sorting by code', () => {
+    const list = [base({ slug: '10' }), base({ slug: '9' }), base({ slug: '100' })];
+    const out = applyDropView(list, { ...DEFAULT_DROP_VIEW, sort: 'slug' });
+    expect(out.map((d) => d.slug)).toEqual(['9', '10', '100']);
   });
 });
