@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { SettingsProvider, useSettingsContext } from '../lib/SettingsContext';
 import { TelemetryProvider, useTelemetry } from '../lib/TelemetryContext';
+import { DropsProvider } from '../lib/DropsContext';
+import { StudioProvider } from '../lib/StudioContext';
 import { Masthead } from './Masthead';
 import { CommandPill } from './CommandPill';
 import { ToggleSwitch } from './ToggleSwitch';
@@ -14,7 +16,11 @@ export function Dashboard() {
   return (
     <SettingsProvider>
       <TelemetryProvider>
-        <DashboardView />
+        <DropsProvider>
+          <StudioProvider>
+            <DashboardView />
+          </StudioProvider>
+        </DropsProvider>
       </TelemetryProvider>
     </SettingsProvider>
   );
