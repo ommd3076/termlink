@@ -73,7 +73,7 @@ Pull requests made through this API are recorded in the telemetry feed with clie
 
 ## Public uploads, limits and capacity
 
-Anyone can share a drop without an account (a guest). Signed-in users get bigger drops and a longer life, once passkey sign-in ships. Admin drops are unchanged and use the admin API.
+Anyone can share a drop without an account (a guest). Signed-in users, who sign in with a passkey, get bigger drops and a longer life. See [Accounts](#accounts-passkeys). Admin drops are unchanged and use the admin API.
 
 ### Endpoints
 
@@ -84,7 +84,7 @@ All responses are JSON. Errors have the shape `{ "error": "<code>", "message": "
 | GET | `/api/status` | `uploads_open`, `level` (`ok`, `warn`, `brake`), `message`, `turnstile_site_key`, the guest and user limits, `signed_in` |
 | POST | `/api/drops` | Create a drop. Body: `{ title?, files: [{ path, content }], turnstile_token }`. Returns `201` with `code`, `url`, `expires_at` (unix seconds), `commands` and, for guests, `delete_token` (shown once) |
 | GET | `/api/drops/:code` | Files with `path`, `size`, `language` and `content`. `404` when missing, expired or hidden. Sent with `cache-control: private, no-store` |
-| DELETE | `/api/drops/:code` | Delete with the `X-Delete-Token` header (guest drops) or the owner's session (user drops). `204` |
+| DELETE | `/api/drops/:code` | Delete with the `X-Delete-Token` header (guest drops) or the owner's session (user drops). `204`. A request that carries the session cookie must come from the site (`Origin`), or it gets `403` |
 | POST | `/api/drops/:code/report` | Report a drop: `{ "reason": "1-500 characters" }`. `202`. More than five reports from one address for one drop are accepted and dropped |
 
 Upload errors: `400 invalid_request`, `403 turnstile_failed`, `413 too_large`, `429 rate_limited`, `503 capacity` (while braked), `503 uploads_not_configured` (no Turnstile secret). Terminal pulls answer plain text instead of JSON.
@@ -107,8 +107,8 @@ Workers Rate Limiting bindings, counted per client. The client key is a SHA-256 
 | --- | --- | --- |
 | `UPLOAD_LIMITER` | 10 per minute | `POST /api/drops` |
 | `PULL_LIMITER` | 60 per minute | Terminal pulls, menus and `/<code>/md` |
-| `API_LIMITER` | 120 per minute | `/api/status`, `/api/drops/:code` (read, delete, report), `/api/public/*` reads |
-| `AUTH_LIMITER` | 20 per minute | Passkey routes (reserved) |
+| `API_LIMITER` | 120 per minute | `/api/status`, `/api/drops/:code` (read, delete, report), `/api/public/*` reads, `/api/me` and `/api/me/drops` |
+| `AUTH_LIMITER` | 20 per minute | Every `/api/auth/*` route |
 
 Limited requests get `429` with `retry-after: 60`. Terminal clients get the text `Slow down: too many pulls. Try again in a minute.`
 
@@ -128,6 +128,27 @@ Termlink stays on the Cloudflare free plan. The daily meter (`worker/src/usage.t
 - Admin requests are never braked. `GET /api/admin/usage` shows the day's figures and per-shard bytes.
 
 The meter flushes at most every 30 seconds per isolate and in the hourly cron run. D1 figures are estimates (fixed per operation, see `ESTIMATE` in `usage.ts`), so the brake errs on the side of stopping early.
+
+### Accounts (passkeys)
+
+Accounts are optional. They use passkeys (WebAuthn) only: no password, no email address and no OAuth app. Sign-up asks for a display name of 1 to 40 characters. The passkey is kept by the device or password manager that created it. There is no email recovery, so if every passkey for an account is lost, the account and its drops are lost and the drops expire on their normal schedule.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| POST | `/api/auth/register/options` | Body `{ display_name }`. Returns the WebAuthn creation options as bare JSON and sets the `tl_chal` cookie |
+| POST | `/api/auth/register/verify` | Body: the credential JSON from the browser. Creates the account and signs in. `409` when that passkey is already registered |
+| POST | `/api/auth/login/options` | Returns request options for a discoverable passkey (the browser offers every passkey for this site) |
+| POST | `/api/auth/login/verify` | Body: the assertion JSON from the browser. Signs in. `401` for an unknown passkey, a stale signature counter or a mismatched account |
+| POST | `/api/auth/logout` | Ends the session and clears the cookie. `204` |
+| GET | `/api/me` | `{ user: { id, display_name } }`, or `{ user: null }` when signed out |
+| GET | `/api/me/drops` | Your live drops: `code`, `title`, `created_at`, `expires_at`, `total_bytes`, `file_count`, `pull_count`. `401` when signed out |
+
+- Session cookie `tl_session`: HttpOnly, SameSite=Lax, Path=/, 30 days, Secure except on `http://localhost`. The database stores only the SHA-256 of the token (`sessions.id_hash`).
+- Challenge cookie `tl_chal`: scoped to `/api/auth`, valid for 5 minutes, and used once. A replayed or expired challenge gets `400 challenge_expired`.
+- The relying party ID is the request hostname and the expected origin is the request origin. A passkey made for another site does not verify here.
+- A signed-in upload is owned by the account, expires 7 days after its last update and has no delete token. The owner deletes it with `DELETE /api/drops/:code` and the session cookie.
+- CSRF: every `/api/auth` POST requires an `Origin` equal to the site, otherwise `403`. Drop writes that carry the session cookie require the same. Guest uploads and guest deletes with `X-Delete-Token` do not carry a cookie and are unaffected.
+- The hourly cron run deletes expired sessions and challenges along with expired drops.
 
 ### Turnstile
 
@@ -251,7 +272,7 @@ Generate `ADMIN_KEY` with `node -e "console.log(require('crypto').randomBytes(16
 
 ## Storage shards, retention and migrations
 
-**Schema.** `migrations/0001_initial.sql` is the original schema. `migrations/0002_ownership_and_expiry.sql` adds ownership, expiry, moderation flags, shard placement, counters, the `shards`, `reports` and `usage_daily` tables, and backfills existing drops. File text for a content shard lives in `migrations-content/0001_files.sql`. Apply migrations with wrangler; do not run `schema.sql` against a database that already has the schema, because its `ALTER TABLE` statements are not idempotent.
+**Schema.** `migrations/0001_initial.sql` is the original schema. `migrations/0002_ownership_and_expiry.sql` adds ownership, expiry, moderation flags, shard placement, counters, the `shards`, `reports` and `usage_daily` tables, and backfills existing drops. `migrations/0003_accounts.sql` adds `users`, `passkeys`, `sessions` and `auth_challenges`. File text for a content shard lives in `migrations-content/0001_files.sql`. Apply migrations with wrangler; do not run `schema.sql` against a database that already has the schema, because its `ALTER TABLE` statements are not idempotent.
 
 **Existing live database.** The live `termlink-db` was built from the old `schema.sql` before migrations existed. Before the first `migrations apply` against it, check `npx wrangler d1 migrations list termlink-db --remote`. If it shows `0001_initial.sql` as pending, record that file as already applied, then apply the rest. Do not re-run `0001` on the live database by hand.
 

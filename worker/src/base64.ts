@@ -67,3 +67,20 @@ export function looksBinary(bytes: Uint8Array): boolean {
     return true;
   }
 }
+
+/** Unpadded base64url (RFC 4648 section 5), the encoding WebAuthn uses for ids and keys. */
+export function bytesToB64Url(bytes: Uint8Array): string {
+  return bytesToB64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+export function b64UrlToBytes(s: string): Uint8Array {
+  const std = s.replace(/-/g, '+').replace(/_/g, '/');
+  return b64ToBytes(std + '='.repeat((4 - (std.length % 4)) % 4));
+}
+
+/** `byteLength` random bytes as unpadded base64url. */
+export function randomB64Url(byteLength: number): string {
+  const bytes = new Uint8Array(byteLength);
+  crypto.getRandomValues(bytes);
+  return bytesToB64Url(bytes);
+}

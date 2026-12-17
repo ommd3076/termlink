@@ -1,4 +1,6 @@
 import { handleAdmin } from './admin';
+import { handleAuth } from './accounts';
+import { handleMe } from './me';
 import { handleDrops } from './drops';
 import { handleStatus } from './status';
 import { detectClient } from './client';
@@ -83,6 +85,14 @@ function isPublicPath(pathname: string): boolean {
   return pathname === '/api/public' || pathname.startsWith('/api/public/');
 }
 
+function isMePath(pathname: string): boolean {
+  return pathname === '/api/me' || pathname.startsWith('/api/me/');
+}
+
+function isAuthPath(pathname: string): boolean {
+  return pathname === '/api/auth' || pathname.startsWith('/api/auth/');
+}
+
 function isDropsPath(pathname: string): boolean {
   return pathname === '/api/drops' || pathname.startsWith('/api/drops/');
 }
@@ -90,6 +100,12 @@ function isDropsPath(pathname: string): boolean {
 async function handleApi(request: Request, env: Env, ctx: ExecutionContext, url: URL): Promise<Response> {
   if (isAdminPath(url.pathname)) {
     return handleAdmin(request, env, url);
+  }
+  if (isAuthPath(url.pathname)) {
+    return handleAuth(request, env, url);
+  }
+  if (isMePath(url.pathname)) {
+    return handleMe(request, env, url);
   }
   if (isDropsPath(url.pathname)) {
     return handleDrops(request, env, ctx, url);
