@@ -44,11 +44,38 @@ Two host settings control what the public API may serve. They are enforced on th
 - `public_pulls_enabled` (default `1`): when it is not `1`, every `/api/public/*` route returns `503` with `text/plain` body `Transfers paused by host.` and `retry-after: 300`.
 - `dynamic_write_enabled` (default `0`): when it is not `1`, the server never returns individual file contents, whatever the request asks for. Only the combined markdown bundle is served. The per-file `files` list appears only while this switch is on.
 
+## Pulling drops
+
+Every pull writes `<slug>.md` into the folder you run it from. Whether anything else is written depends on the server's `dynamic_write_enabled` switch.
+
+| Route | Client | Purpose |
+| --- | --- | --- |
+| `GET /<slug>` | Windows PowerShell 5.1 or 7 | `irm https://<host>/<slug> \| iex` |
+| `GET /<slug>/sh` | Any POSIX shell | `curl -sL https://<host>/<slug>/sh \| sh` |
+| `GET /<slug>/md` | Any HTTP client | Raw combined markdown, served as a download (`<slug>.md`) |
+| `GET /` | Chosen by User-Agent | Interactive menu: PowerShell menu for PowerShell, POSIX menu for curl or Wget; browsers get the web app |
+
+Add `?ps=1` or `?sh=1` to `/` to force a menu flavour. The menus list live drops and ask for a number or slug. The POSIX menu reads the answer from `/dev/tty`, so run it from an interactive terminal. Menus are not logged as pulls.
+
+- **MD-ONLY** (default, `dynamic_write_enabled = 0`): the script writes `<slug>.md` only. It creates no folders and touches no other file.
+- **DYNAMIC** (`dynamic_write_enabled = 1`): the script also writes every drop file, byte for byte, into `<slug>-files/` inside the current folder. Other files in the current folder are left alone; only `<slug>.md` is replaced.
+
+Both modes write the markdown bundle byte for byte. `/<slug>/md` is always md-only, whatever the switch says.
+
+### Visual Studio helper (PowerShell only)
+
+When a `*.njsproj` sits directly in the destination folder, the PowerShell pull backs it up once to `<name>.njsproj.bak` and appends `Content` entries (and a `Folder` entry in DYNAMIC mode) for the files it just wrote that the project does not list yet. It never removes entries, and a failure is reported as a warning without stopping the pull. The POSIX script does not touch project files.
+
+### Checking a local server
+
+With `wrangler dev` running and `ADMIN_KEY=dev-key` in `.dev.vars`, run `scripts/smoke-local.sh [URL]` (default `http://127.0.0.1:8787`). It seeds a `smoke-test` drop, exercises every pull route, the paused switch and the dynamic switch, and removes the drop when it finishes.
+
 ## Project layout
 
 - `worker/`: Worker source (`worker/src`) and tests (`worker/test`)
 - `web/`: React SPA (`web/src`, `web/index.html`, `web/public`)
-- `schema.sql`: D1 schema (to come)
+- `schema.sql`: D1 schema
+- `scripts/smoke-local.sh`: end-to-end checks against a running Worker
 - `wrangler.toml`: Worker, static assets, and D1 binding configuration
 
 ## Local development
