@@ -10,9 +10,13 @@ export default defineConfig({
   build: {
     outDir: "../dist",
     emptyOutDir: true,
+    // Written to dist/.vite/manifest.json; scripts/build-site.tsx reads the
+    // island entry from it and then removes the folder.
+    manifest: true,
     rollupOptions: {
       input: {
         app: fileURLToPath(new URL("./web/app.html", import.meta.url)),
+        island: fileURLToPath(new URL("./web/site/island.tsx", import.meta.url)),
       },
     },
   },
