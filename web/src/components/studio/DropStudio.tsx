@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useStudio } from '../../lib/StudioContext';
 import { formatBytes } from '../../lib/format';
 import { isValidSlug } from '../../../../worker/src/sanitize';
+import { FilesTab } from './FilesTab';
 import { useStudioDraft, type StudioDraft } from './useStudioDraft';
 import './DropStudio.css';
 
@@ -295,7 +296,7 @@ function StudioPanel({ editingSlug, onClose }: StudioPanelProps) {
             className="studio__tabpanel"
           >
             {tab === 'files' ? (
-              <p className="studio__empty">No files yet.</p>
+              <FilesTab draft={draft} setDraft={setDraft} />
             ) : (
               <p className="studio__empty">Preview appears once there is content to bundle.</p>
             )}

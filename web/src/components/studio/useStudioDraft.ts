@@ -17,6 +17,8 @@ export interface StudioDraft {
   title: string;
   tags: string;
   customMarkdown: string | null;
+  /** Original filename of the markdown body; null when loaded or unnamed. */
+  markdownName: string | null;
   files: DraftFile[];
 }
 
@@ -36,7 +38,7 @@ export function nextFileId(): string {
 }
 
 export function emptyDraft(): StudioDraft {
-  return { slug: '', title: '', tags: '', customMarkdown: null, files: [] };
+  return { slug: '', title: '', tags: '', customMarkdown: null, markdownName: null, files: [] };
 }
 
 export function draftFromDetail(detail: DropDetail): StudioDraft {
@@ -45,6 +47,7 @@ export function draftFromDetail(detail: DropDetail): StudioDraft {
     title: detail.title,
     tags: detail.tags,
     customMarkdown: detail.custom_markdown,
+    markdownName: null,
     files: detail.files.map((f) => ({
       id: nextFileId(),
       filename: f.filename,
