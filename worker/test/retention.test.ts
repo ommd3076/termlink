@@ -184,3 +184,23 @@ describe('readers treat expired and hidden drops as not found', () => {
     main.close();
   });
 });
+
+describe('retention: accounts', () => {
+  it('deletes expired sessions and challenges and keeps live ones', async () => {
+    const t = createTestD1();
+    t.migrate(MAIN_MIGRATIONS_DIR);
+    t.sqlite.exec(`
+      INSERT INTO users (id, display_name, created_at) VALUES ('u1', 'Ada', ${NOW});
+      INSERT INTO sessions (id_hash, user_id, created_at, expires_at) VALUES
+        ('old', 'u1', ${NOW - 40 * DAY}, ${NOW - 1}), ('live', 'u1', ${NOW}, ${NOW + DAY});
+      INSERT INTO auth_challenges (id, challenge, kind, expires_at) VALUES
+        ('stale', 'c1', 'login', ${NOW - 1}), ('fresh', 'c2', 'login', ${NOW + 300});
+    `);
+    const result = await runRetention({ DB: t.binding } as unknown as Env, NOW);
+    expect(result.sessions_pruned).toBe(1);
+    expect(result.challenges_pruned).toBe(1);
+    expect(t.sqlite.prepare('SELECT id_hash FROM sessions').all()).toEqual([{ id_hash: 'live' }]);
+    expect(t.sqlite.prepare('SELECT id FROM auth_challenges').all()).toEqual([{ id: 'fresh' }]);
+    t.close();
+  });
+});

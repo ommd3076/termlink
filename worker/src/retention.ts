@@ -1,6 +1,7 @@
 // Scheduled cleanup. Runs from the Worker's cron trigger. Each run deletes a bounded
-// batch of expired drops (content, metadata, pull logs, reports), then prunes old
-// usage counters and pull logs so the free-tier row counts stay small.
+// batch of expired drops (content, metadata, pull logs, reports), then removes
+// expired sessions and WebAuthn challenges, then prunes old usage counters and pull
+// logs so the free-tier row counts stay small.
 
 import { DAY_SECONDS } from './lifecycle';
 import { deleteDrop, readDropRow } from './store';
@@ -15,6 +16,8 @@ export interface RetentionResult {
   drops_deleted: number;
   usage_rows_pruned: number;
   pull_logs_pruned: number;
+  sessions_pruned: number;
+  challenges_pruned: number;
 }
 
 function utcDay(epochSeconds: number): string {
@@ -45,6 +48,9 @@ export async function runRetention(env: Env, now: number): Promise<RetentionResu
     }
   }
 
+  const sessions = await env.DB.prepare('DELETE FROM sessions WHERE expires_at <= ?').bind(now).run();
+  const challenges = await env.DB.prepare('DELETE FROM auth_challenges WHERE expires_at <= ?').bind(now).run();
+
   const usageCutoff = utcDay(now - USAGE_RETENTION_DAYS * DAY_SECONDS);
   const usage = await env.DB.prepare('DELETE FROM usage_daily WHERE day < ?').bind(usageCutoff).run();
 
@@ -59,5 +65,7 @@ export async function runRetention(env: Env, now: number): Promise<RetentionResu
     drops_deleted: dropsDeleted,
     usage_rows_pruned: usage.meta.changes ?? 0,
     pull_logs_pruned: logs.meta.changes ?? 0,
+    sessions_pruned: sessions.meta.changes ?? 0,
+    challenges_pruned: challenges.meta.changes ?? 0,
   };
 }

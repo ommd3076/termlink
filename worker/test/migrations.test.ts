@@ -12,8 +12,12 @@ function columns(sqlite: { prepare(s: string): { all(): unknown[] } }, table: st
 }
 
 describe('versioned migrations', () => {
-  it('orders the main migrations 0001 then 0002', () => {
-    expect(migrationFiles(MAIN_MIGRATIONS_DIR)).toEqual(['0001_initial.sql', '0002_ownership_and_expiry.sql']);
+  it('orders the main migrations 0001, 0002 then 0003', () => {
+    expect(migrationFiles(MAIN_MIGRATIONS_DIR)).toEqual([
+      '0001_initial.sql',
+      '0002_ownership_and_expiry.sql',
+      '0003_accounts.sql',
+    ]);
     expect(migrationFiles(CONTENT_MIGRATIONS_DIR)).toEqual(['0001_files.sql']);
   });
 
@@ -37,6 +41,32 @@ describe('versioned migrations', () => {
     const tables = (t.sqlite.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as { name: string }[])
       .map((r) => r.name);
     expect(tables).toEqual(expect.arrayContaining(['shards', 'reports', 'usage_daily', 'pull_logs', 'drop_files']));
+    t.close();
+  });
+
+  it('creates the account tables with their indexes (0003)', () => {
+    const t = createTestD1();
+    t.migrate(MAIN_MIGRATIONS_DIR);
+    expect(columns(t.sqlite, 'users')).toEqual(['id', 'display_name', 'created_at']);
+    expect(columns(t.sqlite, 'passkeys')).toEqual(['id', 'user_id', 'public_key', 'counter', 'transports', 'created_at']);
+    expect(columns(t.sqlite, 'sessions')).toEqual(['id_hash', 'user_id', 'created_at', 'expires_at']);
+    expect(columns(t.sqlite, 'auth_challenges')).toEqual(
+      expect.arrayContaining(['id', 'challenge', 'kind', 'user_id', 'expires_at']),
+    );
+    const indexes = (t.sqlite.prepare("SELECT name FROM sqlite_master WHERE type='index'").all() as { name: string }[])
+      .map((r) => r.name);
+    expect(indexes).toEqual(
+      expect.arrayContaining(['idx_passkeys_user_id', 'idx_sessions_user_id', 'idx_sessions_expires_at', 'idx_auth_challenges_expires_at']),
+    );
+    t.close();
+  });
+
+  it('rejects an auth challenge kind outside register and login', () => {
+    const t = createTestD1();
+    t.migrate(MAIN_MIGRATIONS_DIR);
+    expect(() =>
+      t.sqlite.exec("INSERT INTO auth_challenges (id, challenge, kind, expires_at) VALUES ('c', 'x', 'root', 1)"),
+    ).toThrow();
     t.close();
   });
 
