@@ -183,6 +183,53 @@ export interface ReplaceOptions {
   ownerId?: string | null;
   /** SHA-256 of a guest's delete token. Set once, on create. */
   deleteTokenHash?: string | null;
+  /** Publishes a drop reserved by reserveDrop. Without it, a drop keeps its visibility. */
+  reveal?: boolean;
+}
+
+export interface ReserveOptions {
+  owner: OwnerKind;
+  ownerId: string | null;
+  deleteTokenHash: string | null;
+}
+
+/**
+ * Claims a slug for a new drop with a plain INSERT. The insert fails on a taken
+ * slug, so two uploads can never hold the same code. The row is hidden until
+ * replaceDrop(..., { reveal: true }) publishes its files, so readers never see an
+ * empty drop. Returns false when the slug is taken.
+ */
+export async function reserveDrop(db: D1Database, slug: string, options: ReserveOptions, now: number): Promise<boolean> {
+  try {
+    await db
+      .prepare(
+        `INSERT INTO drops (slug, title, tags, custom_markdown, updated_at, owner_kind, owner_id, created_at,
+           expires_at, keep_forever, hidden, shard, total_bytes, file_count, delete_token_hash)
+         VALUES (?, '', '', NULL, ?, ?, ?, ?, ?, 0, 1, 0, 0, 0, ?)`,
+      )
+      .bind(
+        slug,
+        now,
+        options.owner,
+        options.ownerId,
+        now,
+        expiryFor(options.owner, now, false),
+        options.deleteTokenHash,
+      )
+      .run();
+    return true;
+  } catch (err) {
+    if (/UNIQUE/i.test(String(err))) return false;
+    throw err;
+  }
+}
+
+/** Removes a reservation whose files were never published. Only an unpublished, empty row matches. */
+export async function releaseReservation(db: D1Database, slug: string): Promise<void> {
+  await db
+    .prepare('DELETE FROM drops WHERE slug = ? AND hidden = 1 AND total_bytes = 0 AND file_count = 0')
+    .bind(slug)
+    .run();
 }
 
 /**
@@ -202,6 +249,7 @@ export async function replaceDrop(
   const shard = await chooseShard(env, existing);
   const owner = existing?.owner_kind ?? options.owner ?? 'admin';
   const createdAt = existing?.created_at ?? now;
+  const hidden = options.reveal ? 0 : (existing?.hidden ?? 0);
   const keepForever = existing?.keep_forever === 1;
   const expiresAt = expiryFor(owner, now, keepForever);
   const totalBytes = input.files.reduce((sum, f) => sum + f.size_bytes, 0);
@@ -226,8 +274,8 @@ export async function replaceDrop(
   const statements: D1PreparedStatement[] = [
     db
       .prepare(
-        `INSERT INTO drops (slug, title, tags, custom_markdown, updated_at, owner_kind, created_at, shard, total_bytes, file_count, expires_at, keep_forever, owner_id, delete_token_hash)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO drops (slug, title, tags, custom_markdown, updated_at, owner_kind, created_at, shard, total_bytes, file_count, expires_at, keep_forever, owner_id, delete_token_hash, hidden)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(slug) DO UPDATE SET
            title = excluded.title,
            tags = excluded.tags,
@@ -236,7 +284,8 @@ export async function replaceDrop(
            shard = excluded.shard,
            total_bytes = excluded.total_bytes,
            file_count = excluded.file_count,
-           expires_at = excluded.expires_at`,
+           expires_at = excluded.expires_at,
+           hidden = excluded.hidden`,
       )
       .bind(
         slug,
@@ -253,6 +302,7 @@ export async function replaceDrop(
         keepForever ? 1 : 0,
         options.ownerId ?? null,
         options.deleteTokenHash ?? null,
+        hidden,
       ),
     db.prepare('DELETE FROM drop_files WHERE drop_slug = ?').bind(slug),
   ];

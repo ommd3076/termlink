@@ -58,21 +58,12 @@ export async function generateUniqueCode(db: D1Database): Promise<string> {
 
 /** Public (guest and user) drop codes are always this many digits. */
 export const PUBLIC_CODE_DIGITS = 7;
-const PUBLIC_CODE_ATTEMPTS = 10;
-
-/** A random public code: seven digits, no leading zero. Admin codes are unchanged. */
-export function generatePublicCode(random: RandomUint32 = defaultRandom): string {
-  return generateCode(PUBLIC_CODE_DIGITS, random);
-}
 
 /**
- * A public code that no drop uses yet. Each try draws a fresh code, so a collision
- * only costs one more draw; throws after ten collisions in a row.
+ * A random public code: seven digits, no leading zero. Uniqueness is not checked
+ * here. Callers reserve the code with an INSERT that fails on a taken value (see
+ * reserveDrop in store.ts), which is the only check that cannot race.
  */
-export async function generateUniquePublicCode(db: D1Database, random: RandomUint32 = defaultRandom): Promise<string> {
-  for (let attempt = 0; attempt < PUBLIC_CODE_ATTEMPTS; attempt++) {
-    const code = generatePublicCode(random);
-    if (!(await slugExists(db, code))) return code;
-  }
-  throw new Error('could not find an unused public drop code');
+export function generatePublicCode(random: RandomUint32 = defaultRandom): string {
+  return generateCode(PUBLIC_CODE_DIGITS, random);
 }

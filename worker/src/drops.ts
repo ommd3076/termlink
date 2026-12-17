@@ -4,7 +4,7 @@
 // /api/admin routes and are not handled here.
 
 import { checkSessionOrigin, getSessionUser, sha256Hex, timingSafeEqual } from './auth';
-import { generateUniquePublicCode } from './codes';
+import { generatePublicCode, type RandomUint32 } from './codes';
 import { getDropSummary } from './db';
 import { b64ToBytes } from './base64';
 import { apiError, json } from './http';
@@ -16,16 +16,29 @@ import { nowSeconds } from './time';
 import { turnstileMode, verifyTurnstile, type FetchFn } from './turnstile';
 import { ESTIMATE, recordUsage, safeBudget, uploadCapacityResponse } from './usage';
 import { normalizeUploadInput, type Tier } from './validate';
-import { deleteDrop, readDeleteTokenHash, readDrop, readDropRow, replaceDrop } from './store';
+import {
+  deleteDrop,
+  readDeleteTokenHash,
+  readDrop,
+  readDropRow,
+  releaseReservation,
+  replaceDrop,
+  reserveDrop,
+} from './store';
 import type { Env } from './types';
 
 /** Raw request bodies above this are refused before parsing. */
 export const MAX_UPLOAD_BODY_BYTES = 3 * 1024 * 1024;
 const MAX_TOKEN_CHARS = 2048;
 
+/** Times a public code is drawn before giving up. A collision costs one more draw. */
+export const RESERVE_ATTEMPTS = 6;
+
 export interface DropsOptions {
   /** Test seam for the Turnstile siteverify call. */
   turnstileFetch?: FetchFn;
+  /** Test seam for public code draws. */
+  random?: RandomUint32;
 }
 
 function isPlainObject(v: unknown): v is Record<string, unknown> {
@@ -108,14 +121,27 @@ async function createDrop(request: Request, env: Env, ctx: ExecutionContext, url
     }
   }
 
-  const code = await generateUniquePublicCode(env.DB);
   const deleteToken = tier === 'guest' ? randomDeleteToken() : null;
   const deleteTokenHash = deleteToken === null ? null : await sha256Hex(deleteToken);
-  await replaceDrop(env, code, normalized.value, nowSeconds(), {
-    owner: tier,
-    ownerId: session?.id ?? null,
-    deleteTokenHash,
-  });
+  const reserveOptions = { owner: tier, ownerId: session?.id ?? null, deleteTokenHash };
+
+  // The code is claimed by an INSERT before any file is written, so two uploads can
+  // never share a code. A taken code is redrawn; six taken codes in a row is refused.
+  let code: string | null = null;
+  for (let attempt = 0; attempt < RESERVE_ATTEMPTS && code === null; attempt++) {
+    const candidate = generatePublicCode(options.random);
+    if (await reserveDrop(env.DB, candidate, reserveOptions, nowSeconds())) code = candidate;
+  }
+  if (code === null) {
+    return apiError(503, 'busy', 'Could not reserve a drop code. Try again.', { 'retry-after': '1' });
+  }
+
+  try {
+    await replaceDrop(env, code, normalized.value, nowSeconds(), { ...reserveOptions, reveal: true });
+  } catch (err) {
+    await releaseReservation(env.DB, code).catch((cleanupErr) => console.error('reservation cleanup failed', cleanupErr));
+    throw err;
+  }
   recordUsage(env, ctx, {
     d1_reads: ESTIMATE.upload.d1_reads,
     d1_writes: ESTIMATE.upload.d1_writes + normalized.value.files.length,
