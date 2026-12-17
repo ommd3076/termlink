@@ -2,14 +2,28 @@
   position: sticky;
   top: 0;
   z-index: 10;
+  background: var(--paper);
+  border-bottom: var(--hairline);
+}
+
+/* Same width, padding and centring as the page body below it (1080px column). */
+.pub-header__inner {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-5);
   height: var(--masthead-h);
   padding: 0 var(--sp-6);
-  background: var(--paper);
-  border-bottom: var(--hairline);
+}
+
+@media (max-width: 640px) {
+  .pub-header__inner {
+    padding: 0 var(--sp-4);
+  }
 }
 
 .pub-header__word {
