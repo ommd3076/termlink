@@ -51,8 +51,8 @@ describe('psPullScript (md-only)', () => {
     expect(countOf(script, b64)).toBe(1);
   });
 
-  it('names the markdown file once and only as <slug>.md', () => {
-    expect(countOf(script, "'smoke-test.md'")).toBe(1);
+  it('declares the markdown file name once as <slug>.md', () => {
+    expect(countOf(script, "$mdName = 'smoke-test.md'")).toBe(1);
   });
 
   it('writes exactly one payload through FromBase64String', () => {
@@ -92,7 +92,50 @@ describe('psPullScript (md-only)', () => {
     expect(/^[\x00-\x7f]*$/.test(script)).toBe(true);
   });
 
-  it('refuses dynamic payloads until the isolated writer lands', () => {
-    expect(() => psPullScript(mdOnlyPayload({ files: [] }), OPTS)).toThrow();
+  it('does not treat an md-only payload as dynamic', () => {
+    expect(script).toContain('[MD-ONLY]');
+    expect(script).not.toContain('[DYNAMIC');
+  });
+});
+
+describe('psPullScript (dynamic)', () => {
+  const APP_JS = "console.log('hi');\n";
+  const USERS_JS = 'export const users = [];\n';
+  const APP_B64 = utf8ToB64(APP_JS);
+  const USERS_B64 = utf8ToB64(USERS_JS);
+  const payload = mdOnlyPayload({
+    files: [
+      { filename: 'app.js', content_b64: APP_B64, size_bytes: APP_JS.length },
+      { filename: 'users.js', content_b64: USERS_B64, size_bytes: USERS_JS.length },
+    ],
+    mode: 'dynamic-write',
+  });
+  const script = psPullScript(payload, OPTS);
+
+  it('writes into the smoke-test-files folder', () => {
+    expect(script).toContain("$filesDirName = 'smoke-test-files'");
+    expect(script).toContain('New-Item -ItemType Directory -Force');
+  });
+
+  it('names both files and their bytes', () => {
+    expect(countOf(script, "'app.js'")).toBe(1);
+    expect(countOf(script, "'users.js'")).toBe(1);
+    expect(countOf(script, APP_B64)).toBe(1);
+    expect(countOf(script, USERS_B64)).toBe(1);
+  });
+
+  it('still writes smoke-test.md into the destination', () => {
+    expect(script).toContain("$mdName = 'smoke-test.md'");
+    expect(countOf(script, utf8ToB64(MD_TEXT))).toBe(1);
+  });
+
+  it('never writes a drop file into the destination root', () => {
+    expect(script).not.toContain('Join-Path $dest \'app.js\'');
+    expect(script).not.toContain('Join-Path $dest \'users.js\'');
+    expect(script).toContain("$filePath = Join-Path $filesDir 'app.js'");
+  });
+
+  it('uses the banner for isolated mode', () => {
+    expect(script).toContain('[DYNAMIC - ISOLATED]');
   });
 });
