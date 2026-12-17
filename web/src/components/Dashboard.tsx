@@ -1,5 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { SettingsProvider, useSettingsContext } from '../lib/SettingsContext';
+import { TelemetryProvider } from '../lib/TelemetryContext';
 import { Masthead } from './Masthead';
 import { CommandPill } from './CommandPill';
 import { ToggleSwitch } from './ToggleSwitch';
@@ -8,7 +9,9 @@ import './Dashboard.css';
 export function Dashboard() {
   return (
     <SettingsProvider>
-      <DashboardView />
+      <TelemetryProvider>
+        <DashboardView />
+      </TelemetryProvider>
     </SettingsProvider>
   );
 }
