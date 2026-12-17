@@ -344,6 +344,12 @@ export function FilesTab({ draft, setDraft, dropRef }: FilesTabProps) {
           files={draft.files}
           onToggle={toggleFile}
           onRemove={removeFile}
+          onRename={(id, name) =>
+            setDraft((d) => ({
+              ...d,
+              files: d.files.map((f) => (f.id === id ? { ...f, filename: name } : f)),
+            }))
+          }
           onSetAll={setAllIncluded}
           onEdit={(id) => {
             const target = draft.files.find((f) => f.id === id);
