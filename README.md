@@ -19,12 +19,24 @@ All `/api/admin/*` routes require `Authorization: Bearer <ADMIN_KEY>`. The Worke
 | PATCH | `/api/admin/settings` | Update `dynamic_write_enabled` and/or `public_pulls_enabled` |
 | GET | `/api/admin/telemetry` | 14-day series, KPIs and recent pulls |
 | GET | `/api/admin/drops` | List drops with file and pull counts |
+| POST | `/api/admin/drops` | Create a drop; returns `201 { drop }`. Issues a code unless `slug` is given |
+| GET | `/api/admin/codes/new` | Reserve an unused drop code: `{ code }` |
 | GET | `/api/admin/drops/:slug` | One drop with its files and rendered `bundle` |
 | PUT | `/api/admin/drops/:slug` | Create or replace a drop atomically (max 12 MiB body) |
 | DELETE | `/api/admin/drops/:slug` | Delete a drop and its files |
 | DELETE | `/api/admin/pull-logs?slug=:slug` | Delete a drop's pull logs; returns `{ deleted }` |
 
-`PUT` accepts `{ title, tags?, custom_markdown?, files: [{ filename, content_b64, is_binary? }] }`. Filenames must be plain names (no path separators), are unique case-insensitively, and each file is capped at 1 MiB with 8 MiB per drop.
+`PUT` accepts `{ title, tags?, custom_markdown?, files: [{ filename, content_b64, is_binary? }] }`.
+
+## Drop codes
+
+Every drop has a short numeric code, and the code is its slug, so a pull is just `irm https://<host>/482 | iex` or `curl -sL https://<host>/482/sh | sh`. Codes are 3 to 8 digits with no leading zero. `POST /api/admin/drops` takes the same body as `PUT`, plus an optional `slug`:
+
+- Omit `slug` (or send an empty string) and the server issues a random code. It tries three-digit codes first, then four, and so on up to eight digits, moving on after six collisions at each length.
+- Send `slug` to choose the code yourself. A purely numeric slug must be 3 to 8 digits with no leading zero (`400 codes are 3-8 digits, no leading zero` otherwise). Other custom slugs must be valid slugs (`400 invalid slug` otherwise). A slug that already exists returns `409 code "<slug>" is already taken`.
+- Success returns `201` with `{ drop }`. `PUT /api/admin/drops/:slug` still replaces an existing drop.
+
+To reserve a code without creating the drop, call `GET /api/admin/codes/new`. The code is not stored until a drop is created with it.
 
 ## Public API
 
