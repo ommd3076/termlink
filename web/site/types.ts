@@ -12,8 +12,14 @@ export interface PageMeta {
   jsonLd?: (origin: string) => object[];
   /** OG image path. Defaults to /og/default.png. */
   ogImage?: string;
+  /** Headline for a generated OG image at ogImage. */
+  ogTitle?: string;
+  /** Subline for a generated OG image at ogImage. */
+  ogSubtitle?: string;
   /** Set to true for pages that should not be indexed. */
   noindex?: boolean;
+  /** Set to true only on pages that may show ads (the landing page). */
+  ads?: boolean;
 }
 
 export interface GuideSummary {

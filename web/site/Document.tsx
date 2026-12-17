@@ -64,7 +64,7 @@ export function Document({ meta, ctx, children }: DocumentProps) {
             dangerouslySetInnerHTML={{ __html: jsonLdHtml(obj) }}
           />
         ))}
-        {ctx.adsenseClient ? (
+        {ctx.adsenseClient && meta.ads ? (
           <script
             async
             src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(ctx.adsenseClient)}`}

@@ -348,3 +348,16 @@ details p {
     gap: var(--sp-5);
   }
 }
+
+/* Ad slot: landing page only, below the FAQ, and only when ads are enabled. */
+.ad-slot {
+  margin-top: var(--sp-8);
+  padding-top: var(--sp-4);
+  border-top: var(--hairline);
+}
+
+.ad-slot__label {
+  font-size: var(--fs-12);
+  color: var(--ink-muted);
+  margin-bottom: var(--sp-2);
+}

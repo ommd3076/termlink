@@ -109,7 +109,9 @@ With `wrangler dev` running and `ADMIN_KEY=dev-key` in `.dev.vars`, run `scripts
 ## Project layout
 
 - `worker/`: Worker source (`worker/src`) and tests (`worker/test`)
-- `web/`: React SPA (`web/src`, `web/app.html`, `web/public`)
+- `web/`: React SPA (`web/src`, `web/app.html`, `web/public`) and the public site (`web/site`: landing, guides, legal pages, upload tool island)
+- `scripts/build-site.tsx`: builds the static public pages into `dist/` after Vite (landing, guides, legal, 404, robots, sitemap, llms.txt, manifest, OG cards, optional ads.txt)
+- `scripts/og.ts`: OG card rendering (resvg) and the WOFF-to-TTF font conversion for Inter
 - `migrations/`: versioned schema for the main D1 database (`termlink-db`)
 - `migrations-content/`: schema for each content shard (`termlink-content-<n>`)
 - `schema.sql`: generated concatenation of `migrations/` for a fresh local database. Do not edit it by hand
@@ -126,6 +128,13 @@ npm run dev
 ```
 
 `npm run dev:web` starts the Vite dev server for the SPA (open `/app.html`), proxying `/api` to the Worker on port 8787.
+
+`npm run build` runs `vite build` and then `tsx scripts/build-site.tsx`. The public site reads two build-time settings:
+
+- `SITE_ORIGIN`: the canonical origin for canonical links, sitemap, robots and llms.txt. Defaults to `https://termlink.tlnk.workers.dev`.
+- `VITE_ADSENSE_CLIENT`: an AdSense client id such as `ca-pub-...`. When set, the landing page shows the ad slot and `dist/ads.txt` is written. When unset, no ad code is emitted anywhere.
+
+Ads never appear in the upload tool or in `/app`. The static pages do not load client JavaScript except the upload tool on the landing page and a copy-button script on guides.
 
 ## Live deployment
 

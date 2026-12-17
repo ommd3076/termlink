@@ -12,6 +12,7 @@ export const landingMeta: PageMeta = {
   description:
     'Drop files or paste text, get a code, and anyone runs one command to get them in their folder. Free, no sign-up.',
   path: '/',
+  ads: true,
 };
 
 function landingJsonLd(origin: string): object[] {

@@ -80,6 +80,9 @@ export function guideMeta(g: Guide): PageMeta {
     title: g.seoTitle ?? `${g.title} | ${SITE_NAME}`,
     description: g.description,
     path: `/guides/${g.slug}/`,
+    ogImage: `/og/${g.slug}.png`,
+    ogTitle: g.title,
+    ogSubtitle: 'Termlink guide. Free, no sign-up.',
     jsonLd: (origin: string) => {
       const url = `${origin}/guides/${g.slug}/`;
       const blocks: object[] = [

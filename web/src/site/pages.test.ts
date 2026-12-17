@@ -2,9 +2,11 @@
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { describe, expect, it, beforeAll } from 'vitest';
+import { vi, describe, expect, it, beforeAll } from 'vitest';
 import { buildSite } from '../../../scripts/build-site';
 import { sitePages } from '../../site/pages';
+
+vi.setConfig({ testTimeout: 60_000 });
 
 const ORIGIN = 'https://example.test';
 const ROOT = resolve(__dirname, '../../..');

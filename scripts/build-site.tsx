@@ -11,6 +11,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { Document } from '../web/site/Document';
 import { DEFAULT_ORIGIN, SITE_DESCRIPTION, SITE_NAME } from '../web/site/config';
 import { GUIDES } from '../web/site/guides/data';
+import { ogSvg, renderPng } from './og';
 import { sitePages } from '../web/site/pages';
 import type { GuideSummary, SitePage, SiteContext } from '../web/site/types';
 
@@ -47,6 +48,13 @@ function write(outDir: string, rel: string, content: string, files: string[]): v
   mkdirSync(dirname(full), { recursive: true });
   writeFileSync(full, content, 'utf8');
   files.push(rel.split('\\').join('/'));
+}
+
+function writeBinary(outDir: string, rel: string, content: Buffer, files: string[]): void {
+  const full = join(outDir, rel);
+  mkdirSync(dirname(full), { recursive: true });
+  writeFileSync(full, content);
+  files.push(rel);
 }
 
 function stylesheet(root: string): string {
@@ -159,6 +167,25 @@ export function buildSite(opts: BuildOptions): BuildResult {
       ) +
       '\n';
     write(opts.outDir, page.file, html, files);
+  }
+
+  // OG cards: the default card, plus one per page that asks for a generated image.
+  const defaultCard = ogSvg({
+    title: 'Send code to any terminal with one command.',
+    subtitle: 'Free, no sign-up. Deleted after 24 hours.',
+  });
+  writeBinary(opts.outDir, 'og/default.png', renderPng(defaultCard), files);
+  for (const page of pages) {
+    if (page.meta.ogImage && page.meta.ogTitle) {
+      const png = renderPng(ogSvg({ title: page.meta.ogTitle, subtitle: page.meta.ogSubtitle ?? SITE_DESCRIPTION }));
+      writeBinary(opts.outDir, page.meta.ogImage.replace(/^\//, ''), png, files);
+    }
+  }
+
+  if (opts.adsenseClient) {
+    // ads.txt lists the publisher as an authorised seller. The id is the ca- id without its prefix.
+    const publisher = opts.adsenseClient.replace(/^ca-/, '');
+    write(opts.outDir, 'ads.txt', `google.com, ${publisher}, DIRECT, f08c47fec0942fa0\n`, files);
   }
 
   const sitemapPages = pages.filter((p) => p.sitemap).map((p) => ({ path: p.meta.path }));
