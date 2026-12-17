@@ -5,12 +5,13 @@ import { jsonError, json, methodNotAllowed } from './http';
 import { resolveBundle } from './markdown';
 import { isValidSlug } from './sanitize';
 import { DEFAULT_SETTINGS, getSettings, modeFor, parseFlag, updateSettings } from './settings';
-import { deleteDrop, readDrop, replaceDrop, slugExists } from './store';
+import { deleteDrop, deleteReport, listReports, readDrop, replaceDrop, slugExists, updateDropFlags } from './store';
 import type { Env, Settings } from './types';
 import { normalizeDropInput } from './validate';
 
 const MAX_BODY_BYTES = 12 * 1024 * 1024;
 const DROPS_PREFIX = '/api/admin/drops/';
+const REPORTS_PREFIX = '/api/admin/reports/';
 
 const SETTING_KEYS = Object.keys(DEFAULT_SETTINGS) as (keyof Settings)[];
 
@@ -145,6 +146,35 @@ async function handleDropCreate(request: Request, env: Env): Promise<Response> {
   return json({ drop: summary }, { status: 201 });
 }
 
+const FLAG_KEYS = ['keep_forever', 'hidden'] as const;
+
+/**
+ * PATCH /api/admin/drops/:code with `keep_forever` and/or `hidden` booleans. Any
+ * other key is ignored, so the body cannot change content or ownership.
+ */
+async function handleDropPatch(request: Request, env: Env, slug: string): Promise<Response> {
+  const parsed = await readJsonBody(request);
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.body;
+  if (!isPlainObject(body)) return jsonError(400, 'body must be a JSON object');
+
+  const patch: { keep_forever?: boolean; hidden?: boolean } = {};
+  for (const key of FLAG_KEYS) {
+    if (!Object.prototype.hasOwnProperty.call(body, key)) continue;
+    const flag = parseFlag(body[key]);
+    if (flag === null) return jsonError(400, `invalid value for ${key}: expected true or false`);
+    patch[key] = flag === '1';
+  }
+  if (Object.keys(patch).length === 0) {
+    return jsonError(400, `expected ${FLAG_KEYS.join(' and/or ')} in the body`);
+  }
+
+  if (!(await updateDropFlags(env.DB, slug, patch, now()))) return jsonError(404, 'not found');
+  const summary = await getDropSummary(env.DB, slug);
+  if (!summary) return jsonError(404, 'not found');
+  return json({ drop: summary });
+}
+
 async function handleDrop(request: Request, env: Env, rawSlug: string): Promise<Response> {
   const slug = slugParam(rawSlug);
   if (slug === null) return jsonError(400, 'invalid slug');
@@ -154,11 +184,25 @@ async function handleDrop(request: Request, env: Env, rawSlug: string): Promise<
       return handleDropGet(env, slug);
     case 'PUT':
       return handleDropPut(request, env, slug);
+    case 'PATCH':
+      return handleDropPatch(request, env, slug);
     case 'DELETE':
       return (await deleteDrop(env, slug)) ? json({ ok: true }) : jsonError(404, 'not found');
     default:
-      return methodNotAllowed(['GET', 'PUT', 'DELETE']);
+      return methodNotAllowed(['GET', 'PUT', 'PATCH', 'DELETE']);
   }
+}
+
+async function handleReports(request: Request, env: Env): Promise<Response> {
+  if (request.method !== 'GET') return methodNotAllowed(['GET']);
+  return json({ reports: await listReports(env.DB) });
+}
+
+/** DELETE /api/admin/reports/:id dismisses one report. */
+async function handleReportDelete(request: Request, env: Env, rawId: string): Promise<Response> {
+  if (request.method !== 'DELETE') return methodNotAllowed(['DELETE']);
+  if (!/^[1-9][0-9]{0,15}$/.test(rawId)) return jsonError(400, 'invalid report id');
+  return (await deleteReport(env.DB, Number(rawId))) ? json({ ok: true }) : jsonError(404, 'not found');
 }
 
 async function handlePullLogs(request: Request, env: Env, url: URL): Promise<Response> {
@@ -209,9 +253,15 @@ export async function handleAdmin(request: Request, env: Env, url: URL): Promise
       return json(await getTelemetry(env.DB, now(), modeFor(settings)));
     }
 
+    case '/api/admin/reports':
+      return handleReports(request, env);
+
     default:
       if (url.pathname.startsWith(DROPS_PREFIX)) {
         return handleDrop(request, env, url.pathname.slice(DROPS_PREFIX.length));
+      }
+      if (url.pathname.startsWith(REPORTS_PREFIX)) {
+        return handleReportDelete(request, env, url.pathname.slice(REPORTS_PREFIX.length));
       }
       return jsonError(404, 'not found');
   }

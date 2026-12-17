@@ -72,6 +72,19 @@ export interface DropSummary {
   total_bytes: number;
   has_custom_markdown: boolean;
   pull_count: number;
+  owner_kind: OwnerKind;
+  created_at: number;
+  expires_at: number | null;
+  keep_forever: boolean;
+  hidden: boolean;
+  report_count: number;
+}
+
+export interface ReportRow {
+  id: number;
+  drop_slug: string;
+  reason: string;
+  created_at: number;
 }
 
 export interface DropWithFiles extends DropRow {

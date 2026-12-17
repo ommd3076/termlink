@@ -52,10 +52,17 @@ const DROP_SUMMARY_SQL = `SELECT d.slug, d.title, d.tags, d.updated_at,
               d.file_count AS file_count,
               d.total_bytes AS total_bytes,
               (SELECT COUNT(*) FROM pull_logs p WHERE p.drop_slug = d.slug) AS pull_count,
-              (d.custom_markdown IS NOT NULL AND d.custom_markdown != '') AS has_custom_markdown
+              (d.custom_markdown IS NOT NULL AND d.custom_markdown != '') AS has_custom_markdown,
+              d.owner_kind AS owner_kind,
+              d.created_at AS created_at,
+              d.expires_at AS expires_at,
+              d.keep_forever AS keep_forever,
+              d.hidden AS hidden,
+              (SELECT COUNT(*) FROM reports r WHERE r.drop_slug = d.slug) AS report_count
          FROM drops d`;
 
 function toDropSummary(r: Record<string, unknown>): DropSummary {
+  const owner = r.owner_kind === 'user' || r.owner_kind === 'guest' ? r.owner_kind : 'admin';
   return {
     slug: String(r.slug),
     title: String(r.title),
@@ -65,6 +72,12 @@ function toDropSummary(r: Record<string, unknown>): DropSummary {
     total_bytes: Number(r.total_bytes),
     has_custom_markdown: Number(r.has_custom_markdown) === 1,
     pull_count: Number(r.pull_count),
+    owner_kind: owner,
+    created_at: Number(r.created_at ?? r.updated_at),
+    expires_at: r.expires_at === null || r.expires_at === undefined ? null : Number(r.expires_at),
+    keep_forever: Number(r.keep_forever ?? 0) === 1,
+    hidden: Number(r.hidden ?? 0) === 1,
+    report_count: Number(r.report_count ?? 0),
   };
 }
 

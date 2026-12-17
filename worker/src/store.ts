@@ -9,6 +9,7 @@
 
 import { b64ToBytes, utf8ToB64 } from './base64';
 import { expiryFor } from './lifecycle';
+import type { ReportRow } from './types';
 import type {
   ContentBinding,
   DropFileRow,
@@ -322,4 +323,56 @@ export async function deleteDrop(env: Env, slug: string): Promise<boolean> {
     env.DB.prepare('DELETE FROM drops WHERE slug = ?').bind(slug),
   ]);
   return (results[2]?.meta.changes ?? 0) > 0;
+}
+
+export interface DropFlagPatch {
+  keep_forever?: boolean;
+  hidden?: boolean;
+}
+
+/**
+ * Applies moderation flags. Hiding changes no expiry. Turning keep_forever on
+ * clears the expiry; turning it off restarts the owner's normal lifetime from now.
+ * Returns false when the drop does not exist.
+ */
+export async function updateDropFlags(db: D1Database, slug: string, patch: DropFlagPatch, now: number): Promise<boolean> {
+  const row = await readDropRow(db, slug);
+  if (row === null) return false;
+
+  const sets: string[] = [];
+  const args: (string | number | null)[] = [];
+  if (patch.hidden !== undefined) {
+    sets.push('hidden = ?');
+    args.push(patch.hidden ? 1 : 0);
+  }
+  if (patch.keep_forever !== undefined) {
+    sets.push('keep_forever = ?', 'expires_at = ?');
+    args.push(patch.keep_forever ? 1 : 0, expiryFor(row.owner_kind, now, patch.keep_forever));
+  }
+  if (sets.length === 0) return true;
+
+  const result = await db
+    .prepare(`UPDATE drops SET ${sets.join(', ')} WHERE slug = ?`)
+    .bind(...args, slug)
+    .run();
+  return (result.meta.changes ?? 0) > 0;
+}
+
+/** Abuse reports, newest first. The reporter's IP hash is never returned. */
+export async function listReports(db: D1Database, limit = 200): Promise<ReportRow[]> {
+  const { results } = await db
+    .prepare('SELECT id, drop_slug, reason, created_at FROM reports ORDER BY created_at DESC, id DESC LIMIT ?')
+    .bind(limit)
+    .all<Record<string, unknown>>();
+  return results.map((r) => ({
+    id: Number(r.id),
+    drop_slug: String(r.drop_slug),
+    reason: String(r.reason),
+    created_at: Number(r.created_at),
+  }));
+}
+
+export async function deleteReport(db: D1Database, id: number): Promise<boolean> {
+  const result = await db.prepare('DELETE FROM reports WHERE id = ?').bind(id).run();
+  return (result.meta.changes ?? 0) > 0;
 }
