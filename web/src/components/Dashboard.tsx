@@ -6,7 +6,6 @@ import { DropsProvider } from '../lib/DropsContext';
 import { StudioProvider } from '../lib/StudioContext';
 import { ToastProvider } from '../lib/ToastContext';
 import { Masthead } from './Masthead';
-import { CommandPill } from './CommandPill';
 import { ToggleSwitch } from './ToggleSwitch';
 import { KpiGrid } from './KpiGrid';
 import { PullChart } from './PullChart';
@@ -113,10 +112,7 @@ function DashboardView() {
       </AnimatePresence>
 
       <main className="dash__main">
-        <div className="dash__command">
-          <span className="dash__command-label">Recipients can pick from a menu:</span>
-          <CommandPill />
-        </div>
+        <DropsIndex />
 
         <section className="dash__section" aria-labelledby="dash-overview">
           <div className="dash__head">
@@ -134,8 +130,6 @@ function DashboardView() {
           </h2>
           <PullChartSection />
         </section>
-
-        <DropsIndex />
 
         <section className="dash__section" aria-labelledby="dash-ledger">
           <h2 id="dash-ledger" className="section-title">

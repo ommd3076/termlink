@@ -12,7 +12,7 @@ export interface CopyButtonProps {
 const FEEDBACK_MS = 1600;
 
 /** Clipboard API first, then a hidden textarea with execCommand for older contexts. */
-async function writeClipboard(text: string): Promise<boolean> {
+export async function writeClipboard(text: string): Promise<boolean> {
   try {
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(text);

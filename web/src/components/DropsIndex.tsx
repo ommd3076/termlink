@@ -13,7 +13,8 @@ import {
 } from '../lib/dropFilters';
 import { formatBytes, formatDateTime, formatRelative } from '../lib/format';
 import type { DropDetail, DropSummary } from '../lib/types';
-import { CopyButton } from './CopyButton';
+import { CopyButton, writeClipboard } from './CopyButton';
+import { Icon } from './ui/Icon';
 import { Toast } from './Toast';
 import { DropInspect } from './DropInspect';
 import './DropsIndex.css';
@@ -22,6 +23,7 @@ const SEARCH_DEBOUNCE_MS = 120;
 const STAGGER = 0.03;
 const STAGGER_CAP = 15;
 const SKELETON_ROWS = 3;
+const SHELL_COPY_MS = 1600;
 
 const FILTERS: { id: DropFilter; label: string }[] = [
   { id: 'all', label: 'All' },
@@ -66,16 +68,22 @@ export function DropsIndex() {
   return (
     <section className="drops" aria-labelledby="dash-drops">
       <div className="drops__head">
-        <h2 id="dash-drops" className="section-title">
-          Drops <span className="drops__count">{countText}</span>
-        </h2>
+        <div className="drops__title-row">
+          <h2 id="dash-drops" className="section-title">
+            Drops
+          </h2>
+          <span className="drops__count">{countText}</span>
+        </div>
         <div className="drops__head-end">
           <Toast />
           <button type="button" className="btn-primary drops__new" onClick={() => openStudio()}>
+            <Icon name="plus" />
             New drop
           </button>
         </div>
       </div>
+
+      <ListCommand />
 
       <AnimatePresence initial={false}>
         {error && drops !== null && (
@@ -162,6 +170,45 @@ export function DropsIndex() {
         onRemove={(slug) => void remove(slug)}
       />
     </section>
+  );
+}
+
+/** The origin-level commands for recipients who pick from the list, rather than a drop's own command. */
+function ListCommand() {
+  const origin = window.location.origin;
+  const pull = `irm ${origin} | iex`;
+  const shell = `curl -sL ${origin} | sh`;
+  return (
+    <div className="drops__cmdline">
+      <span className="drops__cmdline-label">Recipients can also pick from a list:</span>
+      <code className="mono drops__cmdline-code">{pull}</code>
+      <CopyButton compact label="Copy list command" text={pull} />
+      <span className="drops__sep" aria-hidden="true">
+        ·
+      </span>
+      <ShellCopyButton text={shell} />
+    </div>
+  );
+}
+
+/** Quiet text button that copies the shell variant and confirms in place. */
+function ShellCopyButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const id = window.setTimeout(() => setCopied(false), SHELL_COPY_MS);
+    return () => window.clearTimeout(id);
+  }, [copied]);
+
+  const onClick = async () => {
+    if (await writeClipboard(text)) setCopied(true);
+  };
+
+  return (
+    <button type="button" className="btn-quiet drops__shell-copy" onClick={onClick}>
+      {copied ? 'Copied' : 'Shell version'}
+    </button>
   );
 }
 
