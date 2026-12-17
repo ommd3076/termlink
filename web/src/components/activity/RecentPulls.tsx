@@ -6,6 +6,7 @@ import type { PullLog } from '../../lib/types';
 import './RecentPulls.css';
 
 const DEFAULT_ROWS = 8;
+const SKELETON_ROWS = 4;
 const MAX_ROWS = 100;
 
 export interface RecentPullsProps {
@@ -27,7 +28,15 @@ export function RecentPulls({ recent }: RecentPullsProps) {
     return (
       <div className="recent">
         <h3 className="recent__title">Recent pulls</h3>
-        <p className="recent__empty">Loading pulls…</p>
+        <ul className="recent__list" aria-busy="true" aria-label="Loading pulls">
+          {Array.from({ length: SKELETON_ROWS }, (_, i) => (
+            <li key={i} className="recent__row recent__row--skeleton" aria-hidden="true">
+              <span className="recent__bar recent__bar--time" />
+              <span className="recent__bar recent__bar--drop" />
+              <span className="recent__bar recent__bar--mode" />
+            </li>
+          ))}
+        </ul>
       </div>
     );
   }

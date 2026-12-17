@@ -90,6 +90,31 @@
   font-size: var(--fs-13);
 }
 
+.recent__row--skeleton {
+  align-items: center;
+  border-top: 0;
+}
+
+.recent__bar {
+  display: block;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--hairline-color);
+}
+
+.recent__bar--time {
+  width: 56px;
+}
+
+.recent__bar--drop {
+  width: 40%;
+}
+
+.recent__bar--mode {
+  width: 64px;
+  justify-self: end;
+}
+
 .recent__empty {
   margin: 0;
   font-size: var(--fs-14);
