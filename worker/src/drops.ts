@@ -3,7 +3,7 @@
 // Turnstile check, in that order, before anything is stored. Admin drops keep the
 // /api/admin routes and are not handled here.
 
-import { getSessionUser, sha256Hex, timingSafeEqual } from './auth';
+import { checkSessionOrigin, getSessionUser, sha256Hex, timingSafeEqual } from './auth';
 import { generateUniquePublicCode } from './codes';
 import { getDropSummary } from './db';
 import { b64ToBytes } from './base64';
@@ -256,6 +256,11 @@ export async function handleDrops(
   options: DropsOptions = {},
 ): Promise<Response> {
   const path = url.pathname;
+  // Changing a drop as a signed-in user is a cookie-authenticated request, so it must come from this site.
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    const foreign = checkSessionOrigin(request, url);
+    if (foreign) return foreign;
+  }
   if (path === '/api/drops') {
     if (request.method !== 'POST') {
       return apiError(405, 'method_not_allowed', 'method not allowed', { allow: 'POST' });
