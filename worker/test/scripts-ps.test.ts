@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { psPullScript, psQuote } from '../src/scripts-ps';
+import { psMenuScript, psPullScript, psQuote, type MenuDrop } from '../src/scripts-ps';
 import { utf8ToB64 } from '../src/base64';
 import type { PullPayload } from '../src/pull';
 
@@ -176,5 +176,50 @@ describe('psPullScript (njsproj update block)', () => {
     const lines = script.trimEnd().split('\n');
     expect(lines[lines.length - 1]).toBe('}');
     expect(lines[lines.length - 2]).toContain('Done. Wrote 2 file(s)');
+  });
+});
+
+describe('psMenuScript', () => {
+  const DROPS: MenuDrop[] = [
+    { slug: 'smoke-test', title: "O'Brien's drop", file_count: 2, updated_at: 1 },
+    { slug: 'notes', title: 'Line one\nline two', file_count: 1, updated_at: 2 },
+  ];
+
+  it('quotes titles and keeps the origin embedded once', () => {
+    const script = psMenuScript(DROPS, { origin: OPTS.origin, mode: 'md-only' });
+    expect(countOf(script, OPTS.origin)).toBe(1);
+    expect(script).toContain("O''Brien''s drop");
+    expect(script).toContain('Line one line two');
+  });
+
+  it('prints a numbered list with the file count', () => {
+    const script = psMenuScript(DROPS, { origin: OPTS.origin, mode: 'md-only' });
+    expect(script).toContain('[1] smoke-test');
+    expect(script).toContain('2 files');
+    expect(script).toContain('1 file\'');
+  });
+
+  it('shows the mode line for each mode', () => {
+    expect(psMenuScript(DROPS, { origin: OPTS.origin, mode: 'md-only' })).toContain('MD-ONLY - pulls write <slug>.md only');
+    expect(psMenuScript(DROPS, { origin: OPTS.origin, mode: 'dynamic-write' })).toContain('DYNAMIC - files go to .\\<slug>-files\\');
+  });
+
+  it('enables TLS 1.2 inside a try/catch for PowerShell 5.1', () => {
+    const script = psMenuScript(DROPS, { origin: OPTS.origin, mode: 'md-only' });
+    expect(script).toContain('Tls12');
+    expect(script).toMatch(/try \{ \[Net\.ServicePointManager\]/);
+  });
+
+  it('exits early with the empty message when there are no drops', () => {
+    const script = psMenuScript([], { origin: OPTS.origin, mode: 'md-only' });
+    expect(script).toContain('No drops are live right now.');
+    expect(script).not.toContain('Read-Host');
+    expect(script).toContain('return');
+  });
+
+  it('pulls the chosen drop through the origin and Invoke-Expression', () => {
+    const script = psMenuScript(DROPS, { origin: OPTS.origin, mode: 'md-only' });
+    expect(script).toContain("Invoke-RestMethod -Uri ($origin + '/' + $choice) -UseBasicParsing | Invoke-Expression");
+    expect(script).toContain("Read-Host 'Pick a number or slug (Enter to cancel)'");
   });
 });

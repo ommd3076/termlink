@@ -6,6 +6,7 @@
 
 import { decodedLength } from './base64';
 import type { PullFile, PullPayload } from './pull';
+import type { ModeServed } from './types';
 
 export interface PullScriptOptions {
   origin: string;
@@ -161,4 +162,62 @@ export function psPullScript(payload: PullPayload, opts: PullScriptOptions): str
   const doneCount = payload.files === undefined ? 1 : payload.files.length + 1;
   const done = `Write-Host ('  Done. Wrote ${doneCount} file(s) to ' + $dest)`;
   return `${[...header, ...body, ...njsprojBody(payload), done, '}'].join('\n')}\n`;
+}
+
+export interface MenuDrop {
+  slug: string;
+  title: string;
+  file_count: number;
+  updated_at: number;
+}
+
+export interface MenuScriptOptions {
+  origin: string;
+  mode: ModeServed;
+}
+
+/**
+ * Interactive menu for `irm <host> | iex`. Lists the live drops, asks for a
+ * number or slug, and then pulls the chosen drop through the same origin.
+ * Every value that reaches the script goes through psQuote.
+ */
+export function psMenuScript(drops: MenuDrop[], opts: MenuScriptOptions): string {
+  const modeLine =
+    opts.mode === 'dynamic-write'
+      ? 'Mode: DYNAMIC - files go to .\\<slug>-files\\'
+      : 'Mode: MD-ONLY - pulls write <slug>.md only';
+  const lines: string[] = [
+    '& {',
+    "$ErrorActionPreference = 'Stop'",
+    'try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { }',
+    `$origin = ${psQuote(opts.origin)}`,
+    '$hostName = ([Uri]$origin).Host',
+    "Write-Host ('Termlink  ' + $hostName)",
+    `Write-Host ${psQuote(modeLine)}`,
+  ];
+
+  if (drops.length === 0) {
+    lines.push("Write-Host 'No drops are live right now.'", 'return', '}');
+    return `${lines.join('\n')}\n`;
+  }
+
+  drops.forEach((d, i) => {
+    const label = `  [${i + 1}] ${d.slug.padEnd(16)} ${d.title}   ${d.file_count} ${d.file_count === 1 ? 'file' : 'files'}`;
+    lines.push(`Write-Host ${psQuote(label)}`);
+  });
+
+  const slugList = drops.map((d) => psQuote(d.slug)).join(', ');
+  lines.push(
+    `$slugs = @(${slugList})`,
+    "$pick = (Read-Host 'Pick a number or slug (Enter to cancel)').Trim()",
+    'if ($pick -eq \'\') { Write-Host \'Cancelled.\'; return }',
+    '$choice = $null',
+    '$n = 0',
+    'if ([int]::TryParse($pick, [ref]$n)) { if ($n -ge 1 -and $n -le $slugs.Count) { $choice = $slugs[$n - 1] } }',
+    'elseif ($slugs -contains $pick) { $choice = $pick }',
+    'if ($null -eq $choice) { Write-Host \'Unknown choice.\'; return }',
+    "Invoke-RestMethod -Uri ($origin + '/' + $choice) -UseBasicParsing | Invoke-Expression",
+    '}',
+  );
+  return `${lines.join('\n')}\n`;
 }
