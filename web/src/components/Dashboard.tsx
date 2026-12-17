@@ -11,6 +11,7 @@ import { KpiGrid } from './KpiGrid';
 import { PullChart } from './PullChart';
 import { PullLedger } from './PullLedger';
 import { DropsIndex } from './DropsIndex';
+import { DropStudio } from './studio/DropStudio';
 import './Dashboard.css';
 
 export function Dashboard() {
@@ -111,6 +112,8 @@ function DashboardView() {
           <PullLedgerSection />
         </section>
       </main>
+
+      <DropStudio />
     </div>
   );
 }

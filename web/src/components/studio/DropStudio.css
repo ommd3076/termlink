@@ -1,0 +1,216 @@
+/* Drop Studio slide-over. Overlay and panel are the only elevated surfaces:
+   the panel carries a single hairline ring instead of a drop shadow. */
+.studio__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(20, 20, 19, 0.28);
+}
+
+.studio {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 61;
+  display: flex;
+  flex-direction: column;
+  width: min(760px, 100vw);
+  min-height: 0;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--hairline-color);
+}
+
+.studio__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-5) var(--sp-6) var(--sp-4);
+  border-bottom: var(--hairline);
+}
+
+.studio__kicker {
+  display: block;
+  margin-bottom: var(--sp-1);
+}
+
+.studio__title {
+  font-size: var(--fs-xl);
+}
+
+.studio__slug {
+  font-size: var(--fs-lg);
+  font-weight: 500;
+}
+
+.studio__close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-xl);
+  line-height: 1;
+  color: var(--ink-muted);
+}
+
+.studio__close:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.studio__body {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: var(--sp-5);
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--sp-5) var(--sp-6);
+}
+
+.studio__loading {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--ink-muted);
+}
+
+.studio__notice {
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--amber-tint);
+  border: var(--hairline);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+  color: var(--amber);
+}
+
+.studio__fields {
+  display: grid;
+  gap: var(--sp-4);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.studio__field {
+  display: grid;
+  gap: var(--sp-1);
+  min-width: 0;
+  align-content: start;
+}
+
+.studio__field--wide {
+  grid-column: 1 / -1;
+}
+
+.studio__input {
+  min-width: 0;
+}
+
+.studio__hint {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--amber);
+}
+
+.studio__tabs {
+  display: inline-flex;
+  justify-self: start;
+  gap: 2px;
+  padding: 2px;
+  border: var(--hairline);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.studio__tab {
+  position: relative;
+  min-height: 32px;
+  padding: 0 var(--sp-3);
+  font-size: var(--fs-xs);
+  color: var(--ink-muted);
+  border-radius: 3px;
+}
+
+.studio__tab[aria-selected="true"] {
+  color: var(--ink);
+}
+
+.studio__tab-indicator {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  border-radius: 3px;
+}
+
+.studio__tab-text {
+  position: relative;
+  z-index: 1;
+}
+
+.studio__tabpanel {
+  min-width: 0;
+}
+
+.studio__empty {
+  margin: 0;
+  padding: var(--sp-5) var(--sp-4);
+  border: var(--hairline);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: var(--fs-sm);
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.studio__foot {
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-4) var(--sp-6);
+  background: var(--surface);
+  border-top: var(--hairline);
+}
+
+.studio__summary {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--ink-muted);
+}
+
+.studio__confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--amber);
+}
+
+.studio__confirm-btn {
+  min-height: 32px;
+  font-size: var(--fs-xs);
+}
+
+.studio__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+}
+
+@media (max-width: 720px) {
+  .studio {
+    width: 100vw;
+  }
+
+  .studio__head,
+  .studio__body,
+  .studio__foot {
+    padding-left: var(--sp-4);
+    padding-right: var(--sp-4);
+  }
+
+  .studio__fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
