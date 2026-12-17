@@ -91,6 +91,8 @@ function StudioPanel({ editingSlug, onClose }: StudioPanelProps) {
   // Escape closes (guarded by the discard prompt); Tab is trapped in the drawer.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Controls inside the drawer (rename input, editor) may claim a key first.
+      if (e.defaultPrevented) return;
       if (e.key === 'Escape') {
         e.preventDefault();
         if (confirmDiscard) setConfirmDiscard(false);

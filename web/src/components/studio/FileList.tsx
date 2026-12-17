@@ -7,10 +7,12 @@ export interface FileListProps {
   onToggle: (id: string) => void;
   onRemove: (id: string) => void;
   onSetAll: (included: boolean) => void;
+  onEdit: (id: string) => void;
+  editingId: string | null;
 }
 
 /** Animated list of draft files with include checkboxes. Only included files are saved and previewed. */
-export function FileList({ files, onToggle, onRemove, onSetAll }: FileListProps) {
+export function FileList({ files, onToggle, onRemove, onSetAll, onEdit, editingId }: FileListProps) {
   const reduce = useReducedMotion();
   const included = files.filter((f) => f.included);
   const includedBytes = included.reduce((sum, f) => sum + f.size_bytes, 0);
@@ -52,7 +54,7 @@ export function FileList({ files, onToggle, onRemove, onSetAll }: FileListProps)
             <motion.li
               key={f.id}
               layout
-              className={`filerow${f.included ? '' : ' is-excluded'}`}
+              className={`filerow${f.included ? '' : ' is-excluded'}${editingId === f.id ? ' is-editing' : ''}`}
               initial={enter}
               animate={{ y: 0, x: 0, opacity: f.included ? 1 : 0.5 }}
               exit={exit}
@@ -72,6 +74,16 @@ export function FileList({ files, onToggle, onRemove, onSetAll }: FileListProps)
               <span className="filerow__meta">
                 <span className="mono filerow__size">{formatBytes(f.size_bytes)}</span>
                 {f.is_binary && <span className="filerow__tag label">binary</span>}
+                {!f.is_binary && (
+                  <button
+                    type="button"
+                    className="filerow__edit"
+                    aria-label={`Edit ${f.filename}`}
+                    onClick={() => onEdit(f.id)}
+                  >
+                    Edit
+                  </button>
+                )}
               </span>
               <button
                 type="button"
