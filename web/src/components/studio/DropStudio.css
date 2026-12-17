@@ -520,9 +520,20 @@
   color: var(--ink);
 }
 
+/* A code is a short number: the input stops at 280px, the regenerate control sits beside it. */
 .studio__code-input {
-  flex: 1;
+  flex: 0 1 280px;
+  width: 100%;
+  max-width: 280px;
   min-width: 0;
+}
+
+.studio__code-row .icon-btn {
+  align-self: center;
+}
+
+.studio__code-row + .studio__hint {
+  margin-top: 6px;
 }
 
 .studio__code {
