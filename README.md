@@ -26,6 +26,24 @@ All `/api/admin/*` routes require `Authorization: Bearer <ADMIN_KEY>`. The Worke
 
 `PUT` accepts `{ title, tags?, custom_markdown?, files: [{ filename, content_b64, is_binary? }] }`. Filenames must be plain names (no path separators), are unique case-insensitively, and each file is capped at 1 MiB with 8 MiB per drop.
 
+## Public API
+
+Unauthenticated, read-only, CORS-open (`access-control-allow-origin: *`). Only `GET` is accepted.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/api/public/drops` | List drops: `{ drops: [{ slug, title, tags, file_count, updated_at }] }` |
+| GET | `/api/public/drops/:slug` | Pull payload: `slug`, `title`, `tags`, `mode`, `markdown_filename`, `markdown_b64`, and `files` only in dynamic-write mode |
+
+Pull requests made through this API are recorded in the telemetry feed with client type `api`. Query parameters are ignored.
+
+## Server-enforced switches
+
+Two host settings control what the public API may serve. They are enforced on the server, not in the client.
+
+- `public_pulls_enabled` (default `1`): when it is not `1`, every `/api/public/*` route returns `503` with `text/plain` body `Transfers paused by host.` and `retry-after: 300`.
+- `dynamic_write_enabled` (default `0`): when it is not `1`, the server never returns individual file contents, whatever the request asks for. Only the combined markdown bundle is served. The per-file `files` list appears only while this switch is on.
+
 ## Project layout
 
 - `worker/`: Worker source (`worker/src`) and tests (`worker/test`)
