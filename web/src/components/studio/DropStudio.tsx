@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type DragEvent,
+  type ReactNode,
+} from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ApiError, isUnauthorized } from '../../lib/api';
 import { useApi } from '../../lib/ApiContext';
@@ -76,6 +85,8 @@ function StudioPanel({ editingSlug, onClose }: StudioPanelProps) {
   const [codeNote, setCodeNote] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const dropRef = useRef<((files: File[]) => Promise<void>) | null>(null);
 
   const loading = load.status === 'loading';
   const codeError = isEdit ? null : describeCodeError(draft.slug);
@@ -250,10 +261,30 @@ function StudioPanel({ editingSlug, onClose }: StudioPanelProps) {
 
   const includedFiles = draft.files.filter((f) => f.included);
   const includedBytes = includedFiles.reduce((sum, f) => sum + f.size_bytes, 0);
+  const servedName = `${draft.slug || '<code>'}.md`;
   const summary =
     draft.customMarkdown !== null
-      ? `Markdown mode · ${formatBytes(includedBytes)}`
-      : `${includedFiles.length} ${includedFiles.length === 1 ? 'file' : 'files'} · ${formatBytes(includedBytes)}`;
+      ? `Markdown · ${formatBytes(includedBytes)} → ${servedName}`
+      : `${includedFiles.length} ${includedFiles.length === 1 ? 'file' : 'files'} · ${formatBytes(includedBytes)} → ${servedName}`;
+
+  // Files dropped anywhere in the drawer go to the Files tab. Other drops are ignored.
+  const hasFiles = (e: DragEvent<HTMLElement>) => Array.from(e.dataTransfer?.types ?? []).includes('Files');
+  const onPanelDragOver = (e: DragEvent<HTMLElement>) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    if (tab === 'files' && !dragging) setDragging(true);
+  };
+  const onPanelDragLeave = (e: DragEvent<HTMLElement>) => {
+    const next = e.relatedTarget;
+    if (next instanceof Node && e.currentTarget.contains(next)) return;
+    setDragging(false);
+  };
+  const onPanelDrop = (e: DragEvent<HTMLElement>) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    setDragging(false);
+    if (tab === 'files') void dropRef.current?.(Array.from(e.dataTransfer.files));
+  };
 
   const panelMotion = reduce
     ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
@@ -275,7 +306,7 @@ function StudioPanel({ editingSlug, onClose }: StudioPanelProps) {
       />
       <motion.aside
         ref={panelRef}
-        className="studio"
+        className={`studio${dragging ? ' is-dragging' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -283,19 +314,20 @@ function StudioPanel({ editingSlug, onClose }: StudioPanelProps) {
         animate={panelMotion.animate}
         exit={panelMotion.exit}
         transition={panelTransition}
+        onDragOver={onPanelDragOver}
+        onDragLeave={onPanelDragLeave}
+        onDrop={onPanelDrop}
       >
         <header className="studio__head">
-          <div className="studio__head-text">
-            <h2 id={titleId} className="studio__title">
-              {isEdit ? (
-                <>
-                  Edit <span className="mono studio__slug">{editingSlug}</span>
-                </>
-              ) : (
-                'New drop'
-              )}
-            </h2>
-          </div>
+          <h2 id={titleId} className="studio__title">
+            {isEdit ? (
+              <>
+                Drop <span className="mono studio__slug">{editingSlug}</span>
+              </>
+            ) : (
+              'New drop'
+            )}
+          </h2>
           <button type="button" className="icon-btn studio__close" aria-label="Close drop studio" onClick={requestClose}>
             <Icon name="close" />
           </button>
@@ -439,7 +471,7 @@ function StudioPanel({ editingSlug, onClose }: StudioPanelProps) {
             className="studio__tabpanel"
           >
             {tab === 'files' ? (
-              <FilesTab draft={draft} setDraft={setDraft} />
+              <FilesTab draft={draft} setDraft={setDraft} dropRef={dropRef} />
             ) : (
               <BundlePreview draft={draft} />
             )}
@@ -447,7 +479,6 @@ function StudioPanel({ editingSlug, onClose }: StudioPanelProps) {
         </div>
 
         <footer className="studio__foot">
-          <p className="studio__summary">{summary}</p>
           {saveError && (
             <p className="studio__notice" role="alert">
               {saveError}
@@ -464,30 +495,33 @@ function StudioPanel({ editingSlug, onClose }: StudioPanelProps) {
               </button>
             </div>
           )}
-          <div className="studio__actions">
-            <button type="button" className="btn-quiet" onClick={requestClose}>
-              Cancel
-            </button>
-            <button
-              type="button"
-              className="btn-primary studio__save"
-              disabled={!formValid || loading || saving}
-              onClick={() => void save()}
-            >
-              {saving ? (
-                <>
-                  <motion.span
-                    className="studio__spinner"
-                    aria-hidden="true"
-                    animate={reduce ? undefined : { rotate: 360 }}
-                    transition={reduce ? undefined : { repeat: Infinity, duration: 0.9, ease: 'linear' }}
-                  />
-                  Saving
-                </>
-              ) : (
-                'Save drop'
-              )}
-            </button>
+          <div className="studio__bar">
+            <p className="studio__summary">{summary}</p>
+            <div className="studio__actions">
+              <button type="button" className="btn-quiet" onClick={requestClose}>
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn-primary studio__save"
+                disabled={!formValid || loading || saving}
+                onClick={() => void save()}
+              >
+                {saving ? (
+                  <>
+                    <motion.span
+                      className="studio__spinner"
+                      aria-hidden="true"
+                      animate={reduce ? undefined : { rotate: 360 }}
+                      transition={reduce ? undefined : { repeat: Infinity, duration: 0.9, ease: 'linear' }}
+                    />
+                    Saving
+                  </>
+                ) : (
+                  'Save drop'
+                )}
+              </button>
+            </div>
           </div>
         </footer>
       </motion.aside>

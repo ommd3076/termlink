@@ -1,8 +1,17 @@
-import { useCallback, useEffect, useRef, useState, type Dispatch, type FormEvent, type SetStateAction } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type FormEvent,
+  type MutableRefObject,
+  type SetStateAction,
+} from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { b64ToUtf8, bytesToB64, utf8ToB64 } from '../../../../worker/src/base64';
 import { sanitizeFilename } from '../../../../worker/src/sanitize';
-import { DropZone } from './DropZone';
+import { DropZone, readFiles } from './DropZone';
 import { FileEditor } from './FileEditor';
 import { FileList } from './FileList';
 import { INGEST_LIMITS, ingestDrop, type IncomingFile, type IngestState, type Rejection } from './ingest';
@@ -17,6 +26,8 @@ interface Notice {
 export interface FilesTabProps {
   draft: StudioDraft;
   setDraft: Dispatch<SetStateAction<StudioDraft>>;
+  /** Receives files dropped anywhere in the drawer. Cleared on unmount. */
+  dropRef: MutableRefObject<((files: File[]) => Promise<void>) | null>;
 }
 
 /** Open editor. initialText is captured once at open so keystrokes never re-decode. */
@@ -102,7 +113,7 @@ function NewFileForm({
 }
 
 /** Files tab: drop target, markdown-mode banner, file list and inline editor. */
-export function FilesTab({ draft, setDraft }: FilesTabProps) {
+export function FilesTab({ draft, setDraft, dropRef }: FilesTabProps) {
   const reduce = useReducedMotion();
   const [notices, setNotices] = useState<Notice[]>([]);
   const [editor, setEditor] = useState<EditorTarget | null>(null);
@@ -136,6 +147,21 @@ export function FilesTab({ draft, setDraft }: FilesTabProps) {
     },
     [setDraft, pushNotices],
   );
+
+  // Drawer-wide drop: the panel forwards files here while the Files tab is open.
+  const ingestDropped = useCallback(
+    async (list: File[]) => {
+      const { incoming, unreadable } = await readFiles(list);
+      if (incoming.length > 0 || unreadable.length > 0) onFiles(incoming, unreadable);
+    },
+    [onFiles],
+  );
+  useEffect(() => {
+    dropRef.current = ingestDropped;
+    return () => {
+      dropRef.current = null;
+    };
+  }, [dropRef, ingestDropped]);
 
   const treatAsFile = () => {
     setDraft((d) => {
@@ -274,7 +300,7 @@ export function FilesTab({ draft, setDraft }: FilesTabProps) {
         </div>
       )}
 
-      <DropZone onFiles={onFiles} />
+      <DropZone onFiles={onFiles} compact={draft.files.length > 0 || draft.customMarkdown !== null} />
 
       {notices.length > 0 && (
         <ul className="files__notices" aria-live="polite">
