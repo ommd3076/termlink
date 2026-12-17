@@ -27,6 +27,20 @@
   gap: var(--sp-6);
 }
 
+.dash__command {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.dash__command-label {
+  font-size: var(--fs-13);
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
 .dash__section {
   display: grid;
   gap: var(--sp-3);

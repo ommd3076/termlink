@@ -70,7 +70,7 @@ function DashboardView() {
 
   return (
     <div className="dash">
-      <Masthead command={<CommandPill />} switches={switches} />
+      <Masthead switches={switches} />
 
       <AnimatePresence initial={false}>
         {error && (
@@ -89,6 +89,11 @@ function DashboardView() {
       </AnimatePresence>
 
       <main className="dash__main">
+        <div className="dash__command">
+          <span className="dash__command-label">Recipients can pick from a menu:</span>
+          <CommandPill />
+        </div>
+
         <section className="dash__section" aria-labelledby="dash-overview">
           <div className="dash__head">
             <h2 id="dash-overview" className="section-title">
