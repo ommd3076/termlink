@@ -34,17 +34,22 @@ export function Dashboard() {
 function DashboardView() {
   const { settings, error, pendingKey, toggle } = useSettingsContext();
   const reduce = useReducedMotion();
-  const noticeTransition = reduce ? { duration: 0 } : { type: 'spring' as const, stiffness: 260, damping: 26 };
+  const noticeTransition = reduce ? { duration: 0 } : { duration: 0.2, ease: [0.22, 1, 0.36, 1] as const };
+  const paused = settings !== null && settings.public_pulls_enabled === '0';
 
   const switches = settings ? (
     <>
       <ToggleSwitch
         id="switch-dynamic-write"
-        label="Dynamic file writing"
+        label="Dynamic writes"
+        shortLabel="Writes"
+        description="When off, pulls write only .md. When on, files also go to ./<code>-files/."
         checked={settings.dynamic_write_enabled === '1'}
         onChange={() => void toggle('dynamic_write_enabled')}
-        onText="Dynamic writes on"
+        onText="Isolated files"
         offText="Markdown only"
+        onShort="Isolated"
+        offShort="MD only"
         onTone="forest"
         offTone="slate"
         pending={pendingKey === 'dynamic_write_enabled'}
@@ -52,6 +57,8 @@ function DashboardView() {
       <ToggleSwitch
         id="switch-public-pulls"
         label="Public access"
+        shortLabel="Public"
+        description="When paused, every pull returns 'Transfers paused by host.'"
         checked={settings.public_pulls_enabled === '1'}
         onChange={() => void toggle('public_pulls_enabled')}
         onText="Live"
@@ -63,17 +70,18 @@ function DashboardView() {
     </>
   ) : (
     <>
-      <SwitchSkeleton label="Dynamic file writing" />
+      <SwitchSkeleton label="Dynamic writes" />
       <SwitchSkeleton label="Public access" />
     </>
   );
 
   return (
     <div className="dash">
-      <Masthead command={<CommandPill />} switches={switches} />
+      <Masthead switches={switches} />
 
+      {/* One notice area under the top bar. It pushes content down; it never overlaps it. */}
       <AnimatePresence initial={false}>
-        {error && (
+        {(error || paused) && (
           <motion.div
             key="notice"
             role="status"
@@ -83,12 +91,33 @@ function DashboardView() {
             exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
             transition={noticeTransition}
           >
-            <p className="dash__notice-text">{error}</p>
+            {error ? (
+              <p className="dash__notice-text">{error}</p>
+            ) : (
+              <div className="dash__notice-row">
+                <p className="dash__notice-text">
+                  Pulls are paused. Anyone running a pull command gets &quot;Transfers paused by host.&quot;
+                </p>
+                <button
+                  type="button"
+                  className="btn-secondary dash__resume"
+                  disabled={pendingKey === 'public_pulls_enabled'}
+                  onClick={() => void toggle('public_pulls_enabled')}
+                >
+                  Resume pulls
+                </button>
+              </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
 
       <main className="dash__main">
+        <div className="dash__command">
+          <span className="dash__command-label">Recipients can pick from a menu:</span>
+          <CommandPill />
+        </div>
+
         <section className="dash__section" aria-labelledby="dash-overview">
           <div className="dash__head">
             <h2 id="dash-overview" className="section-title">
@@ -173,10 +202,13 @@ function SwitchSkeleton({ label }: { label: string }) {
   return (
     <div className="toggle" aria-busy="true">
       <span className="dash__skeleton-track" aria-hidden="true" />
-      <div className="toggle__text">
+      <span className="toggle__text">
         <span className="toggle__label">{label}</span>
+        <span className="toggle__sep" aria-hidden="true">
+          ·
+        </span>
         <span className="toggle__status dash__skeleton-dash">—</span>
-      </div>
+      </span>
     </div>
   );
 }

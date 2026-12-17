@@ -14,7 +14,8 @@ export type IconName =
   | 'refresh'
   | 'plus'
   | 'external-link'
-  | 'eye';
+  | 'eye'
+  | 'log-out';
 
 const PATHS: Record<IconName, { d: string[]; rects?: { x: number; y: number; w: number; h: number; rx: number }[] }> = {
   copy: {
@@ -36,6 +37,9 @@ const PATHS: Record<IconName, { d: string[]; rects?: { x: number; y: number; w: 
   refresh: { d: ['M13 8a5 5 0 1 1-1.5-3.5', 'M13 2.5v3h-3'] },
   plus: { d: ['M8 3v10', 'M3 8h10'] },
   'external-link': { d: ['M9 3h4v4', 'M13 3 7.5 8.5', 'M11.5 9.5V13H3V4.5h3.5'] },
+  'log-out': {
+    d: ['M6.5 2.5h-3a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h3', 'M10 5.5 12.5 8 10 10.5', 'M12.5 8H6.5'],
+  },
   eye: {
     d: ['M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z'],
     rects: [],

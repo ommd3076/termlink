@@ -1,15 +1,14 @@
 import type { ReactNode } from 'react';
 import { useApi } from '../lib/ApiContext';
+import { Icon } from './ui/Icon';
 import './Masthead.css';
 
 interface MastheadProps {
-  /** Master toggle switches (desktop: right of the command pill). */
+  /** Master toggle switches, shown at the right edge of the bar. */
   switches?: ReactNode;
-  /** Command copy pill (desktop: between wordmark and switches). */
-  command?: ReactNode;
 }
 
-export function Masthead({ switches, command }: MastheadProps) {
+export function Masthead({ switches }: MastheadProps) {
   const { signOut } = useApi();
   const host = window.location.host;
 
@@ -20,13 +19,11 @@ export function Masthead({ switches, command }: MastheadProps) {
         <span className="masthead__host mono">{host}</span>
       </div>
 
-      {command && <div className="masthead__command">{command}</div>}
-
-      {switches && <div className="masthead__switches">{switches}</div>}
-
-      <div className="masthead__actions">
-        <button type="button" className="btn-quiet masthead__signout" onClick={signOut}>
-          Sign out
+      <div className="masthead__end">
+        {switches && <div className="masthead__switches">{switches}</div>}
+        <button type="button" className="btn-quiet masthead__signout" aria-label="Sign out" onClick={signOut}>
+          <Icon name="log-out" />
+          <span className="masthead__signout-text">Sign out</span>
         </button>
       </div>
     </header>
