@@ -1,0 +1,46 @@
+/* Editorial design tokens. Warm data-journalism palette: paper, ink, hairlines.
+   Status colors are reserved for state only (slate, forest, amber). */
+:root {
+  /* Surfaces and ink */
+  --paper: #FAF9F6;
+  --surface: #FFFFFF;
+  --ink: #141413;
+  --ink-muted: #5C5A54;
+  --hairline-color: #E6E4DD;
+  --hairline: 1px solid var(--hairline-color);
+
+  /* Status */
+  --slate: #475569;
+  --forest: #166534;
+  --amber: #92400E;
+  --slate-tint: color-mix(in srgb, var(--slate) 10%, white);
+  --forest-tint: color-mix(in srgb, var(--forest) 10%, white);
+  --amber-tint: color-mix(in srgb, var(--amber) 10%, white);
+
+  /* Typography */
+  --font-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.5rem;
+  --fs-2xl: 2rem;
+  --fs-3xl: 2.75rem;
+
+  /* Spacing (4px base) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-7: 32px;
+  --sp-8: 48px;
+
+  /* Shape and layout */
+  --radius-sm: 4px;
+  --radius: 6px;
+  --masthead-h: 64px;
+}
