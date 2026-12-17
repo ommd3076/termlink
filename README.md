@@ -54,6 +54,8 @@ Every drop has a short numeric code, and the code is its slug, so a pull is just
 - Send `slug` to choose the code yourself. A purely numeric slug must be 3 to 8 digits with no leading zero (`400 codes are 3-8 digits, no leading zero` otherwise). Other custom slugs must be valid slugs (`400 invalid slug` otherwise). A slug that already exists returns `409 code "<slug>" is already taken`.
 - Success returns `201` with `{ drop }`. `PUT /api/admin/drops/:slug` still replaces an existing drop.
 
+Public drops (guest and user uploads, see below) get seven-digit codes with no leading zero, drawn at random with collision retry. Admin codes keep the 3 to 8 digit rule above.
+
 Codes are case-insensitive in pull URLs, so `irm https://<host>/K7Q2MX | iex` finds the same drop as the lowercase code. A code that does not exist gets a plain-text 404 that suggests checking the code and re-running the menu command.
 
 To reserve a code without creating the drop, call `GET /api/admin/codes/new`. The code is not stored until a drop is created with it.
@@ -68,6 +70,68 @@ Unauthenticated, read-only, CORS-open (`access-control-allow-origin: *`). Only `
 | GET | `/api/public/drops/:slug` | Pull payload: `slug`, `title`, `tags`, `mode`, `markdown_filename`, `markdown_b64`, and `files` only in dynamic-write mode |
 
 Pull requests made through this API are recorded in the telemetry feed with client type `api`. Query parameters are ignored.
+
+## Public uploads, limits and capacity
+
+Anyone can share a drop without an account (a guest). Signed-in users get bigger drops and a longer life, once passkey sign-in ships. Admin drops are unchanged and use the admin API.
+
+### Endpoints
+
+All responses are JSON. Errors have the shape `{ "error": "<code>", "message": "<text>" }`. The API is same-origin: none of these routes send CORS headers.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/api/status` | `uploads_open`, `level` (`ok`, `warn`, `brake`), `message`, `turnstile_site_key`, the guest and user limits, `signed_in` |
+| POST | `/api/drops` | Create a drop. Body: `{ title?, files: [{ path, content }], turnstile_token }`. Returns `201` with `code`, `url`, `expires_at` (unix seconds), `commands` and, for guests, `delete_token` (shown once) |
+| GET | `/api/drops/:code` | Files with `path`, `size`, `language` and `content`. `404` when missing, expired or hidden. Sent with `cache-control: private, no-store` |
+| DELETE | `/api/drops/:code` | Delete with the `X-Delete-Token` header (guest drops) or the owner's session (user drops). `204` |
+| POST | `/api/drops/:code/report` | Report a drop: `{ "reason": "1-500 characters" }`. `202`. More than five reports from one address for one drop are accepted and dropped |
+
+Upload errors: `400 invalid_request`, `403 turnstile_failed`, `413 too_large`, `429 rate_limited`, `503 capacity` (while braked), `503 uploads_not_configured` (no Turnstile secret). Terminal pulls answer plain text instead of JSON.
+
+### Limits
+
+| Tier | Total per drop | Files | Lifetime from last update | Code |
+| --- | --- | --- | --- | --- |
+| guest | 512 KB | 20 | 24 hours | 7 digits |
+| user | 2 MB | 50 | 7 days | 7 digits |
+| admin | 8 MB | 50 | 20 days, or forever with `keep_forever` | 3 to 8 digits |
+
+Every tier allows at most 1 MB per file and rejects binary content. Folder paths such as `models/User.js` are allowed (five levels, 200 characters). A request body over 3 MB is refused before it is parsed.
+
+### Rate limits
+
+Workers Rate Limiting bindings, counted per client. The client key is a SHA-256 digest of the IP with a fixed salt, and the IP itself is never stored. A valid admin key bypasses every limit.
+
+| Binding | Limit | Applies to |
+| --- | --- | --- |
+| `UPLOAD_LIMITER` | 10 per minute | `POST /api/drops` |
+| `PULL_LIMITER` | 60 per minute | Terminal pulls, menus and `/<code>/md` |
+| `API_LIMITER` | 120 per minute | `/api/status`, `/api/drops/:code` (read, delete, report), `/api/public/*` reads |
+| `AUTH_LIMITER` | 20 per minute | Passkey routes (reserved) |
+
+Limited requests get `429` with `retry-after: 60`. Terminal clients get the text `Slow down: too many pulls. Try again in a minute.`
+
+### Capacity brake
+
+Termlink stays on the Cloudflare free plan. The daily meter (`worker/src/usage.ts`) counts Worker requests and estimated D1 reads and writes, and `usage_daily` keeps one row per UTC day and metric. Storage is the sum of the shard byte counts. Each metric's cap is 80% of its free limit:
+
+| Metric | Free limit per day | Cap (80%) |
+| --- | --- | --- |
+| Worker requests | 100,000 | 80,000 |
+| D1 writes | 100,000 | 80,000 |
+| D1 reads | 5,000,000 | 4,000,000 |
+| D1 storage | 500 MB per content database | 80% of 500 MB times the number of content databases |
+
+- `warn` (70% of a limit): shown in `/api/status`.
+- `brake` (any cap reached): guest and user uploads get `503 capacity` with `Uploads reopen at 00:00 UTC.` Terminal pulls stop with `503` once the Worker request cap is reached. Existing drops keep working until then.
+- Admin requests are never braked. `GET /api/admin/usage` shows the day's figures and per-shard bytes.
+
+The meter flushes at most every 30 seconds per isolate and in the hourly cron run. D1 figures are estimates (fixed per operation, see `ESTIMATE` in `usage.ts`), so the brake errs on the side of stopping early.
+
+### Turnstile
+
+Uploads need a Turnstile token. Set the secret with `wrangler secret put TURNSTILE_SECRET` and the public site key in `TURNSTILE_SITE_KEY` (`wrangler.toml` `[vars]`, currently Cloudflare's always-pass test key). Without a secret, uploads answer `503 uploads_not_configured`. For local development only, `TURNSTILE_BYPASS=1` in `.dev.vars` skips the check when no secret is set.
 
 ## Server-enforced switches
 
