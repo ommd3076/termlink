@@ -184,23 +184,31 @@
   color: var(--amber);
 }
 
+/* Delete confirmation sits where the actions were, on the row's right. */
 .drops__confirm {
-  display: grid;
-  gap: var(--sp-2);
-  padding: var(--sp-1) 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-2) var(--sp-3);
   min-width: 0;
 }
 
 .drops__confirm-text {
-  font-size: var(--fs-12);
+  min-width: 0;
+  font-size: var(--fs-13);
   color: var(--amber);
   overflow-wrap: anywhere;
 }
 
+.drops__confirm-code {
+  color: var(--amber);
+}
+
 .drops__confirm-actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-1);
+  align-items: center;
+  gap: var(--sp-2);
 }
 
 .drops__danger {
@@ -210,15 +218,36 @@
   min-height: 32px;
   padding: 0 var(--sp-3);
   border-radius: var(--radius-control);
-  color: var(--amber);
+  background: var(--amber);
+  color: var(--surface);
   border: 1px solid var(--amber);
-  font-size: var(--fs-12);
+  font-size: var(--fs-13);
   font-weight: 500;
-  transition: background-color 160ms ease;
+  transition: background-color var(--dur-fast) ease;
 }
 
-.drops__danger:hover {
-  background: var(--amber-tint);
+.drops__danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--amber) 88%, var(--ink));
+}
+
+/* Phones: the row's actions, or the delete confirmation, drop below the facts line. */
+@media (max-width: 519px) {
+  .drops__cells {
+    flex-wrap: wrap;
+  }
+
+  .drops__open {
+    flex-basis: 100%;
+  }
+
+  .drops__actions {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+  }
+
+  .drops__confirm {
+    justify-content: flex-start;
+  }
 }
 
 /* Inspect panel */

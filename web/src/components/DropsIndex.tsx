@@ -479,7 +479,7 @@ function DeleteConfirm({ slug, onCancel, onConfirm }: DeleteConfirmProps) {
       transition={reduce ? { duration: 0 } : { duration: 0.16, ease: 'easeOut' }}
     >
       <p className="drops__confirm-text">
-        Delete <span className="mono">{slug}</span>? Pull commands for it will stop working.
+        Delete <span className="mono drops__confirm-code">{slug}</span>? Its pull command will stop working.
       </p>
       <div className="drops__confirm-actions">
         <button type="button" className="btn-quiet drops__act" onClick={onCancel}>
