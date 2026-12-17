@@ -21,6 +21,8 @@ export type Route =
   | { kind: 'asset' };
 
 const SCRIPT_PATH = /^\/([^/]+)(\/sh|\/md)?$/;
+/** A typed code may use any letter case; it is lowercased before the slug check. */
+const CODE_TEXT_RE = /^[A-Za-z0-9-]{1,64}$/;
 
 export function matchRoute(method: string, pathname: string): Route {
   if (pathname === '/api' || pathname.startsWith('/api/')) return { kind: 'api' };
@@ -31,7 +33,9 @@ export function matchRoute(method: string, pathname: string): Route {
   const match = SCRIPT_PATH.exec(pathname);
   if (match === null) return { kind: 'asset' };
 
-  const slug = match[1] ?? '';
+  const typed = match[1] ?? '';
+  if (!CODE_TEXT_RE.test(typed)) return { kind: 'asset' };
+  const slug = typed.toLowerCase();
   if (!isValidSlug(slug)) return { kind: 'asset' };
 
   if (!isRead) return { kind: 'method-not-allowed' };

@@ -73,7 +73,9 @@ describe('script pull handlers', () => {
     const missing = fakeEnv({ dropExists: false });
     const res = await handlePsPull(missing.env, missing.ctx, 'smoke-test', ORIGIN);
     expect(res.status).toBe(404);
-    expect(await res.text()).toBe('Drop "smoke-test" not found.\n');
+    expect(await res.text()).toBe(`Drop "smoke-test" not found. Check the code, or run: irm ${ORIGIN} | iex\n`);
+    const sh = await handleShPull(missing.env, missing.ctx, 'smoke-test', ORIGIN);
+    expect(await sh.text()).toBe(`Drop "smoke-test" not found. Check the code, or run: curl -sL ${ORIGIN} | sh\n`);
   });
 });
 

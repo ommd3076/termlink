@@ -14,7 +14,13 @@ describe('matchRoute (GET)', () => {
     ['/api/admin/session', { kind: 'api' }],
     ['/api/public/drops', { kind: 'api' }],
     ['/api', { kind: 'api' }],
-    ['/Bad', { kind: 'asset' }],
+    ['/Bad', { kind: 'ps-pull', slug: 'bad' }],
+    ['/K7Q2MX', { kind: 'ps-pull', slug: 'k7q2mx' }],
+    ['/482/SH', { kind: 'asset' }],
+    ['/482/Sh', { kind: 'asset' }],
+    ['/Smoke_Test', { kind: 'asset' }],
+    ['/API', { kind: 'asset' }],
+    ['/Assets', { kind: 'asset' }],
     ['/a/b/c', { kind: 'asset' }],
     ['/assets', { kind: 'asset' }],
     ['/sh', { kind: 'asset' }],
@@ -45,5 +51,18 @@ describe('matchRoute (other methods)', () => {
   it('leaves non-GET requests to static paths and the API alone', () => {
     expect(matchRoute('POST', '/assets/x.js')).toEqual({ kind: 'asset' });
     expect(matchRoute('PUT', '/api/admin/drops/smoke-test')).toEqual({ kind: 'api' });
+  });
+});
+
+describe('matchRoute (typed codes)', () => {
+  it('lowercases a typed code so any letter case reaches the drop', () => {
+    expect(matchRoute('GET', '/K7Q2MX')).toEqual({ kind: 'ps-pull', slug: 'k7q2mx' });
+    expect(matchRoute('GET', '/Smoke-Test/MD')).toEqual({ kind: 'asset' });
+    expect(matchRoute('GET', '/Smoke-Test/md')).toEqual({ kind: 'md', slug: 'smoke-test' });
+  });
+
+  it('still sends reserved names to the static assets in any case', () => {
+    expect(matchRoute('GET', '/Admin')).toEqual({ kind: 'asset' });
+    expect(matchRoute('GET', '/SH')).toEqual({ kind: 'asset' });
   });
 });

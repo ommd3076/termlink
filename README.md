@@ -36,6 +36,8 @@ Every drop has a short numeric code, and the code is its slug, so a pull is just
 - Send `slug` to choose the code yourself. A purely numeric slug must be 3 to 8 digits with no leading zero (`400 codes are 3-8 digits, no leading zero` otherwise). Other custom slugs must be valid slugs (`400 invalid slug` otherwise). A slug that already exists returns `409 code "<slug>" is already taken`.
 - Success returns `201` with `{ drop }`. `PUT /api/admin/drops/:slug` still replaces an existing drop.
 
+Codes are case-insensitive in pull URLs, so `irm https://<host>/K7Q2MX | iex` finds the same drop as the lowercase code. A code that does not exist gets a plain-text 404 that suggests checking the code and re-running the menu command.
+
 To reserve a code without creating the drop, call `GET /api/admin/codes/new`. The code is not stored until a drop is created with it.
 
 ## Public API

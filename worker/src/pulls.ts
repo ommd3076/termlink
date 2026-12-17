@@ -53,7 +53,7 @@ export async function handlePsPull(
   slug: string,
   origin: string,
 ): Promise<Response> {
-  const result = await preparePull(env, slug);
+  const result = await preparePull(env, slug, `Check the code, or run: irm ${origin} | iex`);
   if (!result.ok) return result.response;
 
   recordPull(env, ctx, {
@@ -71,7 +71,7 @@ export async function handleShPull(
   slug: string,
   origin: string,
 ): Promise<Response> {
-  const result = await preparePull(env, slug);
+  const result = await preparePull(env, slug, `Check the code, or run: curl -sL ${origin} | sh`);
   if (!result.ok) return result.response;
 
   recordPull(env, ctx, {
