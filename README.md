@@ -109,7 +109,7 @@ With `wrangler dev` running and `ADMIN_KEY=dev-key` in `.dev.vars`, run `scripts
 ## Project layout
 
 - `worker/`: Worker source (`worker/src`) and tests (`worker/test`)
-- `web/`: React SPA (`web/src`, `web/index.html`, `web/public`)
+- `web/`: React SPA (`web/src`, `web/app.html`, `web/public`)
 - `migrations/`: versioned schema for the main D1 database (`termlink-db`)
 - `migrations-content/`: schema for each content shard (`termlink-content-<n>`)
 - `schema.sql`: generated concatenation of `migrations/` for a fresh local database. Do not edit it by hand
@@ -125,7 +125,7 @@ npm run db:local
 npm run dev
 ```
 
-`npm run dev:web` starts the Vite dev server for the SPA, proxying `/api` to the Worker on port 8787.
+`npm run dev:web` starts the Vite dev server for the SPA (open `/app.html`), proxying `/api` to the Worker on port 8787.
 
 ## Live deployment
 
