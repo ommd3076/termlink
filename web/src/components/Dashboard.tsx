@@ -4,6 +4,7 @@ import { TelemetryProvider } from '../lib/TelemetryContext';
 import { Masthead } from './Masthead';
 import { CommandPill } from './CommandPill';
 import { ToggleSwitch } from './ToggleSwitch';
+import { KpiGrid } from './KpiGrid';
 import './Dashboard.css';
 
 export function Dashboard() {
@@ -78,6 +79,7 @@ function DashboardView() {
           <h2 id="dash-overview" className="label">
             Overview
           </h2>
+          <KpiGrid />
         </section>
       </main>
     </div>
