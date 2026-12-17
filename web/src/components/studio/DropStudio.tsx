@@ -1,8 +1,15 @@
 import { useCallback, useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { ApiError, isUnauthorized } from '../../lib/api';
+import { useApi } from '../../lib/ApiContext';
+import { useDrops } from '../../lib/DropsContext';
 import { useStudio } from '../../lib/StudioContext';
+import { useTelemetry } from '../../lib/TelemetryContext';
+import { useToast } from '../../lib/ToastContext';
 import { formatBytes } from '../../lib/format';
+import type { DropInput } from '../../lib/types';
 import { isValidSlug } from '../../../../worker/src/sanitize';
+import { BundlePreview } from './BundlePreview';
 import { FilesTab } from './FilesTab';
 import { useStudioDraft, type StudioDraft } from './useStudioDraft';
 import './DropStudio.css';
@@ -11,6 +18,8 @@ import './DropStudio.css';
 const TITLE_MAX = 120;
 const TAGS_MAX = 200;
 const SLUG_HINT = 'Use lowercase letters, digits and hyphens, and avoid reserved names.';
+const SAVE_FALLBACK = "Couldn't save this drop. Try again.";
+const SAVING_BLOCKED = 'Drops are still loading. Try again in a moment.';
 
 type Tab = 'files' | 'preview';
 const TABS: { id: Tab; label: string }[] = [
@@ -52,8 +61,15 @@ function StudioPanel({ editingSlug, onClose }: StudioPanelProps) {
 
   const isEdit = editingSlug !== null;
   const { draft, setDraft, load, dirty } = useStudioDraft(editingSlug);
+  const { api, signOut } = useApi();
+  const { drops, refresh: refreshDrops } = useDrops();
+  const telemetry = useTelemetry();
+  const toast = useToast();
   const [tab, setTab] = useState<Tab>('files');
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [confirmOverwrite, setConfirmOverwrite] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const loading = load.status === 'loading';
   const slugValid = isValidSlug(draft.slug);
@@ -95,7 +111,8 @@ function StudioPanel({ editingSlug, onClose }: StudioPanelProps) {
       if (e.defaultPrevented) return;
       if (e.key === 'Escape') {
         e.preventDefault();
-        if (confirmDiscard) setConfirmDiscard(false);
+        if (confirmOverwrite) setConfirmOverwrite(false);
+        else if (confirmDiscard) setConfirmDiscard(false);
         else requestClose();
         return;
       }
@@ -121,7 +138,46 @@ function StudioPanel({ editingSlug, onClose }: StudioPanelProps) {
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [confirmDiscard, requestClose]);
+  }, [confirmDiscard, confirmOverwrite, requestClose]);
+
+  const save = async () => {
+    setSaving(true);
+    setSaveError(null);
+    const input: DropInput = {
+      title: draft.title.trim(),
+      tags: draft.tags,
+      custom_markdown: draft.customMarkdown,
+      files: draft.files
+        .filter((f) => f.included)
+        .map((f) => ({ filename: f.filename, content_b64: f.content_b64, is_binary: f.is_binary })),
+    };
+    try {
+      const saved = await api.putDrop(draft.slug, input);
+      toast.show(`Saved ${saved.slug}`);
+      void refreshDrops();
+      void telemetry.refresh();
+      onClose();
+    } catch (err: unknown) {
+      if (isUnauthorized(err)) {
+        signOut();
+        return;
+      }
+      setSaveError(err instanceof ApiError && err.message ? err.message : SAVE_FALLBACK);
+      setSaving(false);
+    }
+  };
+
+  const onSaveClick = () => {
+    if (drops === null) {
+      setSaveError(SAVING_BLOCKED);
+      return;
+    }
+    if (!isEdit && drops.some((d) => d.slug === draft.slug)) {
+      setConfirmOverwrite(true);
+      return;
+    }
+    void save();
+  };
 
   const onSlugChange = (e: ChangeEvent<HTMLInputElement>) => {
     const next = e.target.value.toLowerCase().replace(/\s+/g, '-');
@@ -300,13 +356,42 @@ function StudioPanel({ editingSlug, onClose }: StudioPanelProps) {
             {tab === 'files' ? (
               <FilesTab draft={draft} setDraft={setDraft} />
             ) : (
-              <p className="studio__empty">Preview appears once there is content to bundle.</p>
+              <BundlePreview draft={draft} />
             )}
           </div>
         </div>
 
         <footer className="studio__foot">
           <p className="studio__summary mono">{summary}</p>
+          {saveError && (
+            <p className="studio__notice" role="alert">
+              {saveError}
+            </p>
+          )}
+          {confirmOverwrite && (
+            <div className="studio__confirm" role="alert">
+              <span>
+                A drop named <span className="mono">{draft.slug}</span> exists — overwrite?
+              </span>
+              <button
+                type="button"
+                className="btn-ghost studio__confirm-btn"
+                onClick={() => setConfirmOverwrite(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn studio__confirm-btn"
+                onClick={() => {
+                  setConfirmOverwrite(false);
+                  void save();
+                }}
+              >
+                Overwrite
+              </button>
+            </div>
+          )}
           {confirmDiscard && (
             <div className="studio__confirm" role="alert">
               <span>Discard unsaved changes?</span>
@@ -322,8 +407,25 @@ function StudioPanel({ editingSlug, onClose }: StudioPanelProps) {
             <button type="button" className="btn-ghost" onClick={requestClose}>
               Cancel
             </button>
-            <button type="button" className="btn" disabled={!formValid || loading}>
-              Save drop
+            <button
+              type="button"
+              className="btn studio__save"
+              disabled={!formValid || loading || saving}
+              onClick={onSaveClick}
+            >
+              {saving ? (
+                <>
+                  <motion.span
+                    className="studio__spinner"
+                    aria-hidden="true"
+                    animate={reduce ? undefined : { rotate: 360 }}
+                    transition={reduce ? undefined : { repeat: Infinity, duration: 0.9, ease: 'linear' }}
+                  />
+                  Saving
+                </>
+              ) : (
+                'Save drop'
+              )}
             </button>
           </div>
         </footer>

@@ -493,3 +493,21 @@
 .filerow__edit:hover {
   background: var(--paper);
 }
+
+.studio__save {
+  min-width: 112px;
+  gap: var(--sp-2);
+}
+
+.studio__spinner {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+}
+
+.studio__confirm span {
+  overflow-wrap: anywhere;
+}

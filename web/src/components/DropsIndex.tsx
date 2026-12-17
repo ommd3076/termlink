@@ -14,6 +14,7 @@ import {
 import { formatBytes, formatDateTime, formatRelative } from '../lib/format';
 import type { DropDetail, DropSummary } from '../lib/types';
 import { CopyButton } from './CopyButton';
+import { Toast } from './Toast';
 import { DropInspect } from './DropInspect';
 import './DropsIndex.css';
 
@@ -68,9 +69,12 @@ export function DropsIndex() {
         <h2 id="dash-drops" className="label">
           Drops <span className="mono drops__count">{countText}</span>
         </h2>
-        <button type="button" className="btn drops__new" onClick={() => openStudio()}>
-          New drop
-        </button>
+        <div className="drops__head-end">
+          <Toast />
+          <button type="button" className="btn drops__new" onClick={() => openStudio()}>
+            New drop
+          </button>
+        </div>
       </div>
 
       <AnimatePresence initial={false}>
