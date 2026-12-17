@@ -4,13 +4,14 @@
 // identical across all of them.
 
 import { b64ToBytes } from './base64';
-import { listDrops } from './db';
+import { listPublicDrops } from './db';
 import { text } from './http';
 import { recordPull } from './logging';
 import type { MenuDrop } from './scripts-ps';
 import { psMenuScript, psPullScript } from './scripts-ps';
 import { shMenuScript, shPullScript } from './scripts-sh';
 import { pausedResponse, preparePull } from './pull';
+import { nowSeconds } from './time';
 import { getSettings, modeFor } from './settings';
 import type { Env } from './types';
 
@@ -84,7 +85,7 @@ export async function handleShPull(
 
 /** Live drops for the interactive menus. Menu listings are not logged as pulls. */
 async function menuDrops(env: Env): Promise<MenuDrop[]> {
-  const drops = await listDrops(env.DB);
+  const drops = await listPublicDrops(env.DB, nowSeconds());
   return drops.map((d) => ({
     slug: d.slug,
     title: d.title,

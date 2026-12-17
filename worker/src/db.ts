@@ -1,10 +1,6 @@
 import type {
-  DropFileRow,
-  DropRow,
   DropSummary,
-  DropWithFiles,
   ModeServed,
-  NormalizedDropInput,
   PullLogRow,
   Telemetry,
   TelemetrySeriesPoint,
@@ -53,13 +49,20 @@ export function buildSeries(
 }
 
 const DROP_SUMMARY_SQL = `SELECT d.slug, d.title, d.tags, d.updated_at,
-              (SELECT COUNT(*) FROM drop_files f WHERE f.drop_slug = d.slug) AS file_count,
-              (SELECT COALESCE(SUM(f.size_bytes), 0) FROM drop_files f WHERE f.drop_slug = d.slug) AS total_bytes,
+              d.file_count AS file_count,
+              d.total_bytes AS total_bytes,
               (SELECT COUNT(*) FROM pull_logs p WHERE p.drop_slug = d.slug) AS pull_count,
-              (d.custom_markdown IS NOT NULL AND d.custom_markdown != '') AS has_custom_markdown
+              (d.custom_markdown IS NOT NULL AND d.custom_markdown != '') AS has_custom_markdown,
+              d.owner_kind AS owner_kind,
+              d.created_at AS created_at,
+              d.expires_at AS expires_at,
+              d.keep_forever AS keep_forever,
+              d.hidden AS hidden,
+              (SELECT COUNT(*) FROM reports r WHERE r.drop_slug = d.slug) AS report_count
          FROM drops d`;
 
 function toDropSummary(r: Record<string, unknown>): DropSummary {
+  const owner = r.owner_kind === 'user' || r.owner_kind === 'guest' ? r.owner_kind : 'admin';
   return {
     slug: String(r.slug),
     title: String(r.title),
@@ -69,6 +72,12 @@ function toDropSummary(r: Record<string, unknown>): DropSummary {
     total_bytes: Number(r.total_bytes),
     has_custom_markdown: Number(r.has_custom_markdown) === 1,
     pull_count: Number(r.pull_count),
+    owner_kind: owner,
+    created_at: Number(r.created_at ?? r.updated_at),
+    expires_at: r.expires_at === null || r.expires_at === undefined ? null : Number(r.expires_at),
+    keep_forever: Number(r.keep_forever ?? 0) === 1,
+    hidden: Number(r.hidden ?? 0) === 1,
+    report_count: Number(r.report_count ?? 0),
   };
 }
 
@@ -79,9 +88,22 @@ export async function listDrops(db: D1Database): Promise<DropSummary[]> {
   return results.map(toDropSummary);
 }
 
-export async function slugExists(db: D1Database, slug: string): Promise<boolean> {
-  const row = await db.prepare('SELECT 1 FROM drops WHERE slug = ?').bind(slug).first();
-  return row !== null;
+/**
+ * Drops visible to terminal menus and the public list: admin drops that are not
+ * hidden and have not expired. Guest and user drops never appear here.
+ */
+export async function listPublicDrops(db: D1Database, now: number): Promise<DropSummary[]> {
+  const { results } = await db
+    .prepare(
+      `${DROP_SUMMARY_SQL}
+        WHERE d.owner_kind = 'admin'
+          AND d.hidden = 0
+          AND (d.expires_at IS NULL OR d.expires_at > ?)
+        ORDER BY d.updated_at DESC, d.slug ASC`,
+    )
+    .bind(now)
+    .all<Record<string, unknown>>();
+  return results.map(toDropSummary);
 }
 
 export async function getDropSummary(db: D1Database, slug: string): Promise<DropSummary | null> {
@@ -90,78 +112,6 @@ export async function getDropSummary(db: D1Database, slug: string): Promise<Drop
     .bind(slug)
     .first<Record<string, unknown>>();
   return row ? toDropSummary(row) : null;
-}
-
-export async function getDrop(db: D1Database, slug: string): Promise<DropWithFiles | null> {
-  const drop = await db
-    .prepare('SELECT slug, title, tags, custom_markdown, updated_at FROM drops WHERE slug = ?')
-    .bind(slug)
-    .first<DropRow>();
-  if (!drop) return null;
-
-  const { results } = await db
-    .prepare(
-      'SELECT filename, content_b64, size_bytes, is_binary FROM drop_files WHERE drop_slug = ? ORDER BY filename',
-    )
-    .bind(slug)
-    .all<DropFileRow>();
-
-  return {
-    slug: String(drop.slug),
-    title: String(drop.title),
-    tags: String(drop.tags),
-    custom_markdown: drop.custom_markdown ?? null,
-    updated_at: Number(drop.updated_at),
-    files: results.map((f) => ({
-      filename: String(f.filename),
-      content_b64: String(f.content_b64),
-      size_bytes: Number(f.size_bytes),
-      is_binary: Number(f.is_binary) === 1 ? 1 : 0,
-    })),
-  };
-}
-
-export async function replaceDrop(
-  db: D1Database,
-  slug: string,
-  input: NormalizedDropInput,
-  now: number,
-): Promise<void> {
-  const statements: D1PreparedStatement[] = [
-    db
-      .prepare(
-        `INSERT INTO drops (slug, title, tags, custom_markdown, updated_at)
-         VALUES (?, ?, ?, ?, ?)
-         ON CONFLICT(slug) DO UPDATE SET
-           title = excluded.title,
-           tags = excluded.tags,
-           custom_markdown = excluded.custom_markdown,
-           updated_at = excluded.updated_at`,
-      )
-      .bind(slug, input.title, input.tags, input.custom_markdown, now),
-    db.prepare('DELETE FROM drop_files WHERE drop_slug = ?').bind(slug),
-  ];
-
-  for (const file of input.files) {
-    statements.push(
-      db
-        .prepare(
-          `INSERT INTO drop_files (drop_slug, filename, content_b64, size_bytes, is_binary)
-           VALUES (?, ?, ?, ?, ?)`,
-        )
-        .bind(slug, file.filename, file.content_b64, file.size_bytes, file.is_binary),
-    );
-  }
-
-  await db.batch(statements);
-}
-
-export async function deleteDrop(db: D1Database, slug: string): Promise<boolean> {
-  const results = await db.batch([
-    db.prepare('DELETE FROM drop_files WHERE drop_slug = ?').bind(slug),
-    db.prepare('DELETE FROM drops WHERE slug = ?').bind(slug),
-  ]);
-  return (results[1]?.meta.changes ?? 0) > 0;
 }
 
 export async function logPull(
@@ -193,7 +143,7 @@ export async function getTelemetry(
   const [drops, pulls, files, series, recent] = await db.batch([
     db.prepare('SELECT COUNT(*) AS n FROM drops'),
     db.prepare('SELECT COUNT(*) AS n FROM pull_logs'),
-    db.prepare('SELECT COUNT(*) AS n FROM drop_files'),
+    db.prepare('SELECT COALESCE(SUM(file_count), 0) AS n FROM drops'),
     db
       .prepare(
         `SELECT date(created_at, 'unixepoch') AS day, mode_served, COUNT(*) AS n

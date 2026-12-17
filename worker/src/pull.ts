@@ -2,10 +2,12 @@
 // goes through buildPullPayload so the server-enforced switches live in one place.
 
 import { utf8ToB64 } from './base64';
-import { getDrop } from './db';
 import { text } from './http';
 import { resolveBundle, bundleFilename } from './markdown';
 import { isValidSlug } from './sanitize';
+import { readDrop } from './store';
+import { isLive } from './lifecycle';
+import { nowSeconds } from './time';
 import { getSettings, modeFor } from './settings';
 import type { DropWithFiles, Env, ModeServed, Settings } from './types';
 
@@ -80,8 +82,9 @@ export async function preparePull(env: Env, slug: string, hint?: string): Promis
     return notFound(slug, hint);
   }
 
-  const drop = await getDrop(env.DB, slug);
-  if (!drop) {
+  const drop = await readDrop(env, slug);
+  // Hidden and expired drops answer exactly like a missing one.
+  if (!drop || !isLive(drop, nowSeconds())) {
     return notFound(slug, hint);
   }
 

@@ -6,10 +6,38 @@ compatibility_flags = ["nodejs_compat"]
 [assets]
 directory = "./dist"
 binding = "ASSETS"
-run_worker_first = true
-not_found_handling = "single-page-application"
+# Static pages never invoke the Worker. Everything else (drop codes, /app, /admin,
+# /api/*) does. Negative rules must start with "!/" and are served by the Asset Worker.
+run_worker_first = ["/*", "!/assets/*", "!/guides/*", "!/legal/*", "!/og/*", "!/*.*"]
+not_found_handling = "404-page"
 
+# Metadata and legacy file rows. Schema: migrations/ (wrangler d1 migrations apply).
 [[d1_databases]]
 binding = "DB"
 database_name = "termlink-db"
 database_id = "5cda5dbb-56e2-47c6-89aa-36b1ccd0793b"
+migrations_dir = "migrations"
+
+# Content shards. Each is a separate D1 database (free plan: 10 per account,
+# 500 MB each). Replace the placeholder ids with the ids printed by
+# `wrangler d1 create termlink-content-<n>` before deploying. See README.md.
+[[d1_databases]]
+binding = "CONTENT_1"
+database_name = "termlink-content-1"
+database_id = "00000000-0000-0000-0000-000000000001"
+migrations_dir = "migrations-content"
+
+[[d1_databases]]
+binding = "CONTENT_2"
+database_name = "termlink-content-2"
+database_id = "00000000-0000-0000-0000-000000000002"
+migrations_dir = "migrations-content"
+
+[[d1_databases]]
+binding = "CONTENT_3"
+database_name = "termlink-content-3"
+database_id = "00000000-0000-0000-0000-000000000003"
+migrations_dir = "migrations-content"
+
+[triggers]
+crons = ["17 * * * *"]

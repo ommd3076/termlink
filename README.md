@@ -23,7 +23,10 @@ All `/api/admin/*` routes require `Authorization: Bearer <ADMIN_KEY>`. The Worke
 | GET | `/api/admin/codes/new` | Reserve an unused drop code: `{ code }` |
 | GET | `/api/admin/drops/:slug` | One drop with its files and rendered `bundle` |
 | PUT | `/api/admin/drops/:slug` | Create or replace a drop atomically (max 12 MiB body) |
+| PATCH | `/api/admin/drops/:slug` | Set `keep_forever` and/or `hidden` (booleans). `keep_forever: true` removes the 20-day expiry |
 | DELETE | `/api/admin/drops/:slug` | Delete a drop and its files |
+| GET | `/api/admin/reports` | Abuse reports, newest first: `{ reports: [{ id, drop_slug, reason, created_at }] }` |
+| DELETE | `/api/admin/reports/:id` | Dismiss one report |
 | DELETE | `/api/admin/pull-logs?slug=:slug` | Delete a drop's pull logs; returns `{ deleted }` |
 
 `PUT` accepts `{ title, tags?, custom_markdown?, files: [{ path, content_b64 }] }`. The legacy `filename` key still works for a flat name; when both are sent, `path` wins.
@@ -107,7 +110,9 @@ With `wrangler dev` running and `ADMIN_KEY=dev-key` in `.dev.vars`, run `scripts
 
 - `worker/`: Worker source (`worker/src`) and tests (`worker/test`)
 - `web/`: React SPA (`web/src`, `web/index.html`, `web/public`)
-- `schema.sql`: D1 schema
+- `migrations/`: versioned schema for the main D1 database (`termlink-db`)
+- `migrations-content/`: schema for each content shard (`termlink-content-<n>`)
+- `schema.sql`: generated concatenation of `migrations/` for a fresh local database. Do not edit it by hand
 - `scripts/smoke-local.sh`: end-to-end checks against a running Worker
 - `wrangler.toml`: Worker, static assets, and D1 binding configuration
 
@@ -147,13 +152,39 @@ Run from the repository root with Node 20 or later.
 ```sh
 npx wrangler login
 npx wrangler d1 create termlink-db              # then put the printed database_id in wrangler.toml
-npx wrangler d1 execute termlink-db --remote --file=schema.sql
+npx wrangler d1 migrations apply termlink-db --remote
+# Content shards: see "Storage shards, retention and migrations" below.
 printf "%s" "$ADMIN_KEY" | npx wrangler secret put ADMIN_KEY
 npm run build
 npx wrangler deploy
 ```
 
-Generate `ADMIN_KEY` with `node -e "console.log(require('crypto').randomBytes(16).toString('hex'))"` and keep it out of the repository. The schema is idempotent, so re-applying it is safe.
+Generate `ADMIN_KEY` with `node -e "console.log(require('crypto').randomBytes(16).toString('hex'))"` and keep it out of the repository. `wrangler d1 migrations apply` records each applied file, so run it again after pulling new migrations.
+
+## Storage shards, retention and migrations
+
+**Schema.** `migrations/0001_initial.sql` is the original schema. `migrations/0002_ownership_and_expiry.sql` adds ownership, expiry, moderation flags, shard placement, counters, the `shards`, `reports` and `usage_daily` tables, and backfills existing drops. File text for a content shard lives in `migrations-content/0001_files.sql`. Apply migrations with wrangler; do not run `schema.sql` against a database that already has the schema, because its `ALTER TABLE` statements are not idempotent.
+
+**Existing live database.** The live `termlink-db` was built from the old `schema.sql` before migrations existed. Before the first `migrations apply` against it, check `npx wrangler d1 migrations list termlink-db --remote`. If it shows `0001_initial.sql` as pending, record that file as already applied, then apply the rest. Do not re-run `0001` on the live database by hand.
+
+**Content shards.** Each shard is a separate D1 database (free plan: 500 MB each, 10 databases per account). `wrangler.toml` ships with `CONTENT_1` to `CONTENT_3`, and the Worker uses up to nine.
+
+```sh
+npx wrangler d1 create termlink-content-1       # copy the printed database_id into wrangler.toml
+npx wrangler d1 migrations apply termlink-content-1 --remote
+npx wrangler d1 create termlink-content-2
+npx wrangler d1 migrations apply termlink-content-2 --remote
+npx wrangler d1 create termlink-content-3
+npx wrangler d1 migrations apply termlink-content-3 --remote
+```
+
+The `database_id` values in `wrangler.toml` are placeholders (`00000000-0000-0000-0000-00000000000N`). Replace them before deploying, or the deploy fails. For local development, apply the same migrations with `--local`, for example `npx wrangler d1 migrations apply termlink-content-1 --local`.
+
+**Adding a shard.** Create the database, add a `[[d1_databases]]` entry with `binding = "CONTENT_<n>"` (`n` from 4 to 9), `migrations_dir = "migrations-content"`, and the new id, apply its migrations, then deploy. New drops go to the bound shard with the fewest bytes. Existing drops stay where they are while their shard is bound.
+
+**Legacy rows.** Drops written before shards existed sit in `drop_files` (shard 0, base64). They stay readable, and they move to a content shard the next time they are replaced. When no content database is bound, new writes also go to shard 0, which is how local tests and a minimal setup run.
+
+**Retention.** A cron trigger (`17 * * * *`, hourly) runs the retention pass. Expiry depends on the owner: guest drops last 24 hours, user drops 7 days, and admin drops 20 days from their last update. An admin drop with `keep_forever` never expires. Each run deletes up to 500 expired drops with their content, metadata, pull logs and reports, prunes `usage_daily` rows older than 35 days and `pull_logs` older than 90 days. Expired and hidden drops return `404` to pulls, markdown and menus. The admin list still shows them with their state.
 
 ### Verify the live site
 

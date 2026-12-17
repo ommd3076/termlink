@@ -85,7 +85,7 @@ describe('handleAdmin', () => {
   it('returns 405 with Allow for an unsupported method on a drop', async () => {
     const res = await call('/api/admin/drops/smoke-test', { method: 'POST' });
     expect(res.status).toBe(405);
-    expect(res.headers.get('allow')).toBe('GET, PUT, DELETE');
+    expect(res.headers.get('allow')).toBe('GET, PUT, PATCH, DELETE');
   });
 
   it('returns 405 for a wrong method on the drops list and pull-logs', async () => {
