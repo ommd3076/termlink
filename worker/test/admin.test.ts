@@ -112,4 +112,10 @@ describe('handleAdmin', () => {
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({ error: 'invalid JSON' });
   });
+
+  it('returns 405 for a wrong method on telemetry', async () => {
+    const res = await call('/api/admin/telemetry', { method: 'POST' });
+    expect(res.status).toBe(405);
+    expect(res.headers.get('allow')).toBe('GET');
+  });
 });

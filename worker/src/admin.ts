@@ -4,13 +4,14 @@ import {
   deletePullLogs,
   getDrop,
   getDropSummary,
+  getTelemetry,
   listDrops,
   replaceDrop,
 } from './db';
 import { jsonError, json, methodNotAllowed } from './http';
 import { resolveBundle } from './markdown';
 import { isValidSlug } from './sanitize';
-import { DEFAULT_SETTINGS, getSettings, parseFlag, updateSettings } from './settings';
+import { DEFAULT_SETTINGS, getSettings, modeFor, parseFlag, updateSettings } from './settings';
 import type { Env, Settings } from './types';
 import { normalizeDropInput } from './validate';
 
@@ -159,6 +160,12 @@ export async function handleAdmin(request: Request, env: Env, url: URL): Promise
 
     case '/api/admin/pull-logs':
       return handlePullLogs(request, env, url);
+
+    case '/api/admin/telemetry': {
+      if (request.method !== 'GET') return methodNotAllowed(['GET']);
+      const settings = await getSettings(env.DB);
+      return json(await getTelemetry(env.DB, now(), modeFor(settings)));
+    }
 
     default:
       if (url.pathname.startsWith(DROPS_PREFIX)) {
