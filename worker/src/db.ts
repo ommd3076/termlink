@@ -79,6 +79,11 @@ export async function listDrops(db: D1Database): Promise<DropSummary[]> {
   return results.map(toDropSummary);
 }
 
+export async function slugExists(db: D1Database, slug: string): Promise<boolean> {
+  const row = await db.prepare('SELECT 1 FROM drops WHERE slug = ?').bind(slug).first();
+  return row !== null;
+}
+
 export async function getDropSummary(db: D1Database, slug: string): Promise<DropSummary | null> {
   const row = await db
     .prepare(`${DROP_SUMMARY_SQL} WHERE d.slug = ?`)
