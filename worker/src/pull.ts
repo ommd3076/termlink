@@ -1,0 +1,88 @@
+// Central pull preparation. Every public pull path (API, scripts, markdown)
+// goes through buildPullPayload so the server-enforced switches live in one place.
+
+import { utf8ToB64 } from './base64';
+import { getDrop } from './db';
+import { text } from './http';
+import { resolveBundle, bundleFilename } from './markdown';
+import { isValidSlug } from './sanitize';
+import { getSettings, modeFor } from './settings';
+import type { DropWithFiles, Env, ModeServed, Settings } from './types';
+
+export const PAUSED_MESSAGE = 'Transfers paused by host.\n';
+
+export interface PullFile {
+  filename: string;
+  content_b64: string;
+  size_bytes: number;
+}
+
+export interface PullPayload {
+  slug: string;
+  title: string;
+  tags: string;
+  mode: ModeServed;
+  markdown_filename: string;
+  markdown_b64: string;
+  files?: PullFile[];
+}
+
+/**
+ * Pure payload builder. The per-file list is attached only when dynamic write
+ * is enabled on the server; in md-only mode the object has no `files` key at
+ * all, so no individual file payload can leak through any later serialization.
+ */
+export function buildPullPayload(drop: DropWithFiles, settings: Settings): PullPayload {
+  const payload: PullPayload = {
+    slug: drop.slug,
+    title: drop.title,
+    tags: drop.tags,
+    mode: modeFor(settings),
+    markdown_filename: bundleFilename(drop.slug),
+    markdown_b64: utf8ToB64(resolveBundle(drop)),
+  };
+
+  if (settings.dynamic_write_enabled === '1') {
+    payload.files = drop.files.map((f) => ({
+      filename: f.filename,
+      content_b64: f.content_b64,
+      size_bytes: f.size_bytes,
+    }));
+  }
+
+  return payload;
+}
+
+export function pausedResponse(): Response {
+  return text(PAUSED_MESSAGE, 503, { 'retry-after': '300' });
+}
+
+export type PreparePullResult =
+  | { ok: true; payload: PullPayload; settings: Settings }
+  | { ok: false; reason: 'paused' | 'not_found'; response: Response };
+
+export async function preparePull(env: Env, slug: string): Promise<PreparePullResult> {
+  const settings = await getSettings(env.DB);
+  if (settings.public_pulls_enabled !== '1') {
+    return { ok: false, reason: 'paused', response: pausedResponse() };
+  }
+
+  if (!isValidSlug(slug)) {
+    return notFound(slug);
+  }
+
+  const drop = await getDrop(env.DB, slug);
+  if (!drop) {
+    return notFound(slug);
+  }
+
+  return { ok: true, payload: buildPullPayload(drop, settings), settings };
+}
+
+function notFound(slug: string): PreparePullResult {
+  return {
+    ok: false,
+    reason: 'not_found',
+    response: text(`Drop "${slug}" not found.\n`, 404),
+  };
+}
