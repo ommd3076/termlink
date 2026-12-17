@@ -84,6 +84,7 @@ Parts the browser draws must also carry the design:
 - A sticky top bar, 56px tall, holds the wordmark, two compact switches and sign out.
 - The main column is at most 1080px wide.
 - Sections run in this order: "Drops", then "Activity". Sections are separated by 48px of space and one hairline rule.
+- Responsive overrides live after the base rules they override; a test enforces this.
 
 ## Mobile
 
