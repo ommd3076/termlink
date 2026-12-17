@@ -4,10 +4,12 @@ import type { IncomingFile, Rejection } from './ingest';
 
 export interface DropZoneProps {
   onFiles: (incoming: IncomingFile[], unreadable: Rejection[]) => void;
+  /** Once a drop has files the zone shrinks to one Add files button. */
+  compact?: boolean;
 }
 
 /** Reads browser files into bytes. Unreadable entries (e.g. folders) become rejections. */
-async function readFiles(files: File[]): Promise<{ incoming: IncomingFile[]; unreadable: Rejection[] }> {
+export async function readFiles(files: File[]): Promise<{ incoming: IncomingFile[]; unreadable: Rejection[] }> {
   const incoming: IncomingFile[] = [];
   const unreadable: Rejection[] = [];
   for (const f of files) {
@@ -20,8 +22,11 @@ async function readFiles(files: File[]): Promise<{ incoming: IncomingFile[]; unr
   return { incoming, unreadable };
 }
 
-/** Drag-and-drop target with click-to-browse. Directory structure is ignored. */
-export function DropZone({ onFiles }: DropZoneProps) {
+/**
+ * Drag-and-drop target with click-to-browse. Directory structure is ignored.
+ * Drops that land on the zone itself stop here; the drawer picks up the rest.
+ */
+export function DropZone({ onFiles, compact = false }: DropZoneProps) {
   const reduce = useReducedMotion();
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -31,6 +36,8 @@ export function DropZone({ onFiles }: DropZoneProps) {
     const { incoming, unreadable } = await readFiles(Array.from(list));
     if (incoming.length > 0 || unreadable.length > 0) onFiles(incoming, unreadable);
   };
+
+  const browse = () => inputRef.current?.click();
 
   const onDragOver = (e: DragEvent<HTMLButtonElement>) => {
     e.preventDefault();
@@ -47,6 +54,7 @@ export function DropZone({ onFiles }: DropZoneProps) {
 
   const onDrop = (e: DragEvent<HTMLButtonElement>) => {
     e.preventDefault();
+    e.stopPropagation();
     setDragging(false);
     void pick(e.dataTransfer.files);
   };
@@ -56,6 +64,29 @@ export function DropZone({ onFiles }: DropZoneProps) {
     if (list && list.length > 0) void pick(list);
     e.target.value = '';
   };
+
+  const input = (
+    <input
+      ref={inputRef}
+      type="file"
+      multiple
+      hidden
+      onChange={onChange}
+      aria-label="Choose files to add"
+    />
+  );
+
+  if (compact) {
+    return (
+      <div className="dropzone-compact">
+        <button type="button" className="btn-secondary dropzone-compact__btn" onClick={browse}>
+          Add files
+        </button>
+        <span className="dropzone__hint">or drop files anywhere in this panel</span>
+        {input}
+      </div>
+    );
+  }
 
   const title = dragging
     ? dragCount > 0
@@ -70,7 +101,7 @@ export function DropZone({ onFiles }: DropZoneProps) {
       <motion.button
         type="button"
         className={`dropzone${dragging ? ' is-dragging' : ''}`}
-        onClick={() => inputRef.current?.click()}
+        onClick={browse}
         onDragOver={onDragOver}
         onDragLeave={onDragLeave}
         onDrop={onDrop}
@@ -85,14 +116,7 @@ export function DropZone({ onFiles }: DropZoneProps) {
         <span className="dropzone__title">{title}</span>
         <span className="dropzone__hint">Click to browse · flat file names only</span>
       </motion.button>
-      <input
-        ref={inputRef}
-        type="file"
-        multiple
-        hidden
-        onChange={onChange}
-        aria-label="Choose files to add"
-      />
+      {input}
     </>
   );
 }

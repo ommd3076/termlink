@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from 'react';
+import { useCallback, useEffect, useMemo, useState, type Dispatch, type SetStateAction } from 'react';
 import { isUnauthorized } from '../../lib/api';
 import { useApi } from '../../lib/ApiContext';
 import type { DropDetail } from '../../lib/types';
@@ -59,10 +59,13 @@ export function draftFromDetail(detail: DropDetail): StudioDraft {
   };
 }
 
-/** Serialized persisted fields, used to detect unsaved changes. */
+/**
+ * Serialized persisted fields, used to detect unsaved changes. The slug is left
+ * out: in edit mode it cannot change, and in create mode the issued code is
+ * tracked separately so a fresh code never counts as an edit.
+ */
 function snapshot(d: StudioDraft): string {
   return JSON.stringify({
-    slug: d.slug,
     title: d.title,
     tags: d.tags,
     customMarkdown: d.customMarkdown,
@@ -75,6 +78,11 @@ export interface StudioDraftState {
   setDraft: Dispatch<SetStateAction<StudioDraft>>;
   load: DraftLoad;
   dirty: boolean;
+  /**
+   * Puts a server-issued code into the slug. With onlyIfEmpty the code is
+   * applied only when the field is still blank, so typing wins over a late reply.
+   */
+  issueCode: (code: string, onlyIfEmpty?: boolean) => void;
 }
 
 /**
@@ -116,10 +124,18 @@ export function useStudioDraft(editingSlug: string | null): StudioDraftState {
     };
   }, [api, signOut, editingSlug]);
 
-  const dirty = useMemo(
-    () => load.status === 'ready' && snapshot(draft) !== baseline,
-    [draft, baseline, load],
-  );
+  const [issued, setIssued] = useState('');
 
-  return { draft, setDraft, load, dirty };
+  const issueCode = useCallback((code: string, onlyIfEmpty = false) => {
+    setIssued(code);
+    setDraft((d) => (onlyIfEmpty && d.slug !== '' ? d : { ...d, slug: code }));
+  }, []);
+
+  const dirty = useMemo(() => {
+    if (load.status !== 'ready') return false;
+    if (snapshot(draft) !== baseline) return true;
+    return editingSlug === null && draft.slug !== issued;
+  }, [draft, baseline, load, editingSlug, issued]);
+
+  return { draft, setDraft, load, dirty, issueCode };
 }
