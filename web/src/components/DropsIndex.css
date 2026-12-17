@@ -12,10 +12,6 @@
   gap: var(--sp-3);
 }
 
-.drops__head .label {
-  margin: 0;
-}
-
 .drops__head-end {
   display: flex;
   flex-wrap: wrap;
@@ -111,6 +107,8 @@
 .drops__cols {
   display: none;
   align-items: center;
+  font-size: var(--fs-12);
+  color: var(--ink-muted);
   padding: 0 var(--sp-4) var(--sp-1);
 }
 
@@ -210,8 +208,6 @@
   content: attr(data-label) " ";
   font-family: var(--font-sans);
   font-size: var(--fs-12);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--ink-muted);
 }
 
@@ -272,8 +268,7 @@
   min-height: 32px;
   padding: 0 var(--sp-3);
   border-radius: var(--radius-control);
-  background: var(--amber);
-  color: #FFFFFF;
+  color: var(--amber);
   border: 1px solid var(--amber);
   font-size: var(--fs-12);
   font-weight: 500;
@@ -281,7 +276,7 @@
 }
 
 .drops__danger:hover {
-  background: color-mix(in srgb, var(--amber) 88%, black);
+  background: var(--amber-tint);
 }
 
 /* Inspect panel */
@@ -312,6 +307,16 @@
 
 .drops__cmd-label {
   margin: 0;
+  font-size: var(--fs-13);
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.drops__preview-name {
+  font-size: var(--fs-13);
+  font-weight: 500;
+  color: var(--ink);
+  overflow-wrap: anywhere;
 }
 
 .drops__cmd-value {

@@ -74,10 +74,10 @@ export function ToggleSwitch({
       </button>
 
       <div className="toggle__text">
-        <span id={labelId} className="label toggle__label">
+        <span id={labelId} className="toggle__label">
           {label}
         </span>
-        <span id={statusId} className="toggle__status mono" style={{ color: TONE_COLOR[tone] }}>
+        <span id={statusId} className="toggle__status" style={{ color: TONE_COLOR[tone] }}>
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span
               key={statusText}

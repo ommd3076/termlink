@@ -227,7 +227,6 @@ function StudioPanel({ editingSlug, onClose }: StudioPanelProps) {
       >
         <header className="studio__head">
           <div className="studio__head-text">
-            <span className="label studio__kicker">DROP STUDIO</span>
             <h2 id={titleId} className="studio__title">
               {isEdit ? (
                 <>
@@ -238,13 +237,13 @@ function StudioPanel({ editingSlug, onClose }: StudioPanelProps) {
               )}
             </h2>
           </div>
-          <button type="button" className="studio__close" aria-label="Close drop studio" onClick={requestClose}>
+          <button type="button" className="icon-btn studio__close" aria-label="Close drop studio" onClick={requestClose}>
             <span aria-hidden="true">×</span>
           </button>
         </header>
 
         <div className="studio__body">
-          {loading && <p className="studio__loading mono">Loading drop…</p>}
+          {loading && <p className="studio__loading">Loading drop…</p>}
           {load.status === 'error' && (
             <p className="studio__notice" role="alert">
               {load.message}
@@ -253,7 +252,7 @@ function StudioPanel({ editingSlug, onClose }: StudioPanelProps) {
 
           <form className="studio__fields" onSubmit={(e) => e.preventDefault()} noValidate>
             <div className="studio__field">
-              <label htmlFor={slugId} className="label">
+              <label htmlFor={slugId} className="field-label">
                 Slug
               </label>
               <input
@@ -278,7 +277,7 @@ function StudioPanel({ editingSlug, onClose }: StudioPanelProps) {
             </div>
 
             <div className="studio__field">
-              <label htmlFor={titleFieldId} className="label">
+              <label htmlFor={titleFieldId} className="field-label">
                 Title
               </label>
               <input
@@ -299,7 +298,7 @@ function StudioPanel({ editingSlug, onClose }: StudioPanelProps) {
             </div>
 
             <div className="studio__field studio__field--wide">
-              <label htmlFor={tagsId} className="label">
+              <label htmlFor={tagsId} className="field-label">
                 Tags
               </label>
               <input
@@ -329,7 +328,7 @@ function StudioPanel({ editingSlug, onClose }: StudioPanelProps) {
                   id={`${ids}-tab-${t.id}`}
                   type="button"
                   role="tab"
-                  className="studio__tab mono"
+                  className="studio__tab"
                   aria-selected={selected}
                   aria-controls={`${ids}-panel`}
                   onClick={() => setTab(t.id)}
@@ -362,7 +361,7 @@ function StudioPanel({ editingSlug, onClose }: StudioPanelProps) {
         </div>
 
         <footer className="studio__foot">
-          <p className="studio__summary mono">{summary}</p>
+          <p className="studio__summary">{summary}</p>
           {saveError && (
             <p className="studio__notice" role="alert">
               {saveError}
@@ -375,14 +374,14 @@ function StudioPanel({ editingSlug, onClose }: StudioPanelProps) {
               </span>
               <button
                 type="button"
-                className="btn-ghost studio__confirm-btn"
+                className="btn-secondary studio__confirm-btn"
                 onClick={() => setConfirmOverwrite(false)}
               >
                 Cancel
               </button>
               <button
                 type="button"
-                className="btn studio__confirm-btn"
+                className="btn-primary studio__confirm-btn"
                 onClick={() => {
                   setConfirmOverwrite(false);
                   void save();
@@ -395,21 +394,21 @@ function StudioPanel({ editingSlug, onClose }: StudioPanelProps) {
           {confirmDiscard && (
             <div className="studio__confirm" role="alert">
               <span>Discard unsaved changes?</span>
-              <button type="button" className="btn-ghost studio__confirm-btn" onClick={() => setConfirmDiscard(false)}>
+              <button type="button" className="btn-secondary studio__confirm-btn" onClick={() => setConfirmDiscard(false)}>
                 Keep editing
               </button>
-              <button type="button" className="btn studio__confirm-btn" onClick={onClose}>
+              <button type="button" className="btn-secondary studio__confirm-btn studio__danger" onClick={onClose}>
                 Discard
               </button>
             </div>
           )}
           <div className="studio__actions">
-            <button type="button" className="btn-ghost" onClick={requestClose}>
+            <button type="button" className="btn-quiet" onClick={requestClose}>
               Cancel
             </button>
             <button
               type="button"
-              className="btn studio__save"
+              className="btn-primary studio__save"
               disabled={!formValid || loading || saving}
               onClick={onSaveClick}
             >

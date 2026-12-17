@@ -140,6 +140,13 @@ textarea,
   color: var(--ink-muted);
 }
 
+.field-label {
+  font-family: var(--font-sans);
+  font-size: var(--fs-13);
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
 .hairline-card {
   background: var(--surface);
   border: var(--hairline);
@@ -217,49 +224,6 @@ textarea,
 .icon-btn:hover:not(:disabled) {
   color: var(--ink);
   background: var(--hover-tint);
-}
-
-/* Aliases for the previous button names. Removed once no markup uses them. */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--sp-2);
-  min-height: 36px;
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--radius-control);
-  background: var(--ink);
-  color: var(--paper);
-  border: 1px solid var(--ink);
-  font-family: var(--font-sans);
-  font-size: var(--fs-14);
-  font-weight: 500;
-  line-height: 1;
-}
-
-.btn:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--ink) 88%, white);
-}
-
-.btn-ghost {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--sp-2);
-  min-height: 36px;
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--radius-control);
-  background: var(--surface);
-  color: var(--ink);
-  border: var(--hairline);
-  font-family: var(--font-sans);
-  font-size: var(--fs-14);
-  font-weight: 500;
-  line-height: 1;
-}
-
-.btn-ghost:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--ink) 4%, var(--surface));
 }
 
 /* Inputs */

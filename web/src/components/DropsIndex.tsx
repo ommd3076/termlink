@@ -66,12 +66,12 @@ export function DropsIndex() {
   return (
     <section className="drops" aria-labelledby="dash-drops">
       <div className="drops__head">
-        <h2 id="dash-drops" className="label">
-          Drops <span className="mono drops__count">{countText}</span>
+        <h2 id="dash-drops" className="section-title">
+          Drops <span className="drops__count">{countText}</span>
         </h2>
         <div className="drops__head-end">
           <Toast />
-          <button type="button" className="btn drops__new" onClick={() => openStudio()}>
+          <button type="button" className="btn-primary drops__new" onClick={() => openStudio()}>
             New drop
           </button>
         </div>
@@ -115,7 +115,7 @@ export function DropsIndex() {
                 <button
                   key={f.id}
                   type="button"
-                  className="drops__seg mono"
+                  className="drops__seg"
                   aria-pressed={selected}
                   onClick={() => setFilter(f.id)}
                 >
@@ -183,7 +183,7 @@ function DropsBody({ drops, visible, loading, error, query, onRetry, onNew, onCl
       return (
         <div className="drops__empty hairline-card">
           <p className="drops__empty-text">{error}</p>
-          <button type="button" className="btn-ghost drops__empty-btn" onClick={onRetry}>
+          <button type="button" className="btn-secondary drops__empty-btn" onClick={onRetry}>
             Try again
           </button>
         </div>
@@ -196,7 +196,7 @@ function DropsBody({ drops, visible, loading, error, query, onRetry, onNew, onCl
     return (
       <div className="drops__empty hairline-card">
         <p className="drops__empty-text">No drops yet.</p>
-        <button type="button" className="btn drops__empty-btn" onClick={onNew}>
+        <button type="button" className="btn-primary drops__empty-btn" onClick={onNew}>
           New drop
         </button>
       </div>
@@ -209,7 +209,7 @@ function DropsBody({ drops, visible, loading, error, query, onRetry, onNew, onCl
         <p className="drops__empty-text">
           No drops match {query.trim() ? <>&ldquo;{query.trim()}&rdquo;</> : 'this filter'}.
         </p>
-        <button type="button" className="btn-ghost drops__empty-btn" onClick={onClear}>
+        <button type="button" className="btn-quiet drops__empty-btn" onClick={onClear}>
           Clear search
         </button>
       </div>
@@ -244,7 +244,7 @@ function DropsList({ rows, onRemove }: DropsListProps) {
 
   return (
     <div className="drops__table">
-      <div className="drops__cols label" aria-hidden="true">
+      <div className="drops__cols" aria-hidden="true">
         <span>Drop</span>
         <span>Tags</span>
         <div className="drops__meta-cols">
@@ -333,7 +333,7 @@ function DropRow({
 
         <div className="drops__tags">
           {tags.map((t) => (
-            <span key={t} className="drops__tag mono">
+            <span key={t} className="drops__tag">
               {t}
             </span>
           ))}
@@ -350,7 +350,7 @@ function DropRow({
             {drop.pull_count}
           </span>
           <time
-            className="drops__stat drops__time mono"
+            className="drops__stat drops__time"
             data-label="Updated"
             dateTime={new Date(drop.updated_at * 1000).toISOString()}
             title={formatDateTime(drop.updated_at)}
@@ -377,27 +377,27 @@ function DropRow({
                 exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
                 transition={reduce ? { duration: 0 } : { duration: 0.16, ease: 'easeOut' }}
               >
-                <span className="drops__shell mono" aria-hidden="true">
+                <span className="drops__shell" aria-hidden="true">
                   PS
                 </span>
                 <CopyButton compact label={`Copy PowerShell command for ${drop.slug}`} text={commands.powershell} />
-                <span className="drops__shell mono" aria-hidden="true">
+                <span className="drops__shell" aria-hidden="true">
                   sh
                 </span>
                 <CopyButton compact label={`Copy shell command for ${drop.slug}`} text={commands.posix} />
                 <button
                   type="button"
-                  className="btn-ghost drops__act"
+                  className="btn-secondary drops__act"
                   aria-expanded={inspecting}
                   aria-controls={panelId}
                   onClick={onToggleInspect}
                 >
                   {inspecting ? 'Close' : 'Inspect'}
                 </button>
-                <button type="button" className="btn-ghost drops__act" onClick={() => openStudio(drop.slug)}>
+                <button type="button" className="btn-secondary drops__act" onClick={() => openStudio(drop.slug)}>
                   Edit
                 </button>
-                <button type="button" className="btn-ghost drops__act drops__act--delete" onClick={onAskDelete}>
+                <button type="button" className="btn-quiet drops__act drops__act--delete" onClick={onAskDelete}>
                   Delete
                 </button>
               </motion.div>
@@ -467,13 +467,13 @@ function DeleteConfirm({ slug, onCancel, onConfirm }: DeleteConfirmProps) {
         Delete <span className="mono">{slug}</span>? Pull commands for it will stop working.
       </p>
       <div className="drops__confirm-actions">
-        <button type="button" className="btn-ghost drops__act" onClick={onCancel}>
+        <button type="button" className="btn-quiet drops__act" onClick={onCancel}>
           Cancel
         </button>
         <button
           ref={confirmRef}
           type="button"
-          className="drops__danger drops__act"
+          className="btn-secondary drops__act drops__danger"
           onClick={onConfirm}
         >
           Delete

@@ -63,6 +63,9 @@
 
 .preview__cmd-label {
   margin: 0;
+  font-size: var(--fs-13);
+  font-weight: 500;
+  color: var(--ink-muted);
 }
 
 .preview__cmd-value {

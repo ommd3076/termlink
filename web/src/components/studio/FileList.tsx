@@ -24,8 +24,8 @@ export function FileList({ files, onToggle, onRemove, onSetAll, onEdit, editingI
   return (
     <section className="filelist" aria-label="Drop files">
       <div className="filelist__head">
-        <span className="label">Files</span>
-        <span className="mono filelist__summary">
+        <span className="filelist__title">Files</span>
+        <span className="filelist__summary">
           {included.length} of {files.length} included · {formatBytes(includedBytes)}
         </span>
         <div className="filelist__bulk">
@@ -73,7 +73,7 @@ export function FileList({ files, onToggle, onRemove, onSetAll, onEdit, editingI
               </span>
               <span className="filerow__meta">
                 <span className="mono filerow__size">{formatBytes(f.size_bytes)}</span>
-                {f.is_binary && <span className="filerow__tag label">binary</span>}
+                {f.is_binary && <span className="filerow__tag">binary</span>}
                 {!f.is_binary && (
                   <button
                     type="button"

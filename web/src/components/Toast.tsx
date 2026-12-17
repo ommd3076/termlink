@@ -13,7 +13,7 @@ export function Toast() {
         <motion.p
           key={toast.id}
           role="status"
-          className="toast mono"
+          className="toast"
           initial={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0 }}

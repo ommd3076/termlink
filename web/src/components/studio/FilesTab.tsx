@@ -86,10 +86,10 @@ function NewFileForm({
           }
         }}
       />
-      <button type="submit" className="btn newfile__btn">
+      <button type="submit" className="btn-secondary newfile__btn">
         Create
       </button>
-      <button type="button" className="btn-ghost newfile__btn" onClick={onCancel}>
+      <button type="button" className="btn-secondary newfile__btn" onClick={onCancel}>
         Cancel
       </button>
       {error && (
@@ -256,7 +256,7 @@ export function FilesTab({ draft, setDraft }: FilesTabProps) {
           <div className="studio__md-actions">
             <button
               type="button"
-              className="btn studio__md-btn"
+              className="btn-secondary studio__md-btn"
               onClick={() =>
                 setEditor(markdownOpen ? null : { kind: 'markdown', initialText: draft.customMarkdown ?? '' })
               }
@@ -264,10 +264,10 @@ export function FilesTab({ draft, setDraft }: FilesTabProps) {
             >
               {markdownOpen ? 'Close markdown editor' : 'Edit markdown'}
             </button>
-            <button type="button" className="btn-ghost studio__md-btn" onClick={treatAsFile}>
+            <button type="button" className="btn-secondary studio__md-btn" onClick={treatAsFile}>
               Treat as a regular file instead
             </button>
-            <button type="button" className="btn-ghost studio__md-btn" onClick={removeMarkdown}>
+            <button type="button" className="btn-secondary studio__md-btn" onClick={removeMarkdown}>
               Remove
             </button>
           </div>
@@ -279,7 +279,7 @@ export function FilesTab({ draft, setDraft }: FilesTabProps) {
       {notices.length > 0 && (
         <ul className="files__notices" aria-live="polite">
           {notices.map((n) => (
-            <li key={n.id} className={`files__notice files__notice--${n.tone} mono`}>
+            <li key={n.id} className={`files__notice files__notice--${n.tone}`}>
               {n.text}
             </li>
           ))}
@@ -336,7 +336,7 @@ export function FilesTab({ draft, setDraft }: FilesTabProps) {
             onCancel={() => setCreating(false)}
           />
         ) : (
-          <button type="button" className="btn-ghost files__new" onClick={() => setCreating(true)}>
+          <button type="button" className="btn-secondary files__new" onClick={() => setCreating(true)}>
             New file
           </button>
         ))}

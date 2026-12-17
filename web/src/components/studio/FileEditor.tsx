@@ -110,7 +110,7 @@ export function FileEditor({ name, renamable, takenNames, initialText, onCommit,
         ) : (
           <span className="mono fileed__name">{name}</span>
         )}
-        <button type="button" className="btn fileed__done" onClick={onDone}>
+        <button type="button" className="btn-secondary fileed__done" onClick={onDone}>
           Done
         </button>
       </header>
@@ -145,7 +145,7 @@ export function FileEditor({ name, renamable, takenNames, initialText, onCommit,
         />
       </div>
 
-      <footer className="fileed__foot mono">
+      <footer className="fileed__foot">
         <span>
           Ln {line} · {byteLength.toLocaleString('en-US')} bytes
         </span>

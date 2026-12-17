@@ -16,6 +16,8 @@
 
 .ledger__head {
   padding-top: 0;
+  font-size: var(--fs-12);
+  color: var(--ink-muted);
   padding-bottom: var(--sp-1);
 }
 

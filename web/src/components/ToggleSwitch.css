@@ -49,7 +49,9 @@
 }
 
 .toggle__label {
-  font-size: var(--fs-12);
+  font-size: var(--fs-13);
+  font-weight: 500;
+  color: var(--ink);
   line-height: 1.2;
   overflow-wrap: anywhere;
 }

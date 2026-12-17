@@ -9,24 +9,37 @@
   font-family: var(--font-sans);
   font-size: var(--fs-12);
   font-weight: 500;
+  background: var(--surface);
   color: var(--ink);
-  background: var(--ink);
-  color: var(--paper);
+  border: var(--hairline);
   transition: background-color 160ms ease;
 }
 
 .copy-btn:hover {
-  background: color-mix(in srgb, var(--ink) 85%, white);
+  background: color-mix(in srgb, var(--ink) 4%, var(--surface));
 }
 
 .copy-btn--compact {
-  min-width: 36px;
+  width: var(--icon-btn-size);
+  min-width: var(--icon-btn-size);
+  height: var(--icon-btn-size);
+  min-height: var(--icon-btn-size);
   justify-content: center;
   padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+}
+
+.copy-btn--compact:hover {
+  background: var(--hover-tint);
+  color: var(--ink);
 }
 
 .copy-btn.is-copied {
-  background: var(--forest);
+  background: var(--forest-tint);
+  color: var(--forest);
+  border-color: var(--forest-tint);
 }
 
 .copy-btn__icon {
