@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { buildBundle, bundleFilename, fenceFor, resolveBundle, type BundleFile } from '../src/markdown';
+import { buildBundle, bundleFilename, bundleOrder, fenceFor, resolveBundle, type BundleFile } from '../src/markdown';
+import { languageFor } from '../src/languages';
 import { utf8ToB64 } from '../src/base64';
 
 function textFile(filename: string, content: string): BundleFile {
@@ -110,5 +111,55 @@ describe('resolveBundle', () => {
     const generated = buildBundle(drop);
     expect(resolveBundle({ ...drop, custom_markdown: null })).toBe(generated);
     expect(resolveBundle({ ...drop, custom_markdown: '   \n\t' })).toBe(generated);
+  });
+});
+
+describe('folder paths in bundles', () => {
+  it('uses the full path as the heading', () => {
+    const out = buildBundle({ slug: 'auth-demo', title: 'Auth', files: [textFile('models/User.js', 'module.exports = {};\n')] });
+    expect(out).toContain('## models/User.js\n\n```javascript\nmodule.exports = {};\n```');
+  });
+
+  it('detects language from the last segment only', () => {
+    expect(languageFor('models/User.js')).toBe('javascript');
+    expect(languageFor('v1.2/README')).toBe('');
+    expect(languageFor('config/.env.local')).toBe('dotenv');
+    expect(languageFor('scripts.d/run.PS1')).toBe('powershell');
+    expect(languageFor('Dockerfile')).toBe('dockerfile');
+    expect(languageFor('deploy/Dockerfile')).toBe('dockerfile');
+  });
+
+  it('puts root files first, then folders alphabetically, files sorted inside a folder', () => {
+    const files = [
+      textFile('zeta.md', 'z'),
+      textFile('models/User.js', 'u'),
+      textFile('app.js', 'a'),
+      textFile('middleware/authorize.js', 'm'),
+      textFile('Config/passport.js', 'c'),
+      textFile('config/a.js', 'c2'),
+    ];
+    expect(bundleOrder(files).map((f) => f.filename)).toEqual([
+      'app.js',
+      'zeta.md',
+      'config/a.js',
+      'Config/passport.js',
+      'middleware/authorize.js',
+      'models/User.js',
+    ]);
+  });
+
+  it('renders the bundle in root-then-folder order', () => {
+    const out = buildBundle({
+      slug: 'auth-demo',
+      title: 'Auth',
+      files: [textFile('models/User.js', 'u'), textFile('app.js', 'a')],
+    });
+    expect(out.indexOf('## app.js')).toBeLessThan(out.indexOf('## models/User.js'));
+  });
+
+  it('does not reorder the input array', () => {
+    const files = [textFile('b/x.js', '1'), textFile('a.js', '2')];
+    bundleOrder(files);
+    expect(files.map((f) => f.filename)).toEqual(['b/x.js', 'a.js']);
   });
 });
