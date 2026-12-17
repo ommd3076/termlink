@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clientWord, countWord, lastPullLabel, modeWord } from './activity';
+import { clientWord, countWord, lastPullLabel, modeWord, updatedLabel } from './activity';
 import type { PullLog } from './types';
 
 const now = 1_800_000_000;
@@ -37,5 +37,16 @@ describe('modeWord and clientWord', () => {
     expect(clientWord('sh')).toBe('Shell');
     expect(clientWord('md')).toBe('Markdown');
     expect(clientWord('api')).toBe('API');
+  });
+});
+
+describe('updatedLabel', () => {
+  it('says not loaded before the first load', () => {
+    expect(updatedLabel(null, now)).toBe('Not loaded yet');
+  });
+
+  it('counts seconds, then minutes', () => {
+    expect(updatedLabel(now * 1000 - 12_000, now * 1000)).toBe('Updated 12s ago');
+    expect(updatedLabel(now * 1000 - 180_000, now * 1000)).toBe('Updated 3m ago');
   });
 });

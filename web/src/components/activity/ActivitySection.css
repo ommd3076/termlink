@@ -1,0 +1,42 @@
+/* Separated from the drops section by the main column's 48px gap and this hairline. */
+.activity {
+  display: grid;
+  gap: var(--sp-6);
+  min-width: 0;
+  padding-top: var(--sp-6);
+  border-top: var(--hairline);
+}
+
+.activity__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.activity__refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.activity__icon {
+  display: block;
+}
+
+.activity__icon.is-spinning {
+  animation: activity-spin 900ms linear infinite;
+}
+
+@keyframes activity-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .activity__icon.is-spinning {
+    animation: none;
+  }
+}

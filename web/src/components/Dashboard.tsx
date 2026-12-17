@@ -1,16 +1,13 @@
-import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { SettingsProvider, useSettingsContext } from '../lib/SettingsContext';
-import { TelemetryProvider, useTelemetry } from '../lib/TelemetryContext';
+import { TelemetryProvider } from '../lib/TelemetryContext';
 import { DropsProvider } from '../lib/DropsContext';
 import { StudioProvider } from '../lib/StudioContext';
 import { ToastProvider } from '../lib/ToastContext';
 import { Masthead } from './Masthead';
 import { ToggleSwitch } from './ToggleSwitch';
-import { KpiGrid } from './KpiGrid';
-import { PullChart } from './PullChart';
-import { PullLedger } from './PullLedger';
 import { DropsIndex } from './DropsIndex';
+import { ActivitySection } from './activity/ActivitySection';
 import { DropStudio } from './studio/DropStudio';
 import './Dashboard.css';
 
@@ -113,80 +110,10 @@ function DashboardView() {
 
       <main className="dash__main">
         <DropsIndex />
-
-        <section className="dash__section" aria-labelledby="dash-overview">
-          <div className="dash__head">
-            <h2 id="dash-overview" className="section-title">
-              Overview
-            </h2>
-            <RefreshControl />
-          </div>
-          <KpiGrid />
-        </section>
-
-        <section className="dash__section" aria-labelledby="dash-pulls">
-          <h2 id="dash-pulls" className="section-title">
-            Pulls · last 14 days
-          </h2>
-          <PullChartSection />
-        </section>
-
-        <section className="dash__section" aria-labelledby="dash-ledger">
-          <h2 id="dash-ledger" className="section-title">
-            Pull activity
-          </h2>
-          <PullLedgerSection />
-        </section>
+        <ActivitySection />
       </main>
 
       <DropStudio />
-    </div>
-  );
-}
-
-function PullChartSection() {
-  const { data } = useTelemetry();
-  return <PullChart series={data ? data.series : null} />;
-}
-
-function PullLedgerSection() {
-  const { data } = useTelemetry();
-  return <PullLedger recent={data ? data.recent.slice(0, 100) : null} />;
-}
-
-function formatAgo(ms: number, now: number): string {
-  const s = Math.max(0, Math.floor((now - ms) / 1000));
-  if (s < 60) return `${s}s ago`;
-  return `${Math.floor(s / 60)}m ago`;
-}
-
-function RefreshControl() {
-  const { refresh, updatedAt } = useTelemetry();
-  const [busy, setBusy] = useState(false);
-  const [now, setNow] = useState(() => Date.now());
-
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), 5000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  const onClick = async () => {
-    setBusy(true);
-    try {
-      await refresh();
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <div className="dash__refresh">
-      <span className="meta dash__updated" aria-live="polite">
-        {updatedAt === null ? 'Not loaded yet' : `Updated ${formatAgo(updatedAt, now)}`}
-      </span>
-      <button type="button" className="btn-secondary dash__refresh-btn" onClick={onClick} disabled={busy}>
-        {busy ? 'Refreshing…' : 'Refresh'}
-      </button>
     </div>
   );
 }

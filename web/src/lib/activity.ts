@@ -34,3 +34,11 @@ const CLIENT_WORD: Record<ClientType, string> = {
 export function clientWord(client: ClientType): string {
   return CLIENT_WORD[client];
 }
+
+/** Footer of the activity heading: when the figures were last loaded. */
+export function updatedLabel(updatedAt: number | null, now: number): string {
+  if (updatedAt === null) return 'Not loaded yet';
+  const s = Math.max(0, Math.floor((now - updatedAt) / 1000));
+  if (s < 60) return `Updated ${s}s ago`;
+  return `Updated ${Math.floor(s / 60)}m ago`;
+}

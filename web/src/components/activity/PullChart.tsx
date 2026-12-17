@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { clampToBounds, niceMax, ticks } from '../lib/chartScale';
-import type { TelemetryPoint } from '../lib/types';
+import { clampToBounds, niceMax, ticks } from '../../lib/chartScale';
+import type { TelemetryPoint } from '../../lib/types';
 import './PullChart.css';
 
 const FALLBACK_WIDTH = 640;
