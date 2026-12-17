@@ -139,3 +139,42 @@ describe('psPullScript (dynamic)', () => {
     expect(script).toContain('[DYNAMIC - ISOLATED]');
   });
 });
+
+describe('psPullScript (njsproj update block)', () => {
+  const dynamic = mdOnlyPayload({
+    mode: 'dynamic-write',
+    files: [{ filename: 'app.js', content_b64: utf8ToB64('x'), size_bytes: 1 }],
+  });
+
+  it('is present in md-only mode and in dynamic mode', () => {
+    expect(psPullScript(mdOnlyPayload(), OPTS)).toContain('*.njsproj');
+    expect(psPullScript(dynamic, OPTS)).toContain('*.njsproj');
+  });
+
+  it('keeps the project backup and warning guards', () => {
+    const script = psPullScript(dynamic, OPTS);
+    expect(script).toContain(".bak'");
+    expect(script).toContain('Write-Warning');
+    expect(script).toContain('$xml.Save($projPath)');
+  });
+
+  it('md-only block lists only <slug>.md and never a -files folder', () => {
+    const script = psPullScript(mdOnlyPayload(), OPTS);
+    expect(script).toContain("$wanted = @('smoke-test.md')");
+    expect(script).toContain('$needFolder = $false');
+    expect(script).not.toContain('-files');
+  });
+
+  it('dynamic block lists the md file, each file, and the folder entry', () => {
+    const script = psPullScript(dynamic, OPTS);
+    expect(script).toContain("'smoke-test-files\\app.js'");
+    expect(script).toContain("$folderEntry = 'smoke-test-files\\'");
+  });
+
+  it('keeps the Done line as the last status line before the closing brace', () => {
+    const script = psPullScript(dynamic, OPTS);
+    const lines = script.trimEnd().split('\n');
+    expect(lines[lines.length - 1]).toBe('}');
+    expect(lines[lines.length - 2]).toContain('Done. Wrote 2 file(s)');
+  });
+});

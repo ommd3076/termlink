@@ -42,7 +42,6 @@ function mdOnlyBody(payload: PullPayload): string[] {
     '$mdPath = Join-Path $dest $mdName',
     writeBytesLine('$mdPath', payload.markdown_b64),
     reportLine(payload.markdown_filename, payload.markdown_b64),
-    "Write-Host ('  Done. Wrote 1 file(s) to ' + $dest)",
   ];
 }
 
@@ -61,15 +60,82 @@ function dynamicBody(payload: PullPayload, files: PullFile[]): string[] {
     reportLine(payload.markdown_filename, payload.markdown_b64),
     `$filesDirName = ${psQuote(folderName)}`,
     '$filesDir = Join-Path $dest $filesDirName',
-    "New-Item -ItemType Directory -Force -Path $filesDir | Out-Null",
+    'New-Item -ItemType Directory -Force -Path $filesDir | Out-Null',
   ];
   for (const file of files) {
     lines.push(`$filePath = Join-Path $filesDir ${psQuote(file.filename)}`);
     lines.push(writeBytesLine('$filePath', file.content_b64));
     lines.push(reportLine(`${folderName}\\${file.filename}`, file.content_b64));
   }
-  lines.push("Write-Host ('  Done. Wrote " + (files.length + 1) + " file(s) to ' + $dest)");
   return lines;
+}
+
+/**
+ * Visual Studio project update. Runs only when a *.njsproj sits directly in the
+ * destination. It backs the project up once, then appends one ItemGroup with
+ * the Content/Folder entries this script just wrote that are not yet listed.
+ * It never removes anything, and any failure is reported as a warning.
+ */
+function njsprojBody(payload: PullPayload): string[] {
+  const wanted = [payload.markdown_filename];
+  const isDynamic = payload.files !== undefined;
+  if (payload.files !== undefined) {
+    const folderName = `${payload.slug}-files`;
+    for (const file of payload.files) {
+      wanted.push(`${folderName}\\${file.filename}`);
+    }
+  }
+  const wantedList = wanted.map((w) => psQuote(w)).join(', ');
+  const folderLines = isDynamic
+    ? [
+        `    $folderEntry = ${psQuote(`${payload.slug}-files\\`)}`,
+        '    $needFolder = -not $present.ContainsKey($folderEntry.ToLowerInvariant())',
+      ]
+    : ['    $needFolder = $false'];
+  const folderAdd = isDynamic
+    ? [
+        "      $fe = $xml.CreateElement('Folder', $ns)",
+        '      $fe.SetAttribute(\'Include\', $folderEntry)',
+        '      [void]$group.AppendChild($fe)',
+      ]
+    : [];
+  return [
+    'try {',
+    "  $proj = Get-ChildItem -LiteralPath $dest -Filter '*.njsproj' -File | Select-Object -First 1",
+    '  if ($proj) {',
+    '    $projPath = $proj.FullName',
+    '    $projName = $proj.Name',
+    "    $bakName = $projName + '.bak'",
+    '    $bakPath = Join-Path $dest $bakName',
+    '    if (-not (Test-Path -LiteralPath $bakPath)) { Copy-Item -LiteralPath $projPath -Destination $bakPath }',
+    '    [xml]$xml = Get-Content -LiteralPath $projPath -Raw',
+    '    $ns = $xml.DocumentElement.NamespaceURI',
+    '    $present = @{}',
+    "    $xml.SelectNodes('//*[@Include]') | ForEach-Object { $present[$_.GetAttribute('Include').ToLowerInvariant()] = $true }",
+    `    $wanted = @(${wantedList})`,
+    '    $missing = @($wanted | Where-Object { -not $present.ContainsKey($_.ToLowerInvariant()) })',
+    ...folderLines,
+    '    $added = $missing.Count',
+    '    if ($needFolder) { $added++ }',
+    '    if ($added -eq 0) {',
+    "      Write-Host ('  = ' + $projName + ' already lists these files')",
+    '    } else {',
+    "      $group = $xml.CreateElement('ItemGroup', $ns)",
+    '      $missing | ForEach-Object {',
+    "        $el = $xml.CreateElement('Content', $ns)",
+    "        $el.SetAttribute('Include', $_)",
+    '        [void]$group.AppendChild($el)',
+    '      }',
+    ...(isDynamic ? ['      if ($needFolder) {', ...folderAdd.map((l) => '  ' + l), '      }'] : []),
+    '      [void]$xml.DocumentElement.AppendChild($group)',
+    '      $xml.Save($projPath)',
+    "      Write-Host ('  ~ ' + $projName + '  (+' + $added + ' item(s), backup: ' + $bakName + ')')",
+    '    }',
+    '  }',
+    '} catch {',
+    "  Write-Warning ('Could not update the Visual Studio project: ' + $_.Exception.Message)",
+    '}',
+  ];
 }
 
 /**
@@ -92,5 +158,7 @@ export function psPullScript(payload: PullPayload, opts: PullScriptOptions): str
     `$mdName = ${psQuote(payload.markdown_filename)}`,
   ];
   const body = payload.files === undefined ? mdOnlyBody(payload) : dynamicBody(payload, payload.files);
-  return `${[...header, ...body, '}'].join('\n')}\n`;
+  const doneCount = payload.files === undefined ? 1 : payload.files.length + 1;
+  const done = `Write-Host ('  Done. Wrote ${doneCount} file(s) to ' + $dest)`;
+  return `${[...header, ...body, ...njsprojBody(payload), done, '}'].join('\n')}\n`;
 }
