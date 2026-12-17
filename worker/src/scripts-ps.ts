@@ -47,11 +47,14 @@ function reportLine(displayName: string, b64: string): string {
  * whether files are isolated, and the destination folder.
  */
 function psBanner(payload: PullPayload): string[] {
+  const expiry =
+    payload.expires_in_hours === undefined ? [] : [`Write-Host ${psQuote(`  Expires in ${payload.expires_in_hours}h`)}`];
   return [
     `Write-Host ${psQuote(`Termlink - pulling drop ${payload.slug}`)}`,
     "Write-Host ('  Title : ' + $title)",
     `Write-Host ${psQuote(`  Files : ${fileSummary(payload.file_names, payload.file_count)}`)}`,
     `Write-Host ${psQuote(`  Mode  : ${modeLabel(payload, '\\')}`)}`,
+    ...expiry,
     "Write-Host ('  Into  : ' + $dest)",
   ];
 }
