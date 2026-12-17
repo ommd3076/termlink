@@ -1,10 +1,6 @@
 import type {
-  DropFileRow,
-  DropRow,
   DropSummary,
-  DropWithFiles,
   ModeServed,
-  NormalizedDropInput,
   PullLogRow,
   Telemetry,
   TelemetrySeriesPoint,
@@ -53,8 +49,8 @@ export function buildSeries(
 }
 
 const DROP_SUMMARY_SQL = `SELECT d.slug, d.title, d.tags, d.updated_at,
-              (SELECT COUNT(*) FROM drop_files f WHERE f.drop_slug = d.slug) AS file_count,
-              (SELECT COALESCE(SUM(f.size_bytes), 0) FROM drop_files f WHERE f.drop_slug = d.slug) AS total_bytes,
+              d.file_count AS file_count,
+              d.total_bytes AS total_bytes,
               (SELECT COUNT(*) FROM pull_logs p WHERE p.drop_slug = d.slug) AS pull_count,
               (d.custom_markdown IS NOT NULL AND d.custom_markdown != '') AS has_custom_markdown
          FROM drops d`;
@@ -79,89 +75,12 @@ export async function listDrops(db: D1Database): Promise<DropSummary[]> {
   return results.map(toDropSummary);
 }
 
-export async function slugExists(db: D1Database, slug: string): Promise<boolean> {
-  const row = await db.prepare('SELECT 1 FROM drops WHERE slug = ?').bind(slug).first();
-  return row !== null;
-}
-
 export async function getDropSummary(db: D1Database, slug: string): Promise<DropSummary | null> {
   const row = await db
     .prepare(`${DROP_SUMMARY_SQL} WHERE d.slug = ?`)
     .bind(slug)
     .first<Record<string, unknown>>();
   return row ? toDropSummary(row) : null;
-}
-
-export async function getDrop(db: D1Database, slug: string): Promise<DropWithFiles | null> {
-  const drop = await db
-    .prepare('SELECT slug, title, tags, custom_markdown, updated_at FROM drops WHERE slug = ?')
-    .bind(slug)
-    .first<DropRow>();
-  if (!drop) return null;
-
-  const { results } = await db
-    .prepare(
-      'SELECT filename, content_b64, size_bytes, is_binary FROM drop_files WHERE drop_slug = ? ORDER BY filename',
-    )
-    .bind(slug)
-    .all<DropFileRow>();
-
-  return {
-    slug: String(drop.slug),
-    title: String(drop.title),
-    tags: String(drop.tags),
-    custom_markdown: drop.custom_markdown ?? null,
-    updated_at: Number(drop.updated_at),
-    files: results.map((f) => ({
-      filename: String(f.filename),
-      content_b64: String(f.content_b64),
-      size_bytes: Number(f.size_bytes),
-      is_binary: Number(f.is_binary) === 1 ? 1 : 0,
-    })),
-  };
-}
-
-export async function replaceDrop(
-  db: D1Database,
-  slug: string,
-  input: NormalizedDropInput,
-  now: number,
-): Promise<void> {
-  const statements: D1PreparedStatement[] = [
-    db
-      .prepare(
-        `INSERT INTO drops (slug, title, tags, custom_markdown, updated_at)
-         VALUES (?, ?, ?, ?, ?)
-         ON CONFLICT(slug) DO UPDATE SET
-           title = excluded.title,
-           tags = excluded.tags,
-           custom_markdown = excluded.custom_markdown,
-           updated_at = excluded.updated_at`,
-      )
-      .bind(slug, input.title, input.tags, input.custom_markdown, now),
-    db.prepare('DELETE FROM drop_files WHERE drop_slug = ?').bind(slug),
-  ];
-
-  for (const file of input.files) {
-    statements.push(
-      db
-        .prepare(
-          `INSERT INTO drop_files (drop_slug, filename, content_b64, size_bytes, is_binary)
-           VALUES (?, ?, ?, ?, ?)`,
-        )
-        .bind(slug, file.filename, file.content_b64, file.size_bytes, file.is_binary),
-    );
-  }
-
-  await db.batch(statements);
-}
-
-export async function deleteDrop(db: D1Database, slug: string): Promise<boolean> {
-  const results = await db.batch([
-    db.prepare('DELETE FROM drop_files WHERE drop_slug = ?').bind(slug),
-    db.prepare('DELETE FROM drops WHERE slug = ?').bind(slug),
-  ]);
-  return (results[1]?.meta.changes ?? 0) > 0;
 }
 
 export async function logPull(
@@ -193,7 +112,7 @@ export async function getTelemetry(
   const [drops, pulls, files, series, recent] = await db.batch([
     db.prepare('SELECT COUNT(*) AS n FROM drops'),
     db.prepare('SELECT COUNT(*) AS n FROM pull_logs'),
-    db.prepare('SELECT COUNT(*) AS n FROM drop_files'),
+    db.prepare('SELECT COALESCE(SUM(file_count), 0) AS n FROM drops'),
     db
       .prepare(
         `SELECT date(created_at, 'unixepoch') AS day, mode_served, COUNT(*) AS n

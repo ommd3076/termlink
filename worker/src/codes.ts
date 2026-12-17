@@ -2,7 +2,7 @@
 // `irm https://<host>/482 | iex` is all a user has to type. Codes start at three
 // digits and grow by one digit whenever the shorter lengths run out of free values.
 
-import { slugExists } from './db';
+import { slugExists } from './store';
 
 export const MIN_CODE_DIGITS = 3;
 export const MAX_CODE_DIGITS = 8;

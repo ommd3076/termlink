@@ -1,19 +1,11 @@
 import { checkAdmin } from './auth';
 import { CODE_RE, generateUniqueCode } from './codes';
-import {
-  deleteDrop,
-  deletePullLogs,
-  getDrop,
-  getDropSummary,
-  getTelemetry,
-  listDrops,
-  replaceDrop,
-  slugExists,
-} from './db';
+import { deletePullLogs, getDropSummary, getTelemetry, listDrops } from './db';
 import { jsonError, json, methodNotAllowed } from './http';
 import { resolveBundle } from './markdown';
 import { isValidSlug } from './sanitize';
 import { DEFAULT_SETTINGS, getSettings, modeFor, parseFlag, updateSettings } from './settings';
+import { deleteDrop, readDrop, replaceDrop, slugExists } from './store';
 import type { Env, Settings } from './types';
 import { normalizeDropInput } from './validate';
 
@@ -72,7 +64,7 @@ async function handleDropsList(env: Env): Promise<Response> {
 }
 
 async function handleDropGet(env: Env, slug: string): Promise<Response> {
-  const drop = await getDrop(env.DB, slug);
+  const drop = await readDrop(env, slug);
   if (!drop) return jsonError(404, 'not found');
   const bundle = resolveBundle({
     slug: drop.slug,
@@ -111,7 +103,7 @@ async function handleDropPut(request: Request, env: Env, slug: string): Promise<
   const normalized = normalizeDropInput(parsed.body);
   if (!normalized.ok) return jsonError(400, normalized.error);
 
-  await replaceDrop(env.DB, slug, normalized.value, now());
+  await replaceDrop(env, slug, normalized.value, now());
   const summary = await getDropSummary(env.DB, slug);
   if (!summary) return jsonError(500, 'internal error');
   return json({ drop: summary });
@@ -147,7 +139,7 @@ async function handleDropCreate(request: Request, env: Env): Promise<Response> {
     slug = await generateUniqueCode(env.DB);
   }
 
-  await replaceDrop(env.DB, slug, normalized.value, now());
+  await replaceDrop(env, slug, normalized.value, now());
   const summary = await getDropSummary(env.DB, slug);
   if (!summary) return jsonError(500, 'internal error');
   return json({ drop: summary }, { status: 201 });
@@ -163,7 +155,7 @@ async function handleDrop(request: Request, env: Env, rawSlug: string): Promise<
     case 'PUT':
       return handleDropPut(request, env, slug);
     case 'DELETE':
-      return (await deleteDrop(env.DB, slug)) ? json({ ok: true }) : jsonError(404, 'not found');
+      return (await deleteDrop(env, slug)) ? json({ ok: true }) : jsonError(404, 'not found');
     default:
       return methodNotAllowed(['GET', 'PUT', 'DELETE']);
   }

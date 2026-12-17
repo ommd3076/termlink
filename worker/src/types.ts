@@ -2,7 +2,30 @@ export interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
   ADMIN_KEY: string;
+  /** Content shards. Optional: shard 0 (legacy base64 rows in DB) is used when none are bound. */
+  CONTENT_1?: D1Database;
+  CONTENT_2?: D1Database;
+  CONTENT_3?: D1Database;
+  CONTENT_4?: D1Database;
+  CONTENT_5?: D1Database;
+  CONTENT_6?: D1Database;
+  CONTENT_7?: D1Database;
+  CONTENT_8?: D1Database;
+  CONTENT_9?: D1Database;
 }
+
+export type ContentBinding =
+  | 'CONTENT_1'
+  | 'CONTENT_2'
+  | 'CONTENT_3'
+  | 'CONTENT_4'
+  | 'CONTENT_5'
+  | 'CONTENT_6'
+  | 'CONTENT_7'
+  | 'CONTENT_8'
+  | 'CONTENT_9';
+
+export type OwnerKind = 'admin' | 'user' | 'guest';
 
 export type Flag = '0' | '1';
 
@@ -21,6 +44,16 @@ export interface DropRow {
   tags: string;
   custom_markdown: string | null;
   updated_at: number;
+  owner_kind: OwnerKind;
+  created_at: number;
+  /** Unix seconds, or null when the drop never expires. */
+  expires_at: number | null;
+  keep_forever: 0 | 1;
+  hidden: 0 | 1;
+  /** 0 = legacy drop_files rows; 1..9 = CONTENT_<n> database. */
+  shard: number;
+  total_bytes: number;
+  file_count: number;
 }
 
 export interface DropFileRow {

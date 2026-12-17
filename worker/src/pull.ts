@@ -2,10 +2,10 @@
 // goes through buildPullPayload so the server-enforced switches live in one place.
 
 import { utf8ToB64 } from './base64';
-import { getDrop } from './db';
 import { text } from './http';
 import { resolveBundle, bundleFilename } from './markdown';
 import { isValidSlug } from './sanitize';
+import { readDrop } from './store';
 import { getSettings, modeFor } from './settings';
 import type { DropWithFiles, Env, ModeServed, Settings } from './types';
 
@@ -80,7 +80,7 @@ export async function preparePull(env: Env, slug: string, hint?: string): Promis
     return notFound(slug, hint);
   }
 
-  const drop = await getDrop(env.DB, slug);
+  const drop = await readDrop(env, slug);
   if (!drop) {
     return notFound(slug, hint);
   }
