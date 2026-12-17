@@ -57,6 +57,8 @@ export interface DropRow {
   custom_markdown: string | null;
   updated_at: number;
   owner_kind: OwnerKind;
+  /** Signed-in owner of a user drop. Null for guest and admin drops. */
+  owner_id: string | null;
   created_at: number;
   /** Unix seconds, or null when the drop never expires. */
   expires_at: number | null;

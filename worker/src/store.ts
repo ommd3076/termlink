@@ -56,7 +56,7 @@ export function contentDb(env: Partial<Record<ContentBinding, D1Database>>, inde
   return env[CONTENT_BINDINGS[index - 1] as ContentBinding];
 }
 
-const DROP_COLUMNS = `slug, title, tags, custom_markdown, updated_at, owner_kind, created_at,
+const DROP_COLUMNS = `slug, title, tags, custom_markdown, updated_at, owner_kind, owner_id, created_at,
   expires_at, keep_forever, hidden, shard, total_bytes, file_count`;
 
 function toOwner(v: unknown): OwnerKind {
@@ -71,6 +71,7 @@ function toDropRow(r: Record<string, unknown>): DropRow {
     custom_markdown: r.custom_markdown === null || r.custom_markdown === undefined ? null : String(r.custom_markdown),
     updated_at: Number(r.updated_at),
     owner_kind: toOwner(r.owner_kind),
+    owner_id: r.owner_id === null || r.owner_id === undefined ? null : String(r.owner_id),
     created_at: Number(r.created_at ?? r.updated_at),
     expires_at: r.expires_at === null || r.expires_at === undefined ? null : Number(r.expires_at),
     keep_forever: Number(r.keep_forever ?? 0) === 1 ? 1 : 0,

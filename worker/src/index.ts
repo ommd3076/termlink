@@ -1,5 +1,6 @@
 import { handleAdmin } from './admin';
 import { handleDrops } from './drops';
+import { handleStatus } from './status';
 import { detectClient } from './client';
 import { checkAdmin } from './auth';
 import { jsonError, text } from './http';
@@ -92,6 +93,9 @@ async function handleApi(request: Request, env: Env, ctx: ExecutionContext, url:
   }
   if (isDropsPath(url.pathname)) {
     return handleDrops(request, env, ctx, url);
+  }
+  if (url.pathname === '/api/status') {
+    return handleStatus(request, env);
   }
   if (isPublicPath(url.pathname)) {
     return handlePublic(request, env, ctx, url);
