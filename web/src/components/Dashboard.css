@@ -4,6 +4,20 @@
   flex-direction: column;
 }
 
+.dash__notice {
+  overflow: hidden;
+  background: var(--amber-tint);
+  border-bottom: var(--hairline);
+}
+
+.dash__notice-text {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--sp-2) var(--sp-6);
+  font-size: var(--fs-sm);
+  color: var(--amber);
+}
+
 .dash__main {
   width: 100%;
   max-width: 1200px;
@@ -18,8 +32,27 @@
   gap: var(--sp-3);
 }
 
+.dash__skeleton-track {
+  flex: none;
+  width: 44px;
+  height: 24px;
+  margin: 10px;
+  border: var(--hairline);
+  border-radius: 999px;
+  background: var(--surface);
+  opacity: 0.6;
+}
+
+.dash__skeleton-dash {
+  color: var(--ink-muted);
+}
+
 @media (max-width: 759px) {
   .dash__main {
     padding: var(--sp-4);
+  }
+
+  .dash__notice-text {
+    padding: var(--sp-2) var(--sp-4);
   }
 }
