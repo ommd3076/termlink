@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { useDrops } from '../lib/DropsContext';
+import { dropCommands } from '../lib/dropCommands';
 import { useStudio } from '../lib/StudioContext';
 import {
   DEFAULT_DROP_VIEW,
@@ -11,7 +12,9 @@ import {
   type DropSort,
 } from '../lib/dropFilters';
 import { formatBytes, formatDateTime, formatRelative } from '../lib/format';
-import type { DropSummary } from '../lib/types';
+import type { DropDetail, DropSummary } from '../lib/types';
+import { CopyButton } from './CopyButton';
+import { DropInspect } from './DropInspect';
 import './DropsIndex.css';
 
 const SEARCH_DEBOUNCE_MS = 120;
@@ -224,7 +227,8 @@ function DropsSkeleton() {
 }
 
 function DropsList({ rows }: { rows: DropSummary[] }) {
-  const reduce = useReducedMotion();
+  const [inspectSlug, setInspectSlug] = useState<string | null>(null);
+  const detailCache = useRef(new Map<string, DropDetail>()).current;
 
   return (
     <div className="drops__table">
@@ -237,72 +241,135 @@ function DropsList({ rows }: { rows: DropSummary[] }) {
           <span>Pulls</span>
           <span>Updated</span>
         </div>
+        <span />
       </div>
 
       <div className="drops__list hairline-card">
         <AnimatePresence initial={false}>
-          {rows.map((drop, i) => {
-            const delay = !reduce && i < STAGGER_CAP ? i * STAGGER : 0;
-            return (
-              <motion.div
-                key={drop.slug}
-                layout={!reduce}
-                className="drops__row"
-                initial={reduce ? false : { opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={
-                  reduce
-                    ? { opacity: 0, transition: { duration: 0 } }
-                    : { opacity: 0, x: -12, height: 0, transition: { duration: 0.22, ease: 'easeIn' } }
-                }
-                transition={reduce ? { duration: 0 } : { duration: 0.3, ease: 'easeOut', delay }}
-              >
-                <DropRowCells drop={drop} />
-              </motion.div>
-            );
-          })}
+          {rows.map((drop, i) => (
+            <DropRow
+              key={drop.slug}
+              drop={drop}
+              index={i}
+              inspecting={inspectSlug === drop.slug}
+              onToggleInspect={() => setInspectSlug((cur) => (cur === drop.slug ? null : drop.slug))}
+              detailCache={detailCache}
+            />
+          ))}
         </AnimatePresence>
       </div>
     </div>
   );
 }
 
-function DropRowCells({ drop }: { drop: DropSummary }) {
+interface DropRowProps {
+  drop: DropSummary;
+  index: number;
+  inspecting: boolean;
+  onToggleInspect: () => void;
+  detailCache: Map<string, DropDetail>;
+}
+
+function DropRow({ drop, index, inspecting, onToggleInspect, detailCache }: DropRowProps) {
+  const reduce = useReducedMotion();
+  const { openStudio } = useStudio();
+  const commands = dropCommands(window.location.origin, drop.slug);
   const tags = tagList(drop.tags);
+  const panelId = `drop-panel-${drop.slug}`;
+  const delay = !reduce && index < STAGGER_CAP ? index * STAGGER : 0;
+  const panelTransition = reduce ? { duration: 0 } : { type: 'spring' as const, stiffness: 300, damping: 32 };
+
   return (
-    <>
-      <div className="drops__ident">
-        <span className="drops__slug mono">{drop.slug}</span>
-        {drop.title && <span className="drops__title">{drop.title}</span>}
-      </div>
+    <motion.div
+      layout={!reduce}
+      className="drops__row"
+      initial={reduce ? false : { opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={
+        reduce
+          ? { opacity: 0, transition: { duration: 0 } }
+          : { opacity: 0, x: -12, height: 0, transition: { duration: 0.22, ease: 'easeIn' } }
+      }
+      transition={reduce ? { duration: 0 } : { duration: 0.3, ease: 'easeOut', delay }}
+    >
+      <div className="drops__cells">
+        <div className="drops__ident">
+          <span className="drops__slug mono">{drop.slug}</span>
+          {drop.title && <span className="drops__title">{drop.title}</span>}
+        </div>
 
-      <div className="drops__tags">
-        {tags.map((t) => (
-          <span key={t} className="drops__tag mono">
-            {t}
+        <div className="drops__tags">
+          {tags.map((t) => (
+            <span key={t} className="drops__tag mono">
+              {t}
+            </span>
+          ))}
+        </div>
+
+        <div className="drops__meta">
+          <span className="drops__stat mono" data-label="Files">
+            {drop.file_count}
           </span>
-        ))}
+          <span className="drops__stat mono" data-label="Size">
+            {formatBytes(drop.total_bytes)}
+          </span>
+          <span className="drops__stat mono" data-label="Pulls">
+            {drop.pull_count}
+          </span>
+          <time
+            className="drops__stat drops__time mono"
+            data-label="Updated"
+            dateTime={new Date(drop.updated_at * 1000).toISOString()}
+            title={formatDateTime(drop.updated_at)}
+          >
+            {formatRelative(drop.updated_at)}
+          </time>
+        </div>
+
+        <div className="drops__actions">
+          <span className="drops__shell mono" aria-hidden="true">
+            PS
+          </span>
+          <CopyButton compact label={`Copy PowerShell command for ${drop.slug}`} text={commands.powershell} />
+          <span className="drops__shell mono" aria-hidden="true">
+            sh
+          </span>
+          <CopyButton compact label={`Copy shell command for ${drop.slug}`} text={commands.posix} />
+          <button
+            type="button"
+            className="btn-ghost drops__act"
+            aria-expanded={inspecting}
+            aria-controls={panelId}
+            onClick={onToggleInspect}
+          >
+            {inspecting ? 'Close' : 'Inspect'}
+          </button>
+          <button type="button" className="btn-ghost drops__act" onClick={() => openStudio(drop.slug)}>
+            Edit
+          </button>
+        </div>
       </div>
 
-      <div className="drops__meta">
-        <span className="drops__stat mono" data-label="Files">
-          {drop.file_count}
-        </span>
-        <span className="drops__stat mono" data-label="Size">
-          {formatBytes(drop.total_bytes)}
-        </span>
-        <span className="drops__stat mono" data-label="Pulls">
-          {drop.pull_count}
-        </span>
-        <time
-          className="drops__stat drops__time mono"
-          data-label="Updated"
-          dateTime={new Date(drop.updated_at * 1000).toISOString()}
-          title={formatDateTime(drop.updated_at)}
-        >
-          {formatRelative(drop.updated_at)}
-        </time>
-      </div>
-    </>
+      <AnimatePresence initial={false}>
+        {inspecting && (
+          <motion.div
+            key="panel"
+            id={panelId}
+            className="drops__panel"
+            initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+            animate={reduce ? { opacity: 1 } : { height: 'auto', opacity: 1 }}
+            exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+            transition={panelTransition}
+          >
+            <DropInspect
+              slug={drop.slug}
+              cacheKey={`${drop.slug}:${drop.updated_at}`}
+              cache={detailCache}
+              commands={commands}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
   );
 }
