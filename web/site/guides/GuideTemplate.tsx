@@ -2,6 +2,10 @@ import React from 'react';
 import { SITE_NAME } from '../config';
 import type { PageMeta, SitePage, SiteContext } from '../types';
 import type { Block, Guide } from './model';
+import { guideDates } from '../dates';
+import { REPO_URL } from '../schema';
+import { groupName, groupSlug } from './groups';
+import { relatedFor } from './related';
 
 export function fill(text: string, origin: string): string {
   return text.split('{origin}').join(origin);
@@ -83,8 +87,10 @@ export function guideMeta(g: Guide): PageMeta {
     ogImage: `/og/${g.slug}.png`,
     ogTitle: g.title,
     ogSubtitle: 'Termlink guide. Free, no sign-up.',
-    jsonLd: (origin: string) => {
+    feed: true,
+    jsonLd: (origin: string, date: string) => {
       const url = `${origin}/guides/${g.slug}/`;
+      const dates = guideDates(g, date);
       const blocks: object[] = [
         {
           '@context': 'https://schema.org',
@@ -92,8 +98,23 @@ export function guideMeta(g: Guide): PageMeta {
           itemListElement: [
             { '@type': 'ListItem', position: 1, name: SITE_NAME, item: `${origin}/` },
             { '@type': 'ListItem', position: 2, name: 'Guides', item: `${origin}/guides/` },
-            { '@type': 'ListItem', position: 3, name: g.title, item: url },
+            { '@type': 'ListItem', position: 3, name: groupName(g.group), item: `${origin}/guides/${groupSlug(g.group)}/` },
+            { '@type': 'ListItem', position: 4, name: g.title, item: url },
           ],
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'TechArticle',
+          headline: g.title,
+          description: g.description,
+          url,
+          mainEntityOfPage: url,
+          datePublished: dates.published,
+          dateModified: dates.updated,
+          image: `${origin}/og/${g.slug}.png`,
+          author: { '@type': 'Organization', name: SITE_NAME, url: `${origin}/`, sameAs: [REPO_URL] },
+          publisher: { '@id': `${origin}/#organization` },
+          about: { '@type': 'SoftwareApplication', name: SITE_NAME, url: `${origin}/` },
         },
       ];
       if (g.faqs.length > 0) {
@@ -122,16 +143,19 @@ export function guideMeta(g: Guide): PageMeta {
 
 export function GuideBody({ guide, ctx }: { guide: Guide; ctx: SiteContext }) {
   const origin = ctx.origin;
-  const related = guide.related
-    .map((slug) => ctx.guides.find((g) => g.slug === slug))
-    .filter((g): g is NonNullable<typeof g> => !!g);
+  const dates = guideDates(guide, ctx.date);
+  const related = relatedFor(guide, ctx.guides);
   return (
     <article className="wrap prose">
       <nav className="crumbs" aria-label="Breadcrumb">
-        <a href="/">{SITE_NAME}</a> / <a href="/guides/">Guides</a> / <span>{guide.title}</span>
+        <a href="/">{SITE_NAME}</a> / <a href="/guides/">Guides</a> /{' '}
+        <a href={`/guides/${groupSlug(guide.group)}/`}>{groupName(guide.group)}</a> / <span>{guide.title}</span>
       </nav>
       <h1>{guide.title}</h1>
       <p className="lede">{fill(guide.answer, origin)}</p>
+      <p className="guide-updated">
+        Updated <time dateTime={dates.updated}>{dates.updated}</time>
+      </p>
 
       {guide.sections.map((s) => (
         <section key={s.heading}>
@@ -188,6 +212,7 @@ export function guidePage(guide: Guide): SitePage {
   return {
     file: `guides/${guide.slug}/index.html`,
     sitemap: true,
+    lastmod: (ctx) => guideDates(guide, ctx.date).updated,
     meta: guideMeta(guide),
     render: (ctx) => <GuideBody guide={guide} ctx={ctx} />,
   };

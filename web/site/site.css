@@ -363,3 +363,10 @@ details p {
   color: var(--ink-muted);
   margin-bottom: var(--sp-2);
 }
+
+/* Guide dates */
+.guide-updated {
+  font-size: var(--fs-13);
+  color: var(--ink-muted);
+  margin-bottom: var(--sp-5);
+}

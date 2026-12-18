@@ -39,4 +39,8 @@ export interface Guide {
   related: string[];
   /** Adds HowTo JSON-LD. Only for guides that are real step-by-step tasks. */
   howTo?: { name: string; steps: string[] };
+  /** ISO date (YYYY-MM-DD) the guide was first published. Defaults to the launch date. */
+  published?: string;
+  /** ISO date (YYYY-MM-DD) of the last substantive change. Defaults to the build date. */
+  updated?: string;
 }

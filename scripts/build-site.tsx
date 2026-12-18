@@ -9,8 +9,10 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Document } from '../web/site/Document';
-import { DEFAULT_ORIGIN, SITE_DESCRIPTION, SITE_NAME } from '../web/site/config';
-import { GUIDES } from '../web/site/guides/data';
+import { DEFAULT_ORIGIN, INDEXNOW_KEY, SITE_DESCRIPTION, SITE_NAME } from '../web/site/config';
+import { ALL_GUIDES } from '../web/site/guides/data';
+import { withDates } from '../web/site/dates';
+import { feedXml } from '../web/site/feed';
 import { ogSvg, renderPng } from './og';
 import { sitePages } from '../web/site/pages';
 import type { GuideSummary, SitePage, SiteContext } from '../web/site/types';
@@ -24,6 +26,8 @@ export interface BuildOptions {
   /** Repo root that holds web/src/styles. */
   root?: string;
   adsenseClient?: string;
+  /** Search engine verification tokens, from GOOGLE_SITE_VERIFICATION and BING_SITE_VERIFICATION. */
+  verification?: { google?: string; bing?: string };
   islandSrc?: string;
   islandCss?: string[];
   /** Overrides the page registry (tests). */
@@ -57,8 +61,18 @@ function writeBinary(outDir: string, rel: string, content: Buffer, files: string
   files.push(rel);
 }
 
+/** Self-hosted WOFF2 files: [package path under node_modules/@fontsource, output path under dist/]. */
+export const FONT_FILES: [string, string][] = [
+  ['inter/files/inter-latin-400-normal.woff2', 'fonts/inter-latin-400-normal.woff2'],
+  ['inter/files/inter-latin-500-normal.woff2', 'fonts/inter-latin-500-normal.woff2'],
+  ['inter/files/inter-latin-600-normal.woff2', 'fonts/inter-latin-600-normal.woff2'],
+  ['ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2', 'fonts/ibm-plex-mono-latin-400-normal.woff2'],
+  ['ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2', 'fonts/ibm-plex-mono-latin-500-normal.woff2'],
+];
+
 function stylesheet(root: string): string {
   return [
+    readRel(root, 'web/src/styles/fonts.css'),
     readRel(root, 'web/src/styles/tokens.css'),
     readRel(root, 'web/src/styles/base.css'),
     readRel(root, 'web/site/site.css'),
@@ -69,9 +83,13 @@ export function trimOrigin(origin: string): string {
   return origin.replace(/\/+$/, '');
 }
 
-function sitemapXml(origin: string, pages: { path: string }[], date: string): string {
+/** Sitemap protocol limit: 50,000 URLs per file. */
+export const SITEMAP_URL_LIMIT = 50000;
+
+function sitemapXml(origin: string, pages: { path: string; lastmod: string }[]): string {
+  if (pages.length > SITEMAP_URL_LIMIT) throw new Error(`sitemap has ${pages.length} URLs; the limit is ${SITEMAP_URL_LIMIT}`);
   const rows = pages
-    .map((p) => `  <url>\n    <loc>${origin}${p.path}</loc>\n    <lastmod>${date}</lastmod>\n  </url>`)
+    .map((p) => `  <url>\n    <loc>${origin}${p.path}</loc>\n    <lastmod>${p.lastmod}</lastmod>\n  </url>`)
     .join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows}\n</urlset>\n`;
 }
@@ -141,6 +159,10 @@ export function buildSite(opts: BuildOptions): BuildResult {
   const origin = trimOrigin(opts.origin);
   const files: string[] = [];
 
+  for (const [src, out] of FONT_FILES) {
+    writeBinary(opts.outDir, out, readFileSync(join(root, 'node_modules', '@fontsource', src)), files);
+  }
+
   const css = stylesheet(root);
   const hash = createHash('sha256').update(css).digest('hex').slice(0, 10);
   const cssRel = `assets/site-${hash}.css`;
@@ -153,7 +175,18 @@ export function buildSite(opts: BuildOptions): BuildResult {
     islandCss: opts.islandCss,
     adsenseClient: opts.adsenseClient,
     date: opts.date,
-    guides: GUIDES.map(({ slug, title, description, group }) => ({ slug, title, description, group })),
+    verification: opts.verification,
+    guides: withDates(
+      ALL_GUIDES.map(({ slug, title, description, group, published, updated }) => ({
+        slug,
+        title,
+        description,
+        group,
+        published,
+        updated,
+      })),
+      opts.date,
+    ),
   };
 
   const pages = opts.pages ?? sitePages();
@@ -188,11 +221,16 @@ export function buildSite(opts: BuildOptions): BuildResult {
     write(opts.outDir, 'ads.txt', `google.com, ${publisher}, DIRECT, f08c47fec0942fa0\n`, files);
   }
 
-  const sitemapPages = pages.filter((p) => p.sitemap).map((p) => ({ path: p.meta.path }));
-  write(opts.outDir, 'sitemap.xml', sitemapXml(origin, sitemapPages, opts.date), files);
+  const sitemapPages = pages
+    .filter((p) => p.sitemap)
+    .map((p) => ({ path: p.meta.path, lastmod: p.lastmod ? p.lastmod(ctx) : opts.date }));
+  write(opts.outDir, 'sitemap.xml', sitemapXml(origin, sitemapPages), files);
+  write(opts.outDir, 'feed.xml', feedXml(origin, ctx.guides, opts.date), files);
   write(opts.outDir, 'robots.txt', robotsTxt(origin), files);
-  write(opts.outDir, 'llms.txt', llmsTxt(origin, GUIDES), files);
+  write(opts.outDir, 'llms.txt', llmsTxt(origin, ctx.guides), files);
   write(opts.outDir, 'manifest.webmanifest', manifestJson(), files);
+  // IndexNow ownership file: the key, served at /<key>.txt.
+  write(opts.outDir, `${INDEXNOW_KEY}.txt`, `${INDEXNOW_KEY}\n`, files);
 
   return { files, cssHref: ctx.cssHref };
 }
@@ -252,6 +290,10 @@ function main(): void {
     origin,
     date: buildDate(),
     adsenseClient: adsense,
+    verification: {
+      google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+      bing: process.env.BING_SITE_VERIFICATION || undefined,
+    },
     ...island,
   });
   if (existsSync(manifestDir)) rmSync(manifestDir, { recursive: true, force: true });

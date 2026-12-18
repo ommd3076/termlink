@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { SITE_NAME } from './config';
 import type { PageMeta, SiteContext } from './types';
 import { Header, Footer } from './Chrome';
+import { siteJsonLd } from './schema';
 
 interface DocumentProps {
   meta: PageMeta;
@@ -31,6 +32,10 @@ export function Document({ meta, ctx, children }: DocumentProps) {
         <title>{meta.title}</title>
         <meta name="description" content={meta.description} />
         {meta.noindex ? <meta name="robots" content="noindex" /> : null}
+        {meta.path === '/' && ctx.verification?.google ? (
+          <meta name="google-site-verification" content={ctx.verification.google} />
+        ) : null}
+        {meta.path === '/' && ctx.verification?.bing ? <meta name="msvalidate.01" content={ctx.verification.bing} /> : null}
         <link rel="canonical" href={canonical} />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content={SITE_NAME} />
@@ -47,17 +52,13 @@ export function Document({ meta, ctx, children }: DocumentProps) {
         <meta name="theme-color" content="#141413" />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <link rel="manifest" href="/manifest.webmanifest" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
-        />
+        {meta.feed ? <link rel="alternate" type="application/atom+xml" title="Termlink guides" href="/feed.xml" /> : null}
+        <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="stylesheet" href={ctx.cssHref} />
         {(ctx.islandCss ?? []).map((href) => (
           <link key={href} rel="stylesheet" href={href} />
         ))}
-        {(meta.jsonLd ? meta.jsonLd(ctx.origin) : []).map((obj, i) => (
+        {[...siteJsonLd(ctx.origin), ...(meta.jsonLd ? meta.jsonLd(ctx.origin, ctx.date) : [])].map((obj, i) => (
           <script
             key={i}
             type="application/ld+json"

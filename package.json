@@ -14,7 +14,8 @@
     "test": "vitest run --passWithNoTests",
     "check": "npm run typecheck && npm test && npm run build",
     "deploy": "npm run build && wrangler deploy",
-    "db:local": "wrangler d1 execute termlink-db --local --file=schema.sql"
+    "db:local": "wrangler d1 execute termlink-db --local --file=schema.sql",
+    "seo:ping": "node scripts/indexnow.mjs"
   },
   "dependencies": {
     "@simplewebauthn/browser": "^14.2.0",
@@ -25,6 +26,7 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261216.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "@fontsource/inter": "^5.3.2",
     "@resvg/resvg-js": "^2.6.2",
     "@types/node": "^26.6.12",

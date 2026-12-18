@@ -2,8 +2,7 @@ import React from 'react';
 import { SITE_NAME } from '../config';
 import type { PageMeta, SitePage, SiteContext } from '../types';
 import { ALL_GUIDES } from './data';
-
-const GROUPS = ['AI agents', 'Terminal', 'Fix errors', 'Alternatives'] as const;
+import { groupName, groupSlug, groupsOf } from './groups';
 
 export const guidesIndexMeta: PageMeta = {
   title: 'Termlink guides: share files from the terminal',
@@ -16,7 +15,11 @@ export const guidesIndexMeta: PageMeta = {
       '@type': 'CollectionPage',
       name: `${SITE_NAME} guides`,
       url: `${origin}/guides/`,
-      hasPart: ALL_GUIDES.map((g) => ({ '@type': 'WebPage', name: g.title, url: `${origin}/guides/${g.slug}/` })),
+      hasPart: groupsOf(ALL_GUIDES).map((group) => ({
+        '@type': 'CollectionPage',
+        name: groupName(group),
+        url: `${origin}/guides/${groupSlug(group)}/`,
+      })),
     },
   ],
 };
@@ -32,19 +35,27 @@ function GuidesIndex(_: { ctx: SiteContext }) {
         Short, practical guides for moving code and text files between machines, sharing them with AI coding agents,
         and fixing the errors that stop a pull from working.
       </p>
-      {GROUPS.map((group) => (
-        <section key={group} aria-labelledby={`group-${group.replace(/\s+/g, '-').toLowerCase()}`}>
-          <h2 id={`group-${group.replace(/\s+/g, '-').toLowerCase()}`}>{group}</h2>
-          <ul>
-            {ALL_GUIDES.filter((g) => g.group === group).map((g) => (
-              <li key={g.slug}>
-                <a href={`/guides/${g.slug}/`}>{g.title}</a>
-                <span> {g.description}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      {groupsOf(ALL_GUIDES).map((group) => {
+        const id = `group-${groupSlug(group)}`;
+        return (
+          <section key={group} aria-labelledby={id}>
+            <h2 id={id}>
+              <a href={`/guides/${groupSlug(group)}/`}>{groupName(group)}</a>
+            </h2>
+            <ul>
+              {ALL_GUIDES.filter((g) => g.group === group).map((g) => (
+                <li key={g.slug}>
+                  <a href={`/guides/${g.slug}/`}>{g.title}</a>
+                  <span> {g.description}</span>
+                </li>
+              ))}
+            </ul>
+            <p>
+              <a href={`/guides/${groupSlug(group)}/`}>All {groupName(group)} guides</a>
+            </p>
+          </section>
+        );
+      })}
     </div>
   );
 }

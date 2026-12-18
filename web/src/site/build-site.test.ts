@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { vi, describe, expect, it } from 'vitest';
 import { buildSite, islandAssets, islandCssFromManifest } from '../../../scripts/build-site';
 
-vi.setConfig({ testTimeout: 60_000 });
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 const ORIGIN = 'https://example.test';
 const ROOT = resolve(__dirname, '../../..');

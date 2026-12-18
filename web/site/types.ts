@@ -8,8 +8,8 @@ export interface PageMeta {
   description: string;
   /** Site-relative canonical path, for example "/guides/x/". */
   path: string;
-  /** JSON-LD objects for this page, built from the canonical origin. */
-  jsonLd?: (origin: string) => object[];
+  /** JSON-LD objects for this page, built from the canonical origin and build date. */
+  jsonLd?: (origin: string, date: string) => object[];
   /** OG image path. Defaults to /og/default.png. */
   ogImage?: string;
   /** Headline for a generated OG image at ogImage. */
@@ -20,13 +20,18 @@ export interface PageMeta {
   noindex?: boolean;
   /** Set to true only on pages that may show ads (the landing page). */
   ads?: boolean;
+  /** Links the Atom feed from this page's head. */
+  feed?: boolean;
 }
 
 export interface GuideSummary {
   slug: string;
   title: string;
   description: string;
-  group: 'AI agents' | 'Terminal' | 'Fix errors' | 'Alternatives';
+  /** Cluster name. Groups are derived from the guide data, so new names are allowed. */
+  group: string;
+  published?: string;
+  updated?: string;
 }
 
 export interface SiteContext {
@@ -40,6 +45,8 @@ export interface SiteContext {
   adsenseClient?: string;
   /** Build date as YYYY-MM-DD. */
   date: string;
+  /** Search engine verification tokens. Emitted on the landing page only. */
+  verification?: { google?: string; bing?: string };
   guides: GuideSummary[];
 }
 
@@ -49,5 +56,7 @@ export interface SitePage {
   meta: PageMeta;
   /** Include in sitemap.xml. */
   sitemap: boolean;
+  /** sitemap.xml lastmod (YYYY-MM-DD). Defaults to the build date. */
+  lastmod?: (ctx: SiteContext) => string;
   render: (ctx: SiteContext) => import('react').ReactNode;
 }

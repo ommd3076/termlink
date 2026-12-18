@@ -4,6 +4,7 @@ import { SITE_DESCRIPTION, SITE_NAME } from '../config';
 import { LANDING_FAQS } from '../faq';
 import { AdSlot } from '../AdSlot';
 import type { PageMeta, SitePage, SiteContext } from '../types';
+import { groupName, groupSlug, groupsOf, featuredGuides } from '../guides/groups';
 
 export const LANDING_TITLE = 'Termlink: send code to any terminal with one command';
 
@@ -13,17 +14,11 @@ export const landingMeta: PageMeta = {
     'Drop files or paste text, get a code, and anyone runs one command to get them in their folder. Free, no sign-up.',
   path: '/',
   ads: true,
+  feed: true,
 };
 
 function landingJsonLd(origin: string): object[] {
   return [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'WebSite',
-      name: SITE_NAME,
-      url: origin,
-      description: SITE_DESCRIPTION,
-    },
     {
       '@context': 'https://schema.org',
       '@type': 'SoftwareApplication',
@@ -159,6 +154,27 @@ function Landing({ ctx }: { ctx: SiteContext }): ReactNode {
           <h2 id="limits-title">Limits</h2>
           <p>These are the limits that apply to every drop. A single file can be at most 1 MB.</p>
           <LimitsTable />
+        </section>
+
+        <section aria-labelledby="popular-title">
+          <h2 id="popular-title">Popular guides</h2>
+          <ul>
+            {featuredGuides(ctx.guides).map((g) => (
+              <li key={g.slug}>
+                <a href={`/guides/${g.slug}/`}>{g.title}</a>
+              </li>
+            ))}
+          </ul>
+          <p>
+            Browse by topic:{' '}
+            {groupsOf(ctx.guides).map((group, i) => (
+              <React.Fragment key={group}>
+                {i > 0 ? ', ' : null}
+                <a href={`/guides/${groupSlug(group)}/`}>{groupName(group)}</a>
+              </React.Fragment>
+            ))}
+            .
+          </p>
         </section>
 
         <section aria-labelledby="faq-title">
