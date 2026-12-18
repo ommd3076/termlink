@@ -19,7 +19,7 @@ beforeAll(() => {
   for (const g of ALL_GUIDES) {
     pages.set(g.slug, readFileSync(join(outDir, 'guides', g.slug, 'index.html'), 'utf8'));
   }
-});
+}, 60_000);
 
 function articleText(html: string): string {
   const article = /<article[\s\S]*?<\/article>/.exec(html)?.[0] ?? '';

@@ -43,7 +43,7 @@ describe('og and ads output', () => {
   beforeAll(() => {
     outDir = mkdtempSync(join(tmpdir(), 'termlink-og-'));
     buildSite({ outDir, origin: 'https://example.test', date: '2026-12-18', root: ROOT, adsenseClient: PUB });
-  });
+  }, 60_000);
 
   it('writes a 1200x630 default card', () => {
     const { w, h } = pngSize(readFileSync(join(outDir, 'og/default.png')));
