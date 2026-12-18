@@ -9,6 +9,9 @@ import { ERROR_GUIDES } from './errors';
 import { ERRORS_WAVE1 } from './errors-wave1';
 import { TERMINAL_GUIDES } from './terminal';
 import { TERMINAL_WAVE1 } from './terminal-wave1';
+import { STACK_GUIDES } from './stacks';
+import { USECASE_GUIDES } from './usecases';
+import { GLOSSARY_GUIDES } from './glossary';
 import type { Guide } from './model';
 
 /** Every guide, in the order shown on the guides index. */
@@ -23,6 +26,9 @@ export const ALL_GUIDES: Guide[] = [
   ...ALTERNATIVE_GUIDES,
   ...ALTERNATIVES_WAVE1,
   ...ALTERNATIVES_WAVE2,
+  ...STACK_GUIDES,
+  ...USECASE_GUIDES,
+  ...GLOSSARY_GUIDES,
 ];
 
 export const GUIDES: GuideSummary[] = ALL_GUIDES.map((g) => ({
