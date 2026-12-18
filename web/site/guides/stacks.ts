@@ -67,6 +67,17 @@ export const STACK_GUIDES: Guide[] = [
           },
         ],
       },
+      {
+        heading: 'Check the app after the install',
+        body: [
+          { p: 'After npm ci, start the app and open the main route in a browser. If the page loads but a form or API call fails, check the server log first, because missing environment variables are the most common cause. Express apps often read the port from an environment variable and fall back to 3000, so the log line that says the server is listening tells you which address to open.' },
+          { p: 'Run npm ls --depth=0 once to confirm the top-level packages match package.json. A mismatch usually means the lock file and the manifest were edited by hand, and the fix is to regenerate the lock file on the sender machine, then create a new drop. Do not paste dependency versions into the README by hand, because they go stale quickly.' },
+        ],
+      },
+      {
+        heading: 'Keep the drop reviewable',
+        body: [{ p: 'Before you create the drop, read the list of files the way the recipient will see it. Every file should have a clear reason to be there, and every reason should match a line in the README. Remove generated files such as coverage reports and compiled assets, because they make the drop harder to review and can hide a real change. A short, reviewable drop is also easier to pull into a second run if the first one fails halfway through.' }],
+      },
     ],
     withTermlink: [
       {
@@ -171,6 +182,17 @@ export const STACK_GUIDES: Guide[] = [
             ],
           },
         ],
+      },
+      {
+        heading: 'Check the build output',
+        body: [
+          { p: 'Run npm run build once on the recipient machine and check that it finishes without errors. A build catches problems the dev server can hide, such as an unused import that becomes an error in the production configuration, or a file name whose case does not match the import. The build writes files to dist, which you can preview with npm run preview.' },
+          { p: 'If the page works in development but breaks after the build, look at paths. A link that starts with a slash points to the root of the site, and a deployed app may serve from a subfolder. Set the base option in vite.config.js when the app is hosted somewhere other than the root, and keep that setting in the file you share.' },
+        ],
+      },
+      {
+        heading: 'Share environment variable names',
+        body: [{ p: 'Vite exposes only variables whose names start with VITE_ to the browser code, which is a useful reminder of what a shared file can reveal. In the example file, list each variable name with a placeholder value and one line about what it controls. Do not include real API keys in the example, even for a public service, because a drop is readable by anyone who has its code. The recipient fills in their own value and keeps it in their local env file, which Git and the drop should both ignore.' }],
       },
     ],
     withTermlink: [
@@ -287,6 +309,17 @@ export const STACK_GUIDES: Guide[] = [
           },
         ],
       },
+      {
+        heading: 'Test the script with sample input',
+        body: [
+          { p: 'Run the script once with a small sample input, and compare the output with the example in the README. Use a file you can read easily, so a wrong result is obvious. If the script reads a file that the drop does not include, the error names the file path, which tells you exactly what to add or what to describe.' },
+          { p: 'Add a short test or a self-check at the bottom of the README so the recipient can confirm the install works before they use real data. A command such as python main.py --version or a one-line smoke test is enough, and it saves a round of messages when the first run fails for a reason the install did not catch.' },
+        ],
+      },
+      {
+        heading: 'Handle data files and paths',
+        body: [{ p: 'Scripts that read data files often break on a second machine because the path was written for the sender\'s folder layout. Use paths relative to the script file, computed with the standard library\'s pathlib module, so the script finds its data whichever folder it runs from. Include a small sample data file in the drop when the real data is private, and say in the README what the sample contains and how it differs from the real file. A sample that matches the column names and types is enough to test the logic. Record the Python version you tested with in the README, and mention any package whose version matters, such as a library that changed its function names between major releases. When the recipient runs the script on a different version, the README tells them whether a mismatch is the likely cause, which saves time that would otherwise go to searching for a bug in the code.' }],
+      },
     ],
     withTermlink: [
       {
@@ -398,6 +431,17 @@ export const STACK_GUIDES: Guide[] = [
           },
         ],
       },
+      {
+        heading: 'Check the database on the recipient side',
+        body: [
+          { p: 'If the app uses SQLite, the database file is created when the code opens it or when you run a setup command. Document which of those happens, so the recipient knows whether to expect a new empty file. A schema.sql file or a flask command that creates the tables gives the same result on every machine and does not depend on a binary file.' },
+          { p: 'Keep the secret key out of the drop, and read it from an environment variable. A missing key usually causes a clear error at startup, and the README should name the variable and show a placeholder value. Reusing one secret across machines is not a risk for a local test, but a deployed copy must always use its own key.' },
+        ],
+      },
+      {
+        heading: 'Plan the static and template folders',
+        body: [{ p: 'Flask looks for templates in a folder named templates next to the app, and for static files in a folder named static. If you move the app into a package, these folders move with it, and the Flask constructor arguments may need to change. Check the layout after you pull, by loading one page that uses a template and one that uses a stylesheet. A missing stylesheet is the easiest problem to miss, because the page still renders, only without its styles. Also check that the debug setting is off before the app is shared with anyone else. The debugger in development mode runs code from a browser request, so a debug server must never sit on a network that others can reach. Note the setting in the README as a clear warning, so the recipient knows to keep it on for local work only and to leave it off when they expose the app.' }],
+      },
     ],
     withTermlink: [
       {
@@ -508,6 +552,17 @@ export const STACK_GUIDES: Guide[] = [
             ],
           },
         ],
+      },
+      {
+        heading: 'Check the project with the built-in checks',
+        body: [
+          { p: 'Run python manage.py check after the migrations finish. The command reads the settings, the URL configuration and the installed apps, and it reports common mistakes such as a missing template directory or a wrong setting type. A clean result means the project is wired together correctly, even before you load a page.' },
+          { p: 'If the project has tests, run python manage.py test as well. A failing test often points to an assumption about the data, such as a fixed user id, that differs on a fresh database. Fix the test to create its own data rather than depending on the sender\'s database, so the test passes on every machine.' },
+        ],
+      },
+      {
+        heading: 'Keep settings in one place',
+        body: [{ p: 'A Django settings file that reads everything from the environment is easier to share than one with values written inside it. Put each setting that differs between machines behind an environment variable with a safe default, such as a local database path, and keep the real secret out of the file. Document the variables in the README in a short list. When the recipient sets one of them incorrectly, the settings file can raise a clear error at startup, which is quicker to fix than a failure on the first page load. Mention the Django version in requirements.txt in the README too, because a migration generated by one major version can fail on another. Note any third-party app that needs a system library, since the pip install fails on a machine without the library and the error names the missing component. A short list of those libraries saves a search when the install stops halfway.' }],
       },
     ],
     withTermlink: [
@@ -624,6 +679,17 @@ export const STACK_GUIDES: Guide[] = [
         heading: 'Check the build',
         body: [{ p: 'After the build, confirm the result before you rely on it. Run the tests, then look at the output folder. A successful run prints BUILD SUCCESS at the end of the log, and the test report lists each test class with its pass or fail count. If a test fails, read the first failure, because later failures are often a knock-on effect of the first one. A common cause on a second machine is a test that reads a file path written for the sender\'s computer, so check any path in the test code and make it relative to the project folder.' }],
       },
+      {
+        heading: 'Run the tests and check the output',
+        body: [
+          { p: 'After the build, run the tests and read the report in target/surefire-reports. A passing build with no tests tells you little, so check the number of tests that ran. A test that reads a file by an absolute path from the sender computer fails on the recipient machine, so relative paths are safer.' },
+          { p: 'Keep the Java version in pom.xml and in the README in step. When the recipient has a newer JDK than the project targets, the build usually still works, but an older JDK fails on the first newer feature. Name the minimum version in the README so the failure is obvious.' },
+        ],
+      },
+      {
+        heading: 'Check dependency downloads',
+        body: [{ p: 'The first Maven build downloads every dependency listed in pom.xml from a repository, which needs a working network connection. On a machine behind a proxy, the build fails with a message about an unresolved dependency, and the fix is in the Maven settings file, not in the project. Keep the pom.xml simple, avoid repository URLs that are not public, and list any extra repository in the README. A dependency that is no longer published breaks every new build, so pin versions rather than using a range.' }],
+      },
     ],
     withTermlink: [
       {
@@ -739,6 +805,17 @@ export const STACK_GUIDES: Guide[] = [
         heading: 'Check that the app is running',
         body: [{ p: 'Start with one request you can predict. Call the health endpoint or a simple list endpoint with curl or a browser, and compare the answer with what the README says it should return. Then check the log for warnings about missing properties or database connections, because those warnings often appear before a failure. If the app stops on startup, the error message names the property or bean that failed, so fix that setting in the local properties file and start the app again.' }],
       },
+      {
+        heading: 'Check the health endpoint',
+        body: [
+          { p: 'Spring Boot apps with the actuator dependency expose a health endpoint at /actuator/health. Calling it after startup gives a quick signal that the database connection and the other components are ready. If the endpoint is not present, call one of the controllers from the README, which serves the same purpose for a small project.' },
+          { p: 'Before you share, check that the example properties file lists every key the code reads. A key that is read but not documented causes a startup failure that the recipient must trace back to the source. A short table in the README, with the key, its purpose and a placeholder value, prevents most of those trips.' },
+        ],
+      },
+      {
+        heading: 'Use profiles for local settings',
+        body: [{ p: 'Spring Boot profiles let one project run with different settings, such as a local profile for the recipient machine and a test profile for the tests. A file named application-local.properties is read only when the local profile is active, which makes it a clean place for machine-specific values. Share the example version of that file, and tell the recipient to activate the profile with the command in the README. The profile name in the command should match the file name exactly.' }],
+      },
     ],
     withTermlink: [
       {
@@ -850,6 +927,17 @@ export const STACK_GUIDES: Guide[] = [
             ],
           },
         ],
+      },
+      {
+        heading: 'Run the program with a test input',
+        body: [
+          { p: 'After the build, run the program with a small input file and compare the output with the expected result in the README. A test input in the drop, such as input.txt, lets the recipient confirm the build in one command. Keep the file text-only, which matches the drop rules.' },
+          { p: 'Build with warnings turned on, using -Wall -Wextra with gcc or clang, or the equivalent for MSVC. Warnings often flag the same mistakes on every machine, and fixing them before you share the code avoids the situation where a program builds on your machine and misbehaves on theirs because of an uninitialized variable.' },
+        ],
+      },
+      {
+        heading: 'Keep platform code separate',
+        body: [{ p: 'A program that uses platform-specific calls is easier to share when those calls sit in their own files. A file for Windows and a file for POSIX systems, selected by the build file, keeps the rest of the code portable. The build file then decides which file to compile for each platform, and the README names the compiler and the flags for each one. This layout makes the difference between platforms visible instead of hidden in preprocessor blocks that nobody reads. Mention the C or C++ standard you compiled against, such as C11 or C++17, in the build file and in the README. A compiler that defaults to an older standard rejects code that uses newer features, and the error message does not always name the standard. Setting the standard explicitly in the build file removes that guessing from the recipient\'s first build. Note in the README whether the program uses threads or only one thread, since a build flag for threading is easy to forget on a second machine.' }],
       },
     ],
     withTermlink: [
@@ -967,6 +1055,17 @@ export const STACK_GUIDES: Guide[] = [
         heading: 'Check the build',
         body: [{ p: 'After the first successful build, run go vet and the tests, so the recipient sees the same result you saw. go vet reports suspicious code without running it, and go test runs the test files in each package. A failing test usually names the file and line, which tells you whether the problem is in the code or in a file that was left out of the drop. Compare the list of packages with the folders you sent, since a missing package folder is the most common reason for an import error.' }],
       },
+      {
+        heading: 'Run the tests and format check',
+        body: [
+          { p: 'Run go test ./... from the module folder to execute every test in every package. A failing test that depends on a file outside the module points to a path that was not included in the drop. Go tests run in the package folder, so relative paths inside the test code are the safe choice.' },
+          { p: 'Run gofmt -l . to list files that are not formatted. An empty output means the formatting matches the standard. Sharing formatted code reduces noise in later diffs, and it helps the recipient see the real changes when they make their own edits.' },
+        ],
+      },
+      {
+        heading: 'Keep the module path stable',
+        body: [{ p: 'The module path in go.mod is the name every import uses, and changing it later breaks every file that imports the old name. Choose a path that matches where the code will live, such as a repository address, even if the code is only shared for now. When you move the code to a new address, update the module line and run go mod tidy so the import paths and the lock file agree. A stable path also makes later sharing easier, because the recipient sees the same imports you do.' }],
+      },
     ],
     withTermlink: [
       {
@@ -1075,6 +1174,17 @@ export const STACK_GUIDES: Guide[] = [
       {
         heading: 'Check the result',
         body: [{ p: 'Run cargo build and then cargo test to confirm the project compiles on the recipient machine. Cargo prints each crate it compiles, and a warning does not stop the build, so read the warnings as well as the errors. A failed test lists its name and the assertion that failed. If the build works but cargo run prints nothing, check whether the program reads its input from a file or from the command line, because the program may be waiting for an argument you have not provided.' }],
+      },
+      {
+        heading: 'Check the lints and the tests',
+        body: [
+          { p: 'Run cargo clippy after the build to see common mistakes that the compiler does not report. Clippy is part of the standard toolchain, and its output names the line and the reason. Fixing the reported lines before you share the project makes the first build on the recipient side cleaner.' },
+          { p: 'If the project uses features, document them in the README and in Cargo.toml. A command such as cargo run --features demo tells the recipient which optional code to enable. A missing feature flag is a common reason for a run that compiles but does nothing visible.' },
+        ],
+      },
+      {
+        heading: 'Keep the workspace small',
+        body: [{ p: 'A Cargo workspace with many crates is hard to share in one drop, because each crate has its own manifest and the paths between them must stay correct. For a classroom or a workshop, a single crate with a few modules is clearer than a workspace. If you do share a workspace, include the root Cargo.toml and every member\'s manifest, and check that the member list matches the folders you sent. A missing member is reported only when the recipient runs a command that touches it.' }],
       },
     ],
     withTermlink: [
@@ -1191,6 +1301,17 @@ export const STACK_GUIDES: Guide[] = [
         heading: 'Check the pages',
         body: [{ p: 'Open the home page and one form or API route, then check the server output in the terminal where php -S is running. The built-in server prints each request with its status code, so a 404 shows a wrong URL and a 500 shows an error in the code or a missing extension. If the page is blank, turn on error display in your local php.ini only on the recipient machine, and turn it off again before the app runs anywhere else.' }],
       },
+      {
+        heading: 'Check the routes and the extensions',
+        body: [
+          { p: 'Load each route the README lists, and check the status code in the server log. A 404 means the route file or the web server rewrite rule is missing, and a 500 points to code or a missing extension. The built-in server does not read .htaccess files, so a rewrite rule that works on a shared host can fail locally.' },
+          { p: 'Run composer validate once before you share the project. It checks composer.json for syntax and for lock file mismatches, which are the errors a recipient hits first. A clean result means the autoload section and the dependency list agree with each other.' },
+        ],
+      },
+      {
+        heading: 'Keep the database settings out of the code',
+        body: [{ p: 'A PHP config file that reads the database credentials from the environment is safer to share than one with the values written in. Use getenv or the $_ENV array with a default for local development, and document each variable in the README. The example file then lists the variables with placeholder values, and the recipient copies it to .env or sets the variables in their shell. This keeps the code identical for every machine and the secrets on one machine only. Note the PHP extensions the project needs in the README, such as pdo_sqlite or mbstring, and show the command that lists the installed extensions. A missing extension is one of the most common causes of a blank page in a PHP project, and a short check before the first run turns a confusing error into a quick fix.' }],
+      },
     ],
     withTermlink: [
       {
@@ -1301,6 +1422,17 @@ export const STACK_GUIDES: Guide[] = [
       {
         heading: 'Check the links',
         body: [{ p: 'Click through every page and every link once. Open the browser developer tools and look at the Console and Network tabs, which list each file that failed to load with its status code. A 404 for a CSS or JS file means the path differs from the folder you sent. Test the page at a narrow width as well, because a layout that depends on a missing image or a fixed size can look broken on a phone while looking correct on a desktop.' }],
+      },
+      {
+        heading: 'Check the page in two browsers',
+        body: [
+          { p: 'Open the site in two different browsers, and check the layout at a narrow width. Layout differences often come from a CSS property that one engine handles differently, and a second browser catches them early. Use the developer tools to confirm that each stylesheet and script loaded without an error.' },
+          { p: 'Keep the site self-contained. A script loaded from a public CDN works only when the recipient is online, and the page breaks silently when the request is blocked. Copy small libraries into the js folder, or note the dependency in the README so the recipient knows what to download.' },
+        ],
+      },
+      {
+        heading: 'Keep the file names simple',
+        body: [{ p: 'File names with spaces, uppercase letters and symbols cause broken links on some servers and in some command line tools. Use lowercase letters, digits and hyphens, such as about-us.html and main-nav.css, and use the same spelling in every link. A consistent naming rule is easy to check by eye, and it prevents the kind of error where a page works on one machine and loads with missing styles on another. Rename files before you create the drop, not after the recipient has pulled them.' }],
       },
     ],
     withTermlink: [
@@ -1418,6 +1550,17 @@ export const STACK_GUIDES: Guide[] = [
         heading: 'Check the tables',
         body: [{ p: 'After the scripts run, list the tables and count the rows in each one. In SQLite, the .tables command lists them and SELECT COUNT(*) FROM table_name shows the row count. Compare the counts with the numbers the README gives. A table with zero rows after the seed step usually means the insert statements failed silently in a script that continues after errors, so check the full output of the run, not only the last line.' }],
       },
+      {
+        heading: 'Test the queries on the seed data',
+        body: [
+          { p: 'Run each query in the queries folder once against the seed data, and read the result. A query that returns an empty set on seed data may be right, but it also may be wrong, so check the row count against what you expect. Add a comment at the top of each query that describes the expected result, so a later reader can compare.' },
+          { p: 'Use transactions in the seed file when the engine supports them. A transaction makes a failed load roll back, so the database never ends up with half the rows. SQLite, PostgreSQL and MySQL with InnoDB all support this pattern, but the exact statement names differ, so check the README for the engine you use.' },
+        ],
+      },
+      {
+        heading: 'Order the files clearly',
+        body: [{ p: 'A numbered prefix on each script, such as 01-schema.sql and 02-seed.sql, shows the order in which the scripts must run. Without it, a recipient may run the seed file first and see foreign key errors that have nothing to do with the data. Put the run order in the README as a single list of commands, one per line, so a person can copy the list and run it without thinking about the sequence. A short script that runs the files in order is also useful, when the engine allows it.' }],
+      },
     ],
     withTermlink: [
       {
@@ -1533,6 +1676,17 @@ export const STACK_GUIDES: Guide[] = [
       {
         heading: 'Check the connection',
         body: [{ p: 'Before you trust the models, check the connection. Start the app and watch the log for a line that confirms the connection opened. Then save one test document through a route or a short script, read it back, and delete it. If the connection fails, the error names the host and port, which tells you whether MONGODB_URI is wrong or the database is not running. Keep test documents out of any drop you send, because they can contain names and emails.' }],
+      },
+      {
+        heading: 'Validate the models',
+        body: [
+          { p: 'Create one document from each model in a short script, and call validate on it before saving. The validation error names each field that fails the schema rules, which is quicker than finding the problem after a failed request. A script like this is also a good first test for the recipient.' },
+          { p: 'Use indexes on the fields the queries filter by, and list them in the model file. Mongoose creates indexes when the application starts, unless you turn that off, so the recipient gets the same indexes you tested with. Note any unique index in the README, because a duplicate value is the most common error on a fresh database.' },
+        ],
+      },
+      {
+        heading: 'Name collections deliberately',
+        body: [{ p: 'Mongoose derives the collection name from the model name, which is convenient but surprising when a model is renamed. A rename creates a new empty collection, and the old documents stay where they were. If the collection name matters for the project, set it in the schema options, such as the collection option, so the name stays the same when the model changes. Note the collection names in the README next to the model names, so the recipient can find the data they expect. Mention the MongoDB server version the project was tested with in the README. Some Mongoose versions require a minimum server version, and a mismatch often shows up as an error on the first query rather than at connection time. A line in the README that names both versions helps the recipient confirm their setup before they debug the models.' }],
       },
     ],
     withTermlink: [

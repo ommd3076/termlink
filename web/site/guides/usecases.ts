@@ -71,6 +71,17 @@ export const USECASE_GUIDES: Guide[] = [
           },
         ],
       },
+      {
+        heading: 'Handle students who fall behind',
+        body: [
+          { p: 'Some students will miss the first step, and the lesson should cope with that. Put the same pull command on the board with the folder step, and keep a second code ready for the late arrivals. A short checklist with three checks, such as the file list, the first run and the expected output, lets a student find their own mistake before they ask for help.' },
+          { p: 'Ask students to report the first error exactly as it appears, not a summary. An error message names the file or the command that failed, and that information is often enough to fix the problem in a minute. Keep a list of the common errors from the previous session, so the instructor can answer them without a search.' },
+        ],
+      },
+      {
+        heading: 'Keep the exercise tests visible',
+        body: [{ p: 'Students learn more from an exercise when they can see the test that checks it, and when the test explains what a correct answer looks like. Include the test file in the drop, with comments that describe each case in plain words. The test then serves as a checklist. A student who sees one test fail knows which part of the exercise to revisit, without the instructor having to explain it for each person.' }],
+      },
     ],
     withTermlink: [
       {
@@ -166,6 +177,17 @@ export const USECASE_GUIDES: Guide[] = [
         heading: 'Plan for a slow network',
         body: [{ p: 'Workshop rooms often have a weak or shared connection, and a pull of a few small files is quick, but the first run also downloads any dependencies the README asks for. Ask attendees to install those dependencies during the setup slot rather than during the exercise. Keep a copy of the required packages in a local cache folder if the instructor can provide one, and note in the README which step needs the network, so a late attendee knows where they are stuck. Run the whole sequence once on a machine with the same connection before the session starts.' }],
       },
+      {
+        heading: 'Keep the exercises in order',
+        body: [
+          { p: 'Number each exercise and make each one build on the last, so an attendee who finishes early can start the next one without help. Put the expected output in the README for each step, which lets people check themselves. A step that depends on a file from a later exercise is the most common reason a workshop stalls.' },
+          { p: 'Plan a short recovery path for each exercise. A reset note such as copy the file from exercise 02 tells a stuck attendee how to return to a known state without asking for help. The recovery path also makes it easier for you to help people in the room, since you can point to one line instead of debugging each machine.' },
+        ],
+      },
+      {
+        heading: 'Set a clear end point',
+        body: [{ p: 'A workshop runs well when attendees know what finished looks like. End each session with one visible result, such as a page that loads, a test that passes or a program that prints a value. Write that result in the README with a short screenshot description, or a sample of the expected output in text. A clear end point helps people who are stuck to recognize how far they got, and it gives the fast finishers a natural next step. Plan the break times around the exercises. A natural break after the step that installs the tools lets late arrivals catch up, and the fast finishers can read the next step in the README. A workshop that includes a break in its plan finishes more evenly than one that expects everyone to keep the same pace throughout.' }],
+      },
     ],
     withTermlink: [
       {
@@ -258,7 +280,18 @@ export const USECASE_GUIDES: Guide[] = [
       },
       {
         heading: 'Keep the handoff short',
-        body: [{ p: 'A hackathon handoff works best when the drop holds one working state, not every experiment. Before you create the drop, delete failed branches of the code, half-written scripts and debugging output that no one needs. Put one short note at the top of the README with the three things the teammate should try first. The smaller the drop, the faster the pull and the easier it is to find the change you need.' }],
+        body: [{ p: 'A hackathon handoff works well when the drop holds one working state, not every experiment. Before you create the drop, delete failed branches of the code, half-written scripts and debugging output that no one needs. Put one short note at the top of the README with the three things the teammate should try first. The smaller the drop, the faster the pull and the easier it is to find the change you need.' }],
+      },
+      {
+        heading: 'Plan the last hour',
+        body: [
+          { p: 'Plan the handoff for the last hour of the event, when people are tired and the code changes fastest. Agree on one drop time, such as 30 minutes before the end, and do not accept changes after that point without a new drop. A fixed time keeps the team from sending five small drops that nobody can match to a version.' },
+          { p: 'After the event, delete the local snapshot folders and remove the copies of any secret you used during testing. Revoke any key that was in a drop, even briefly. A short cleanup at the end of an event prevents a leaked credential from surviving into the next project.' },
+        ],
+      },
+      {
+        heading: 'Name the owner of each file',
+        body: [{ p: 'In a team hackathon, each file should have one person who knows its purpose and can answer a question about it. A short ownership list in the README, with file names and first names, lets the teammate who receives the drop ask the right person quickly. The list also shows which parts are unfinished, which prevents two people from rewriting the same function during the last hour of the event. Record the commands that build and start the project in the README at the top, before any explanation. A teammate who receives the drop in the middle of a sprint needs the run command first, and the design notes can wait. Keep each command on its own line in a code block, so it can be copied without editing.' }],
       },
     ],
     withTermlink: [
@@ -357,6 +390,17 @@ export const USECASE_GUIDES: Guide[] = [
         heading: 'Name the snapshots',
         body: [{ p: 'Good names make handoffs easy to follow. A name such as login-form-step2 tells the other person what the snapshot holds and where it sits in the session. Write the name in the chat with the drop code, so both people can match the code to the change, and keep the snapshot list in one note that both people can see. When a snapshot turns out to be the wrong one, leave it in its folder and move on, instead of copying files back and forth by hand.' }],
       },
+      {
+        heading: 'Switch roles without losing the thread',
+        body: [
+          { p: 'When the roles switch, the new driver should pull the latest snapshot into a fresh folder before typing. The person who was navigating can then explain what they changed in their head while looking at the same files. A quick summary in chat, with the drop code, keeps both people on the same snapshot.' },
+          { p: 'Keep one note for the session, with the open questions and the decisions. A drop holds the code but not the reasoning, and the note is what lets the next session start where this one ended. Link the note from the first line of the README so a new reader finds it.' },
+        ],
+      },
+      {
+        heading: 'Agree on the pace of handoffs',
+        body: [{ p: 'Pairs settle into a rhythm, and the right pace is different for each team. A handoff every ten or fifteen minutes suits a short task, while a longer design session may need one drop per completed step. Agree on the rhythm at the start of the session, and say when a handoff is needed, such as before a risky refactor. A shared rhythm keeps both people focused on the code rather than on the question of when to send it. Keep the handoff messages short and specific. A message that says what changed, which file it changed, and which test now passes gives the other person enough context to continue without a long conversation. A vague message such as I fixed the bug forces a review of every file, which costs more time than the handoff saves.' }],
+      },
     ],
     withTermlink: [
       {
@@ -449,6 +493,17 @@ export const USECASE_GUIDES: Guide[] = [
       {
         heading: 'Review before you share',
         body: [{ p: 'Read each file from top to bottom before you create the drop. Look for values you do not recognize, lines that point to a machine name, and comments that contain notes about a person or a project. Many leaks come from a comment, not from a value. If you are unsure whether a line is safe, remove it and let the recipient add their own version. A short review takes a few minutes and prevents a problem that a drop cannot undo.' }],
+      },
+      {
+        heading: 'Document where each file goes',
+        body: [
+          { p: 'A template is only useful when the recipient knows where it belongs. Write a line for each file that gives its destination, such as the home folder on macOS and Linux or the user profile on Windows, and the command that checks the result. A table with three columns for the file name, the destination and the check keeps the setup predictable.' },
+          { p: 'Do not overwrite an existing dotfile without a backup. Copy the old file to a name with a date before you move the new template in, so you can restore it if a setting breaks something. A backup costs one line and removes most of the fear that stops people from trying a shared config.' },
+        ],
+      },
+      {
+        heading: 'Test one file at a time',
+        body: [{ p: 'Apply the shared configuration one file at a time, and test the tool after each change. A broken alias or a bad formatter setting is easy to find when only one file has changed. If a change breaks a tool, restore the backup of that file and read the error before you try another file. A step-by-step approach makes it clear which line caused the problem, which a bulk copy does not. Keep the templates in a folder with a README at the top level, and list each file with its destination in a table. A table of three columns, the template name, the destination and the check command, gives the recipient a complete setup plan in one read. It also makes a later review easier, because each row can be checked on its own.' }],
       },
     ],
     withTermlink: [
@@ -543,6 +598,17 @@ export const USECASE_GUIDES: Guide[] = [
       {
         heading: 'Make the script repeatable',
         body: [{ p: 'A setup script should be safe to run twice. Check whether a tool is already installed before you install it, and skip a step when its result already exists. Print a message for each step, so a teammate can see where a failure happened. Avoid steps that delete folders, and keep any destructive step behind a question that the teammate answers. A repeatable script also helps the next person who joins the team. Name each script after its job, such as setup.ps1 for Windows, so teammates know which one to run.' }],
+      },
+      {
+        heading: 'Test the script on a clean machine',
+        body: [
+          { p: 'Run the setup script on a machine that has none of the tools installed, or in a fresh virtual machine. Most setup failures are hidden by a tool that is already present on your own computer. A clean test finds the missing step, and the output of that run becomes the list of checks in the README.' },
+          { p: 'Keep the script short enough that a teammate can read it in two minutes. If it grows past a screen, split it into one script per task, such as one for dependencies and one for the database. Each small script can then be read, tested and rerun on its own.' },
+        ],
+      },
+      {
+        heading: 'Log what the script does',
+        body: [{ p: 'A setup script should print what it is about to do before it does it, and what it finished doing afterwards. A short log line for each step gives the teammate a record to share if something fails. Write the log to the screen and, if your team uses it, to a file in the project folder that is ignored by version control. The log is the first thing to look at when a teammate reports that the setup did not work on their machine. Name the minimum versions of each tool in a comment at the top of the script, and check them with a comparison, not a string match. A version check that fails with the actual and required versions tells the teammate what to upgrade. A message that says only that a tool is wrong sends people to search, which is slower and less reliable than reading the version they have.' }],
       },
     ],
     withTermlink: [
@@ -640,6 +706,17 @@ export const USECASE_GUIDES: Guide[] = [
       {
         heading: 'Check the lab tools first',
         body: [{ p: 'Before you pull the project, check the tools the lab machine has installed. Run the version commands for your language and package manager, and compare them with the version in your notes. If a tool is missing, ask the lab administrator to install it instead of installing it yourself, because many lab machines do not allow user-level installs. Note any gap in your README so the next session starts from a known state.' }],
+      },
+      {
+        heading: 'Handle a lab with restricted installs',
+        body: [
+          { p: 'Some labs allow only a fixed set of software. If the language or package manager you need is missing, ask the administrator to add it before the session, and name the exact version. A request that lists the version, the reason and the commands you will run is easier to approve than a general request.' },
+          { p: 'If the lab blocks the drop address, use the paste tab on your phone to move a single file instead, or ask the administrator whether the site can be allowed for the session. Never try to disguise the request or change proxy settings to get around a lab rule. The rule exists for every user of the machine.' },
+        ],
+      },
+      {
+        heading: 'Confirm the result before you leave',
+        body: [{ p: 'Before you leave the lab, run the project once on the lab machine and save the output to a text file in your own folder. The output is proof that the move worked, and it helps the next session if something changed on the machine overnight. Then remove the project folder, the downloaded packages you no longer need and any temporary files, so the next user starts with a clean machine. Save a short list of the tools and their versions in a text file at the top of the project folder, so the lab machine can be compared with your laptop at a glance. If a version differs, note the difference in the README, and expect to adjust one or two commands. The list also helps the next person who works on the project in the same lab.' }],
       },
     ],
     withTermlink: [
@@ -741,6 +818,17 @@ export const USECASE_GUIDES: Guide[] = [
       {
         heading: 'Use the right form for the job',
         body: [{ p: 'A phone handoff suits a short fix, a single config value or a few lines of a script. For a larger change, paste each file separately with its own name, so the folder on the computer stays clear. If the content is for a chat assistant, the Markdown form gives one document with each file in a fenced block, which is easier to paste into a chat window than several separate pulls. Pick the form before you create the drop, because it decides what the recipient runs. Keep the paste short enough to read on the other machine before you run anything.' }],
+      },
+      {
+        heading: 'Keep secrets off the phone',
+        body: [
+          { p: 'A phone is a shared device in many cases, and its clipboard history can hold a secret for longer than you expect. Remove any token or password from the pasted text before you create the drop, and clear the clipboard afterwards. Treat a phone handoff the same way you would treat any public message.' },
+          { p: 'After the pull, read the file on the computer before you run it. Look for characters that look like quotes but are not, and for indentation that changed when the text went through the phone keyboard. A quick read catches most of these problems before they turn into a confusing error.' },
+        ],
+      },
+      {
+        heading: 'Write the file name first',
+        body: [{ p: 'Choose the file name before you paste the text, because the name decides the extension and the editor that opens the file. A name such as check.sh tells the computer to treat the file as a shell script, while a name without an extension opens as plain text. Typing the name first also means the pasted text lands in a file that is already the right type, which saves a rename step on the computer.' }],
       },
     ],
     withTermlink: [

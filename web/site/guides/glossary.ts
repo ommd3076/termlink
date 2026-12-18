@@ -72,6 +72,17 @@ export const GLOSSARY_GUIDES: Guide[] = [
         heading: 'Common mistakes',
         body: [{ p: 'A frequent mistake is treating the response as a string when it is an object, or the other way round. Check the type with Get-Member or by printing the value first. Another is forgetting that irm sends a GET request by default, so a form that needs POST must pass -Method POST and a body. When a call fails, the error includes the status code, which tells you whether the address, the authorization or the server is the problem.' }],
       },
+      {
+        heading: 'Work with the returned object',
+        body: [
+          { p: 'Once irm returns an object, you can pipe it into Where-Object, Select-Object or Format-Table to filter and display only the fields you need. For example, a list of records can be reduced to two columns in one line. Use Get-Member on the result to see the properties the reply exposed, which is quicker than reading the API documentation for a small call.' },
+          { p: 'Headers and authentication are the usual next steps after a plain GET. Pass a hashtable to -Headers to set a header such as Accept, and use -Body with -ContentType for a POST. Keep secrets out of scripts, and read them from an environment variable or a secure store, not from the command line history.' },
+        ],
+      },
+      {
+        heading: 'Handle errors from irm',
+        body: [{ p: 'When the server returns an error status, irm throws an exception, and the message includes the status code and the response body. Wrap the call in try and catch, and print the message so you can see whether the address, the authorization or the server caused the failure. A script that stops with a clear message is easier to debug than one that continues with an empty value, which is a common source of confusing later errors.' }],
+      },
     ],
     withTermlink: [
       {
@@ -173,6 +184,17 @@ export const GLOSSARY_GUIDES: Guide[] = [
         heading: 'Safer habits',
         body: [{ p: 'Save the text to a file and open it before you run it, then call the file by its path. Name the file so you remember where it came from. If a script must come from a pipeline, keep the pipeline short and read the text in a separate step first. These habits cost a few seconds and turn an opaque one-liner into something you have reviewed.' }],
       },
+      {
+        heading: 'Where iex appears in practice',
+        body: [
+          { p: 'Invoke-Expression is most often seen in installer lines and in older scripts that build a command as a string. When you find iex in a script you did not write, search for where its input comes from. If the input is a fixed string in the file, the risk is small; if it includes data from a file, a web request or a user, the risk is larger and the script needs a review.' },
+          { p: 'A safer replacement for building a command as a string is the call operator with a script block, or passing the parts as separate arguments. Both keep PowerShell from parsing the text again, which removes an entire class of quoting bugs.' },
+        ],
+      },
+      {
+        heading: 'Test the text before you run it',
+        body: [{ p: 'A safe habit is to print the text that iex would run, before you run it. Assign the text to a variable and write it to the screen, then run it once you have read it. This costs one line, and it shows any unexpected command, such as a call that deletes files or changes settings. The same habit is useful for any script that builds commands from data, because a single odd character can change the meaning of the whole line.' }],
+      },
     ],
     withTermlink: [
       {
@@ -269,6 +291,17 @@ export const GLOSSARY_GUIDES: Guide[] = [
       {
         heading: 'How to check a script first',
         body: [{ p: 'Download the script with -o, open it in an editor or with less, and look for commands that delete files, change system settings or send data to an address you do not know. Check that the script matches the instructions on the page you got it from. Only then run it with sh followed by the file name. If the page publishes a checksum, compare the checksum of your file with the one published before you run it.' }],
+      },
+      {
+        heading: 'Why shells read piped input as they go',
+        body: [
+          { p: 'A POSIX shell reads its standard input in chunks and runs each complete command as it finishes reading it. That means a long script can start running before the download ends. Wrapping the script in a function and calling it on the last line is a common defence, because a truncated download stops before the call and runs nothing.' },
+          { p: 'The pattern is not limited to install scripts. Any tool that fetches text and feeds it to a shell, interpreter or package manager carries the same risk. The check is the same in each case: know the source, read the text, and prefer a pinned version or a checksum to a moving address.' },
+        ],
+      },
+      {
+        heading: 'Use a checksum for repeatable installs',
+        body: [{ p: 'When a script must be run more than once, a checksum is the simplest way to confirm that the file has not changed. Save the file, compute its SHA-256 hash with sha256sum on Linux or shasum -a 256 on macOS, and compare the value with the one the author published. If the values differ, do not run the file, and ask the author which version is correct. Pin the checksum in your own notes, so later runs can check the same file.' }],
       },
     ],
     withTermlink: [
@@ -373,6 +406,17 @@ export const GLOSSARY_GUIDES: Guide[] = [
         heading: 'Scope and reset',
         body: [{ p: 'Set the policy at the narrowest scope that works, usually CurrentUser, and reset it after the task. Use Get-ExecutionPolicy -List to record the original values before you change them, so you know what to restore. A change at the Process scope lasts only for the current window, which is the least lasting option. Note the change in your own notes, because a forgotten policy change is easy to miss on a shared machine.' }],
       },
+      {
+        heading: 'Group Policy and managed machines',
+        body: [
+          { p: 'On a company or school machine, the execution policy may be set by Group Policy, and the setting shows as managed in the output of Get-ExecutionPolicy -List. A value set by policy cannot be changed with Set-ExecutionPolicy, and trying to work around it is a policy violation. Ask the IT team for an exception that covers the script you need.' },
+          { p: 'On a personal machine, the same command works without administrator rights for the CurrentUser scope. Keep a note of the value before you change it, and restore it when you finish. A change made for one task that is never reverted becomes a surprise for the next task.' },
+        ],
+      },
+      {
+        heading: 'Use signing for scripts you share',
+        body: [{ p: 'A script you share with a team can be signed, which lets the AllSigned policy accept it. Signing needs a code signing certificate, which a company usually provides, and it adds a step to each change. For a small team, a clear README and a short setup script are often enough. Signing is worth the effort when a script runs on many machines or when the team cannot rely on each member reading the code before they run it.' }],
+      },
     ],
     withTermlink: [
       {
@@ -476,6 +520,17 @@ export const GLOSSARY_GUIDES: Guide[] = [
         heading: 'Base64 in practice',
         body: [{ p: 'Base64 appears most often when a binary value must sit inside a text field. A JSON body cannot hold raw bytes, so the sender encodes them first and the receiver decodes them before use. Check the length of the encoded value to estimate the size of the original, since each four characters hold three bytes. When the decoded output looks like garbage, the value may not be Base64 at all, or it may be a binary file that a text tool misread.' }],
       },
+      {
+        heading: 'Base64 in email and the web',
+        body: [
+          { p: 'Email clients use Base64 to carry attachments in a text-only message format, which is why a message source shows long blocks of letters and digits. Web pages use it for small inline images, in data URLs, so a single file needs no extra request. Each use trades size for convenience, and the encoded form is a third larger than the original.' },
+          { p: 'When you decode Base64 from an unknown source, treat the output as untrusted data. The decoded bytes may be a file, a script or a payload, and nothing about the encoding checks them. Save the output to a file, look at the type, and only then open or run it.' },
+        ],
+      },
+      {
+        heading: 'Check the size before you encode',
+        body: [{ p: 'Encoding a large file as Base64 makes the text a third larger and can exceed the size limit of a text field. Check the size of the original file first, and compare it with the limit of the destination. If the encoded value is too large, send the file another way, or send a smaller version. A file that fits a limit before encoding may not fit after, so measure the encoded length, not the original length. Keep in mind that Base64 output has no line breaks in most modern commands, but some tools insert a line break every 76 characters. The PowerShell and OpenSSL forms differ on this point, and a decoder that expects one form may fail on the other. Check the output of the tool you use before you paste it into a field that expects one long line.' }],
+      },
     ],
     withTermlink: [
       {
@@ -576,6 +631,17 @@ export const GLOSSARY_GUIDES: Guide[] = [
         heading: 'Check and fix a file',
         body: [{ p: 'Check a file before you create a drop by opening it in an editor that shows the encoding in its status bar. Save it as UTF-8 without a byte order mark. On Linux and macOS, the file command reports the encoding it detects, and iconv converts between encodings when a file uses another one. A file that shows as binary in the editor usually contains a NUL byte, which means it cannot be a source file in a text drop.' }],
       },
+      {
+        heading: 'Encodings in editors and terminals',
+        body: [
+          { p: 'Most modern editors save UTF-8 by default, but older Windows tools may save text in the system code page. The setting appears in the status bar or the save dialog, and changing it is a one-step fix. A terminal can also show garbled text when its own encoding setting does not match the file, which is a display problem rather than a file problem.' },
+          { p: 'Set the encoding of your terminal to UTF-8 when you work with a file that contains non-English text. On Windows, the chcp 65001 command changes the console code page for the current session, and PowerShell has its own output encoding setting. Check both before you decide that a file is broken.' },
+        ],
+      },
+      {
+        heading: 'Common byte patterns',
+        body: [{ p: 'Some byte patterns are easy to spot in a hex dump. The byte sequence EF BB BF at the start of a file is a byte order mark, and a file that starts with FF FE or FE FF is UTF-16 with a byte order mark. A file with bytes in the range 80 to BF in the wrong places is often Windows-1252 text read as UTF-8. Knowing these patterns helps you decide whether a problem is in the file or in the program that reads it.' }],
+      },
     ],
     withTermlink: [
       {
@@ -670,6 +736,17 @@ export const GLOSSARY_GUIDES: Guide[] = [
       {
         heading: 'Passkeys and sharing',
         body: [{ p: 'A passkey lets you sign in to a site, and it does not give anyone else access to your drops. Sharing a drop means sharing its code, which anyone can use until the drop expires. Keep the code private if the files are private, and remember that a signed-in drop is still readable with its code. A passkey protects the account, not the content of a drop that someone has already pulled.' }],
+      },
+      {
+        heading: 'Passkeys compared with passwords',
+        body: [
+          { p: 'A password is a shared secret, and the site stores a version of it that can be stolen in a breach. A passkey stores only a public key on the site, so a breach exposes nothing that can sign in. The sign-in itself is a signature over a challenge, which a phishing page cannot reuse on the real site.' },
+          { p: 'Passkeys still need a recovery plan. Use a password manager that syncs them, keep a second device signed in, and check what your provider does when you lose a device. A passkey is safer than a password, but it is only as recoverable as the place it is stored.' },
+        ],
+      },
+      {
+        heading: 'What a site stores',
+        body: [{ p: 'A site that supports passkeys stores the public key, a credential identifier and a sign counter, which helps detect a cloned device. None of these values can sign in on their own, because the signature needs the private key. Losing the stored values does not expose a secret, which is one reason passkeys reduce the cost of a data breach. Ask any service you use what it stores, and prefer one that stores only what it needs to verify a sign-in.' }],
       },
     ],
     withTermlink: [
@@ -767,6 +844,17 @@ export const GLOSSARY_GUIDES: Guide[] = [
       {
         heading: 'Nested fences',
         body: [{ p: 'When a fence must hold another fence, the outer fence needs more backticks than the inner one. Four backticks outside and three inside is the common pattern. Some renderers also accept tildes for the outer fence, which is useful when the content uses backticks on many lines. Test the result in the tool you will paste into, since a few older chat interfaces handle nested fences differently from documentation renderers.' }],
+      },
+      {
+        heading: 'Fences in documents and chat',
+        body: [
+          { p: 'Documentation sites, chat tools and code review tools all render fences, but they differ in details such as the highlighting language names they accept. The safe choice is a common name such as python, javascript, powershell, bash or markdown. An unknown name still shows the text, just without colors.' },
+          { p: 'When you write a file into a Markdown document, keep the content exact. Do not indent the fence inside a list unless the renderer expects it, because the indentation becomes part of the code. A fence with no indentation at the start of a line is the most portable form.' },
+        ],
+      },
+      {
+        heading: 'Check the rendered result',
+        body: [{ p: 'After you paste a fenced block into a document, look at the rendered result, not only the source. Check that the block starts and ends where you expect, that the language highlighting matches the file, and that no line of the code was turned into formatting. If a line is missing or moved, a backtick inside the content is the usual cause, and a longer outer fence fixes it. Pick the fence length before you paste, not after. A fence of three backticks is enough for most code, and a fence of four backticks covers content that contains three. Counting the longest run of backticks in the content takes a second and removes the most common formatting error when a file is embedded in a chat or a document.' }],
       },
     ],
     withTermlink: [
@@ -871,6 +959,17 @@ export const GLOSSARY_GUIDES: Guide[] = [
         heading: 'Make a script portable',
         body: [{ p: 'To keep one script usable across machines, use the env form of the shebang, keep the file in LF, and set the execute bit only for scripts you run by path. Document the interpreter version in the README. If a script needs a specific Python version, check the version in the first lines of the script itself, so a mismatch fails early with a clear message instead of an obscure error later.' }],
       },
+      {
+        heading: 'Shebangs and portable scripts',
+        body: [
+          { p: 'A shebang that names /bin/sh asks for the POSIX shell, which exists on nearly every macOS and Linux system. A shebang that names bash assumes the GNU or macOS bash is installed, which is not true on every minimal image. For scripts that must run everywhere, write plain POSIX shell and use the sh form.' },
+          { p: 'On Windows, the shebang is still useful as documentation. A reader sees which interpreter the author expected, and Git for Windows can use the line when it runs a script through its bundled shell. Keep it accurate, because a wrong interpreter name misleads the next reader even when Windows ignores it.' },
+        ],
+      },
+      {
+        heading: 'Read the first line first',
+        body: [{ p: 'When you inherit a script, read its first line before you read the rest. The shebang tells you which interpreter the author expected, and it sets the baseline for the rest of the file. A shebang that names an interpreter you do not have is a quick signal that you need to install it, or that the script was written for a different system. Reading the first line also shows whether the file is a script or a binary, since binary files do not start with the characters #!.' }],
+      },
     ],
     withTermlink: [
       {
@@ -969,6 +1068,17 @@ export const GLOSSARY_GUIDES: Guide[] = [
       {
         heading: 'Keep the endings consistent',
         body: [{ p: 'Pick one line ending for each project and set it in the editor, so new files match the existing ones. A .gitattributes file lets a Git repository store LF and check out the platform\'s ending. Check the endings of a file after an editor saves it, because some editors switch the ending silently. A consistent project produces clean diffs, and a clean diff makes it easier to see what changed.' }],
+      },
+      {
+        heading: 'Line endings in Git',
+        body: [
+          { p: 'Git can convert line endings when files move between systems, controlled by the core.autocrlf setting or a .gitattributes file. A repository that stores LF and checks out CRLF on Windows is a common setup. Whichever setting you choose, the repository should store one ending, so diffs show only real changes.' },
+          { p: 'A file with mixed endings is the hardest to fix. Some editors preserve each line\'s ending, so a single save can leave both kinds behind. Convert the whole file in one step, then check it with the count command shown above, and commit the change on its own so the diff is easy to review.' },
+        ],
+      },
+      {
+        heading: 'Editors that keep the ending',
+        body: [{ p: 'Most modern editors detect the line ending of a file when they open it and keep that ending when they save. Some editors let you choose the ending for new files, and a few offer a command that converts the whole file. Check the status bar or the settings of your editor for the current ending. A consistent choice across the team prevents the situation where each person\'s save changes every line of a shared file. A quick check for mixed endings is to count the lines with a carriage return and compare the count with the total number of lines. If the two counts differ, the file has mixed endings. The fix is to normalize the whole file, then commit the change alone, so the diff shows only the line ending change and no other edits.' }],
       },
     ],
     withTermlink: [

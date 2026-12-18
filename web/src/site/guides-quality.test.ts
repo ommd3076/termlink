@@ -83,7 +83,7 @@ describe('guides: content quality', () => {
 
   it.each(ALL_GUIDES.map((g) => g.slug))('%s uses a valid group and ISO published date when set', (slug) => {
     const g = ALL_GUIDES.find((x) => x.slug === slug)!;
-    expect(['AI agents', 'Terminal', 'Fix errors', 'Alternatives']).toContain(g.group);
+    expect(['AI agents', 'Terminal', 'Fix errors', 'Alternatives', 'Stacks', 'Use cases', 'Glossary']).toContain(g.group);
     if (g.published) expect(g.published).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });
