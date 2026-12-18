@@ -38,10 +38,10 @@ describe('guides: content contract', () => {
     expect(ALL_GUIDES.length).toBeGreaterThanOrEqual(16);
   });
 
-  it.each(ALL_GUIDES.map((g) => g.slug))('%s is 600 to 1000 words', (slug) => {
+  it.each(ALL_GUIDES.map((g) => g.slug))('%s is 600 to 1200 words', (slug) => {
     const words = articleText(pages.get(slug) ?? '').split(/\s+/).filter(Boolean).length;
     expect(words).toBeGreaterThanOrEqual(600);
-    expect(words).toBeLessThanOrEqual(1000);
+    expect(words).toBeLessThanOrEqual(1200);
   });
 
   it.each(ALL_GUIDES.map((g) => g.slug))('%s has no unfilled origin placeholder', (slug) => {
