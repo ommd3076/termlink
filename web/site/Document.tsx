@@ -53,12 +53,7 @@ export function Document({ meta, ctx, children }: DocumentProps) {
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <link rel="manifest" href="/manifest.webmanifest" />
         {meta.feed ? <link rel="alternate" type="application/atom+xml" title="Termlink guides" href="/feed.xml" /> : null}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
-        />
+        <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="stylesheet" href={ctx.cssHref} />
         {(ctx.islandCss ?? []).map((href) => (
           <link key={href} rel="stylesheet" href={href} />

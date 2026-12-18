@@ -61,8 +61,18 @@ function writeBinary(outDir: string, rel: string, content: Buffer, files: string
   files.push(rel);
 }
 
+/** Self-hosted WOFF2 files: [package path under node_modules/@fontsource, output path under dist/]. */
+export const FONT_FILES: [string, string][] = [
+  ['inter/files/inter-latin-400-normal.woff2', 'fonts/inter-latin-400-normal.woff2'],
+  ['inter/files/inter-latin-500-normal.woff2', 'fonts/inter-latin-500-normal.woff2'],
+  ['inter/files/inter-latin-600-normal.woff2', 'fonts/inter-latin-600-normal.woff2'],
+  ['ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2', 'fonts/ibm-plex-mono-latin-400-normal.woff2'],
+  ['ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2', 'fonts/ibm-plex-mono-latin-500-normal.woff2'],
+];
+
 function stylesheet(root: string): string {
   return [
+    readRel(root, 'web/src/styles/fonts.css'),
     readRel(root, 'web/src/styles/tokens.css'),
     readRel(root, 'web/src/styles/base.css'),
     readRel(root, 'web/site/site.css'),
@@ -148,6 +158,10 @@ export function buildSite(opts: BuildOptions): BuildResult {
   const root = opts.root ?? ROOT;
   const origin = trimOrigin(opts.origin);
   const files: string[] = [];
+
+  for (const [src, out] of FONT_FILES) {
+    writeBinary(opts.outDir, out, readFileSync(join(root, 'node_modules', '@fontsource', src)), files);
+  }
 
   const css = stylesheet(root);
   const hash = createHash('sha256').update(css).digest('hex').slice(0, 10);
