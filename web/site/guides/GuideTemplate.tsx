@@ -5,6 +5,7 @@ import type { Block, Guide } from './model';
 import { guideDates } from '../dates';
 import { REPO_URL } from '../schema';
 import { groupName, groupSlug } from './groups';
+import { relatedFor } from './related';
 
 export function fill(text: string, origin: string): string {
   return text.split('{origin}').join(origin);
@@ -142,9 +143,7 @@ export function guideMeta(g: Guide): PageMeta {
 export function GuideBody({ guide, ctx }: { guide: Guide; ctx: SiteContext }) {
   const origin = ctx.origin;
   const dates = guideDates(guide, ctx.date);
-  const related = guide.related
-    .map((slug) => ctx.guides.find((g) => g.slug === slug))
-    .filter((g): g is NonNullable<typeof g> => !!g);
+  const related = relatedFor(guide, ctx.guides);
   return (
     <article className="wrap prose">
       <nav className="crumbs" aria-label="Breadcrumb">
