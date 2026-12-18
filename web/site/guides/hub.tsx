@@ -5,6 +5,7 @@ import { ALL_GUIDES } from './data';
 import type { Guide } from './model';
 import { groupName, groupSlug, groupsOf } from './groups';
 import { hubCopy } from './hubCopy';
+import { guideDates } from '../dates';
 
 function hubJsonLd(origin: string, group: string, guides: Guide[]): object[] {
   const url = `${origin}/guides/${groupSlug(group)}/`;
@@ -68,6 +69,7 @@ export function hubPages(guides: Guide[] = ALL_GUIDES): SitePage[] {
     return {
       file: `guides/${groupSlug(group)}/index.html`,
       sitemap: true,
+      lastmod: (ctx) => members.map((g) => guideDates(g, ctx.date).updated).sort().pop() ?? ctx.date,
       meta,
       render: () => <HubBody group={group} guides={members} />,
     };

@@ -12,6 +12,7 @@ import { Document } from '../web/site/Document';
 import { DEFAULT_ORIGIN, INDEXNOW_KEY, SITE_DESCRIPTION, SITE_NAME } from '../web/site/config';
 import { ALL_GUIDES } from '../web/site/guides/data';
 import { withDates } from '../web/site/dates';
+import { feedXml } from '../web/site/feed';
 import { ogSvg, renderPng } from './og';
 import { sitePages } from '../web/site/pages';
 import type { GuideSummary, SitePage, SiteContext } from '../web/site/types';
@@ -72,9 +73,13 @@ export function trimOrigin(origin: string): string {
   return origin.replace(/\/+$/, '');
 }
 
-function sitemapXml(origin: string, pages: { path: string }[], date: string): string {
+/** Sitemap protocol limit: 50,000 URLs per file. */
+export const SITEMAP_URL_LIMIT = 50000;
+
+function sitemapXml(origin: string, pages: { path: string; lastmod: string }[]): string {
+  if (pages.length > SITEMAP_URL_LIMIT) throw new Error(`sitemap has ${pages.length} URLs; the limit is ${SITEMAP_URL_LIMIT}`);
   const rows = pages
-    .map((p) => `  <url>\n    <loc>${origin}${p.path}</loc>\n    <lastmod>${date}</lastmod>\n  </url>`)
+    .map((p) => `  <url>\n    <loc>${origin}${p.path}</loc>\n    <lastmod>${p.lastmod}</lastmod>\n  </url>`)
     .join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows}\n</urlset>\n`;
 }
@@ -202,8 +207,11 @@ export function buildSite(opts: BuildOptions): BuildResult {
     write(opts.outDir, 'ads.txt', `google.com, ${publisher}, DIRECT, f08c47fec0942fa0\n`, files);
   }
 
-  const sitemapPages = pages.filter((p) => p.sitemap).map((p) => ({ path: p.meta.path }));
-  write(opts.outDir, 'sitemap.xml', sitemapXml(origin, sitemapPages, opts.date), files);
+  const sitemapPages = pages
+    .filter((p) => p.sitemap)
+    .map((p) => ({ path: p.meta.path, lastmod: p.lastmod ? p.lastmod(ctx) : opts.date }));
+  write(opts.outDir, 'sitemap.xml', sitemapXml(origin, sitemapPages), files);
+  write(opts.outDir, 'feed.xml', feedXml(origin, ctx.guides, opts.date), files);
   write(opts.outDir, 'robots.txt', robotsTxt(origin), files);
   write(opts.outDir, 'llms.txt', llmsTxt(origin, ctx.guides), files);
   write(opts.outDir, 'manifest.webmanifest', manifestJson(), files);

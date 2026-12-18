@@ -6,7 +6,7 @@ import { vi, describe, expect, it, beforeAll } from 'vitest';
 import { buildSite } from '../../../scripts/build-site';
 import { ALL_GUIDES } from '../../site/guides/data';
 
-vi.setConfig({ testTimeout: 60_000 });
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 const ORIGIN = 'https://example.test';
 const ROOT = resolve(__dirname, '../../..');

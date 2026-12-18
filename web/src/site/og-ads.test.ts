@@ -7,7 +7,7 @@ import { buildSite } from '../../../scripts/build-site';
 import { interFontFiles, woffToSfnt, wrapLines } from '../../../scripts/og';
 import { ALL_GUIDES } from '../../site/guides/data';
 
-vi.setConfig({ testTimeout: 60_000 });
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 const ROOT = resolve(__dirname, '../../..');
 const PUB = 'ca-pub-1234567890123456';

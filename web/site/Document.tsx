@@ -52,6 +52,7 @@ export function Document({ meta, ctx, children }: DocumentProps) {
         <meta name="theme-color" content="#141413" />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <link rel="manifest" href="/manifest.webmanifest" />
+        {meta.feed ? <link rel="alternate" type="application/atom+xml" title="Termlink guides" href="/feed.xml" /> : null}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link

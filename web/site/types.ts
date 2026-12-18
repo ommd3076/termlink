@@ -20,6 +20,8 @@ export interface PageMeta {
   noindex?: boolean;
   /** Set to true only on pages that may show ads (the landing page). */
   ads?: boolean;
+  /** Links the Atom feed from this page's head. */
+  feed?: boolean;
 }
 
 export interface GuideSummary {
@@ -54,5 +56,7 @@ export interface SitePage {
   meta: PageMeta;
   /** Include in sitemap.xml. */
   sitemap: boolean;
+  /** sitemap.xml lastmod (YYYY-MM-DD). Defaults to the build date. */
+  lastmod?: (ctx: SiteContext) => string;
   render: (ctx: SiteContext) => import('react').ReactNode;
 }

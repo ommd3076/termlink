@@ -87,6 +87,7 @@ export function guideMeta(g: Guide): PageMeta {
     ogImage: `/og/${g.slug}.png`,
     ogTitle: g.title,
     ogSubtitle: 'Termlink guide. Free, no sign-up.',
+    feed: true,
     jsonLd: (origin: string, date: string) => {
       const url = `${origin}/guides/${g.slug}/`;
       const dates = guideDates(g, date);
@@ -211,6 +212,7 @@ export function guidePage(guide: Guide): SitePage {
   return {
     file: `guides/${guide.slug}/index.html`,
     sitemap: true,
+    lastmod: (ctx) => guideDates(guide, ctx.date).updated,
     meta: guideMeta(guide),
     render: (ctx) => <GuideBody guide={guide} ctx={ctx} />,
   };
