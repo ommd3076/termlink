@@ -224,13 +224,18 @@ async function readOne(request: Request, env: Env, code: string): Promise<Respon
   const drop = await readDrop(env, code);
   if (drop === null) return NOT_FOUND();
   const decoder = new TextDecoder('utf-8', { ignoreBOM: true });
+  // A drop can be Markdown only (no files), files only, or both. The Markdown text
+  // is counted in total_bytes so the page can show the size it will download.
+  const markdown = drop.custom_markdown !== null && drop.custom_markdown.trim().length > 0 ? drop.custom_markdown : null;
+  const markdownBytes = markdown === null ? 0 : new TextEncoder().encode(markdown).byteLength;
   return privateJson({
     code: drop.slug,
     title: drop.title,
     owner_kind: drop.owner_kind,
     created_at: drop.created_at,
     expires_at: drop.expires_at,
-    total_bytes: drop.total_bytes,
+    total_bytes: drop.total_bytes + markdownBytes,
+    markdown,
     files: drop.files.map((f) => ({
       path: f.filename,
       size: f.size_bytes,

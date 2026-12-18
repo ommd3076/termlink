@@ -71,6 +71,35 @@ describe('GET /api/drops/:code', () => {
     expect(typeof body.expires_at).toBe('number');
   });
 
+  it('returns markdown null for a drop with files and no custom markdown', async () => {
+    const { code } = await create();
+    const body = (await (await get(code)).json()) as Record<string, unknown>;
+    expect(body.markdown).toBeNull();
+  });
+
+  it('returns a Markdown-only drop with its text, no files, and the text in total_bytes', async () => {
+    const { code } = await create();
+    const markdown = '# Notes\n\nCafé ✓\n';
+    t.sqlite.prepare('UPDATE drops SET custom_markdown = ?, total_bytes = 0 WHERE slug = ?').run(markdown, code);
+    t.sqlite.prepare('DELETE FROM drop_files WHERE drop_slug = ?').run(code);
+    const res = await get(code);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as Record<string, unknown>;
+    expect(body.markdown).toBe(markdown);
+    expect(body.files).toEqual([]);
+    expect(body.total_bytes).toBe(new TextEncoder().encode(markdown).byteLength);
+  });
+
+  it('adds the Markdown bytes to the file bytes for a drop with both', async () => {
+    const { code } = await create();
+    const markdown = '# Both\n';
+    t.sqlite.prepare('UPDATE drops SET custom_markdown = ? WHERE slug = ?').run(markdown, code);
+    const body = (await (await get(code)).json()) as Record<string, unknown>;
+    expect(body.markdown).toBe(markdown);
+    expect(body.total_bytes).toBe(20 + markdown.length);
+    expect((body.files as unknown[]).length).toBe(1);
+  });
+
   it('answers 404 for missing, expired and hidden drops alike', async () => {
     const { code } = await create();
     expect((await get('1234567')).status).toBe(404);

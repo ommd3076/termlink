@@ -63,3 +63,23 @@ describe('flattenFiles', () => {
     expect(flattenFiles(tree).map((f) => f.path)).toEqual(['lib/a.js', 'lib/z.js', 'b.js']);
   });
 });
+
+describe('buildFileTree pinnedPath', () => {
+  it('moves a root-level pinned file ahead of folders and other files', () => {
+    const files = [
+      { path: 'a.js', size: 1 },
+      { path: 'lib/b.js', size: 1 },
+      { path: '428.md', size: 1 },
+    ];
+    const tree = buildFileTree(files, '428.md');
+    expect(tree.map((n) => n.name)).toEqual(['428.md', 'lib', 'a.js']);
+  });
+
+  it('leaves the order alone without a pinned path', () => {
+    const files = [
+      { path: 'a.js', size: 1 },
+      { path: '428.md', size: 1 },
+    ];
+    expect(buildFileTree(files).map((n) => n.name)).toEqual(['428.md', 'a.js']);
+  });
+});

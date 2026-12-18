@@ -23,9 +23,10 @@ export type TreeNode<T extends PathFile> = TreeFile<T> | TreeFolder<T>;
 /**
  * Builds the folder tree for a drop. Folders sort before files; both sort
  * by name with numeric awareness. Paths are split on "/". Folders that only
- * contain other folders are kept as-is.
+ * contain other folders are kept as-is. A pinned root-level file path is moved
+ * to the top of the list.
  */
-export function buildFileTree<T extends PathFile>(files: T[]): TreeNode<T>[] {
+export function buildFileTree<T extends PathFile>(files: T[], pinnedPath?: string): TreeNode<T>[] {
   const root: TreeFolder<T> = { kind: 'folder', name: '', path: '', children: [] };
   const folders = new Map<string, TreeFolder<T>>([['', root]]);
 
@@ -49,6 +50,14 @@ export function buildFileTree<T extends PathFile>(files: T[]): TreeNode<T>[] {
   }
 
   sortNodes(root.children);
+  if (pinnedPath !== undefined) {
+    // A pinned root-level file leads the list, ahead of folders.
+    const at = root.children.findIndex((n) => n.kind === 'file' && n.path === pinnedPath);
+    if (at > 0) {
+      const [node] = root.children.splice(at, 1);
+      root.children.unshift(node!);
+    }
+  }
   return root.children;
 }
 
