@@ -1,7 +1,14 @@
 // Guide content model. Content strings may contain {origin}, which the
 // template replaces with the canonical origin at build time.
 
-export type GuideGroup = 'AI agents' | 'Terminal' | 'Fix errors' | 'Alternatives';
+export type GuideGroup =
+  | 'AI agents'
+  | 'Terminal'
+  | 'Fix errors'
+  | 'Alternatives'
+  | 'Stacks'
+  | 'Use cases'
+  | 'Glossary';
 
 export type Block =
   | { p: string }

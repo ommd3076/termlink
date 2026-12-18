@@ -38,6 +38,33 @@ const KNOWN: Record<string, { h1: string; description: string; intro: string[] }
       'Each fix is a check you can run or a setting you can read and reverse. Start with the code and the expiry date, then the network, then your shell. If the error you see is not listed, open the terminal guides and compare the exact command you ran with the one shown there.',
     ],
   },
+  Stacks: {
+    h1: 'Share code projects by stack',
+    description:
+      'Share a Node, React, Python, Flask, Django, Java, Go, Rust, PHP or SQL project with one command. Which files to send and which to leave out.',
+    intro: [
+      'Every stack has its own folders, dependency files and build output that should not travel with the source. A Node project needs package.json but not node_modules, a Python project needs requirements.txt but not its virtual environment, and a Rust project needs Cargo.toml and Cargo.lock but not the target folder. The guides in this group walk through one stack at a time, showing a typical layout, the files to include, the files to leave out, and the exact commands the recipient runs after the pull.',
+      'Each page also lists the mistakes that most often break a shared project, such as line endings that change a shell script, a missing dependency file, or a .env file that holds a secret. Read the page for your stack, copy the layout it describes, and check the drop before you send the code. Termlink carries UTF-8 text files only, so a project that depends on binary assets needs those assets added another way.',
+    ],
+  },
+  'Use cases': {
+    h1: 'Share code in classes, workshops and teams',
+    description:
+      'Practical ways to share starter code, config files and setup scripts in classes, hackathons, pair programming and lab machines with one command.',
+    intro: [
+      'Sharing code is often the slowest part of a class, a workshop or a hackathon. Students and participants need a starter folder that works on their own machine, and the instructor needs a way to hand it out without setting up accounts for everyone. The guides in this group describe common situations, such as giving out starter code in a lesson, moving a project from a laptop to a lab PC, or sharing a setup script with a team, and show the commands that fit each one.',
+      'Each guide covers what to put in the drop, how to check the result before you hand it out, and what the recipient should run. Guest drops need no account and expire after 24 hours, so create a fresh drop when a class or event starts. The pages also cover handling config files and dotfiles safely, and sending code from a phone to a computer when no other tool is at hand.',
+    ],
+  },
+  Glossary: {
+    h1: 'Terms used in terminal file sharing',
+    description:
+      'Plain definitions of terminal file sharing terms: Invoke-RestMethod, Invoke-Expression, curl pipes, execution policy, Base64, UTF-8 and passkeys.',
+    intro: [
+      'Terminal file sharing uses a small set of terms that come up again and again: the PowerShell cmdlets behind irm and iex, the curl pipe that feeds a script to sh, the execution policy that controls whether scripts run, the encoding a text file uses, the line endings that a shell expects, and the passkey that signs a person in. The glossary pages define each term in a short answer first, then explain how it works and show a command you can run to see it for yourself.',
+      'Use the glossary when a guide uses a word you do not know, or when an error message names a component you want to understand. Each page links to the guides that apply the term in a real task. The definitions describe the behavior of the tools as they are commonly used, and they say where a term has a limit or a caveat, such as a command that runs code you have not read.',
+    ],
+  },
   Alternatives: {
     h1: 'Free alternatives for sharing code files',
     description:
