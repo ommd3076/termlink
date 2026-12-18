@@ -43,4 +43,6 @@ export interface Guide {
   published?: string;
   /** ISO date (YYYY-MM-DD) of the last substantive change. Defaults to the build date. */
   updated?: string;
+  /** Search phrases this guide targets. Not rendered; used for planning and tests. */
+  keywords?: string[];
 }

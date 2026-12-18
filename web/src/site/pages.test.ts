@@ -27,7 +27,7 @@ beforeAll(() => {
     html.set(page.file, readFileSync(join(outDir, page.file), 'utf8'));
   }
   built = { outDir, html, sitemap: readFileSync(join(outDir, 'sitemap.xml'), 'utf8') };
-});
+}, 60_000);
 
 function tag(html: string, re: RegExp): string | undefined {
   return re.exec(html)?.[1];

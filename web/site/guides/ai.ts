@@ -14,7 +14,7 @@ export const AI_GUIDES: Guide[] = [
         heading: 'Why agents struggle with multi-file context',
         body: [
           {
-            p: 'A coding agent works best when it can see the files that matter: the module, its tests, the config and the error log. Pasting them one by one into a chat is slow, and it is easy to forget one. Copying a whole project folder is worse, because most of it is noise and the agent spends its context on files that do not matter.',
+            p: 'A coding agent works well when it can see the files that matter: the module, its tests, the config and the error log. Pasting them one by one into a chat is slow, and it is easy to forget one. Copying a whole project folder is worse, because most of it is noise and the agent spends its context on files that do not matter.',
           },
           {
             p: 'A drop solves the transport problem. You choose the handful of files, create the drop, and the agent gets exactly that set. The files keep their paths, so the agent can tell models/User.js from routes/User.js, and the drop is removed on its own after a day.',
