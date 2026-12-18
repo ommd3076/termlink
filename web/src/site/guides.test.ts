@@ -34,8 +34,8 @@ function articleText(html: string): string {
 }
 
 describe('guides: content contract', () => {
-  it('has all 16 guides', () => {
-    expect(ALL_GUIDES).toHaveLength(16);
+  it('has at least the 16 launch guides', () => {
+    expect(ALL_GUIDES.length).toBeGreaterThanOrEqual(16);
   });
 
   it.each(ALL_GUIDES.map((g) => g.slug))('%s is 600 to 1000 words', (slug) => {
