@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
-import { writeClipboard } from '../CopyButton';
+import { CopyButton, writeClipboard } from '../CopyButton';
 import { NotFound } from '../NotFound';
 import { NewDropLink, PublicHeader } from '../PublicHeader';
 import { describeExpiry } from '../../lib/countdown';
 import { dropCommands } from '../../lib/dropCommands';
 import { formatBytes } from '../../lib/format';
-import { dropToMarkdown } from '../../lib/markdown';
+import { dropToMarkdown, markdownEntry } from '../../lib/markdown';
 import { deleteDrop, getDrop, getMe, getMyDrops, PublicApiError } from '../../lib/publicApi';
 import { loadRecent, saveRecent } from '../../../site/toolLogic';
 import type { PublicDrop } from '../../lib/publicTypes';
 import { DropCommands } from './DropCommands';
-import { FileBrowser } from './FileBrowser';
+import { FileBrowser, FileViewer } from './FileBrowser';
 import { ReportDialog } from './ReportDialog';
 import './DropPage.css';
 
@@ -135,11 +135,13 @@ function DropView({ drop }: DropViewProps) {
 
   const title = drop.title || `Drop ${drop.code}`;
   const expiry = describeExpiry(drop.expires_at, now);
-  const fileCount = drop.files.length;
-  const meta = [
-    `${fileCount} ${fileCount === 1 ? 'file' : 'files'}`,
-    formatBytes(drop.total_bytes),
-  ].join(' · ');
+  // The Markdown text, when the drop has any, is the first entry of the file list.
+  const markdown = drop.markdown ?? null;
+  const entries = markdown === null ? drop.files : [markdownEntry(drop.code, markdown), ...drop.files];
+  const markdownOnly = markdown !== null && drop.files.length === 0;
+  const meta = markdownOnly
+    ? `Markdown document · ${formatBytes(drop.total_bytes)}`
+    : [`${entries.length} ${entries.length === 1 ? 'file' : 'files'}`, formatBytes(drop.total_bytes)].join(' · ');
 
   if (deleted) {
     return (
@@ -167,7 +169,7 @@ function DropView({ drop }: DropViewProps) {
           <a className="btn-secondary" href={commands.markdown} download={`${drop.code}.md`}>
             Download .md
           </a>
-          <CopyAllButton title={title} files={drop.files} />
+          {!markdownOnly && <CopyAllButton title={title} files={entries} />}
           <button type="button" className="btn-quiet" onClick={() => setReportOpen(true)}>
             Report
           </button>
@@ -178,8 +180,15 @@ function DropView({ drop }: DropViewProps) {
       <DropCommands commands={commands} />
 
       <section className="drop-page__files" aria-label="Files">
-        {drop.files.length > 0 ? (
-          <FileBrowser files={drop.files} />
+        {markdownOnly && markdown !== null ? (
+          <div className="fb fb--single">
+            <FileViewer
+              file={markdownEntry(drop.code, markdown)}
+              action={<CopyButton text={markdown} label="Copy" />}
+            />
+          </div>
+        ) : entries.length > 0 ? (
+          <FileBrowser files={entries} pinnedPath={markdown === null ? undefined : `${drop.code}.md`} />
         ) : (
           <p className="drop-page__text">This drop has no files.</p>
         )}

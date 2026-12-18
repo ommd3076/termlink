@@ -1,9 +1,9 @@
 /// <reference types="node" />
-import { mkdtempSync, readFileSync, readdirSync, existsSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, existsSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { vi, describe, expect, it } from 'vitest';
-import { buildSite } from '../../../scripts/build-site';
+import { buildSite, islandAssets, islandCssFromManifest } from '../../../scripts/build-site';
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -69,5 +69,34 @@ describe('buildSite: static files', () => {
     const { outDir } = build();
     expect(existsSync(join(outDir, 'ads.txt'))).toBe(false);
     expect(readdirSync(outDir).length).toBeGreaterThan(0);
+  });
+});
+
+describe('buildSite: island stylesheets', () => {
+  it('collects the css of the island entry and of its imported chunks once each', () => {
+    const manifest = {
+      'site/island.tsx': { file: 'assets/island-a.js', css: ['assets/tool-b.css'], imports: ['_shared.js'], isEntry: true },
+      '_shared.js': { file: 'assets/shared-c.js', css: ['assets/shared-d.css', 'assets/tool-b.css'] },
+    };
+    expect(islandCssFromManifest(manifest)).toEqual(['/assets/tool-b.css', '/assets/shared-d.css']);
+  });
+
+  it('links every stylesheet the island manifest entry lists on the landing page', () => {
+    const outDir = mkdtempSync(join(tmpdir(), 'termlink-site-island-'));
+    mkdirSync(join(outDir, '.vite'), { recursive: true });
+    writeFileSync(
+      join(outDir, '.vite', 'manifest.json'),
+      JSON.stringify({
+        'site/island.tsx': { file: 'assets/island-a1.js', css: ['assets/tool-b2.css', 'assets/extra-c3.css'], isEntry: true },
+      }),
+    );
+    const island = islandAssets(outDir);
+    expect(island.islandSrc).toBe('/assets/island-a1.js');
+    buildSite({ outDir, origin: ORIGIN, date: '2026-12-18', root: ROOT, ...island });
+    const html = readFileSync(join(outDir, 'index.html'), 'utf8');
+    for (const css of ['/assets/tool-b2.css', '/assets/extra-c3.css']) {
+      expect(html).toContain(`<link rel="stylesheet" href="${css}"/>`);
+    }
+    expect(html).toContain('<script type="module" src="/assets/island-a1.js"></script>');
   });
 });

@@ -197,19 +197,47 @@ export function buildSite(opts: BuildOptions): BuildResult {
   return { files, cssHref: ctx.cssHref };
 }
 
+export interface ManifestChunk {
+  file: string;
+  css?: string[];
+  imports?: string[];
+  isEntry?: boolean;
+}
+
+/**
+ * Collects every stylesheet the island entry needs: its own css plus the css
+ * of every statically imported chunk, depth first, without duplicates. Vite
+ * emits tool.css for the island as a separate asset, so it is not in the
+ * script file alone.
+ */
+export function islandCssFromManifest(manifest: Record<string, ManifestChunk>, key = 'site/island.tsx'): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  const visit = (name: string): void => {
+    if (seen.has(name)) return;
+    seen.add(name);
+    const chunk = manifest[name];
+    if (!chunk) return;
+    for (const c of chunk.css ?? []) {
+      const href = `/${c}`;
+      if (!out.includes(href)) out.push(href);
+    }
+    for (const dep of chunk.imports ?? []) visit(dep);
+  };
+  visit(key);
+  return out;
+}
+
 /** Reads the island entry from Vite's manifest, when the build produced one. */
-function islandAssets(outDir: string): { islandSrc?: string; islandCss?: string[] } {
+export function islandAssets(outDir: string): { islandSrc?: string; islandCss?: string[] } {
   const manifestPath = join(outDir, '.vite', 'manifest.json');
   if (!existsSync(manifestPath)) return {};
-  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as Record<
-    string,
-    { file: string; css?: string[]; isEntry?: boolean }
-  >;
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as Record<string, ManifestChunk>;
   const entry = manifest['site/island.tsx'];
   if (!entry) return {};
   return {
     islandSrc: `/${entry.file}`,
-    islandCss: (entry.css ?? []).map((c) => `/${c}`),
+    islandCss: islandCssFromManifest(manifest),
   };
 }
 

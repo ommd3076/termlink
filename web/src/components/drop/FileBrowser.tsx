@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { buildFileTree, flattenFiles, type TreeNode } from '../../lib/fileTree';
 import { formatBytes } from '../../lib/format';
 import type { PublicDropFile } from '../../lib/publicTypes';
@@ -6,11 +6,13 @@ import './FileBrowser.css';
 
 interface FileBrowserProps {
   files: PublicDropFile[];
+  /** A root-level file path to list first and select by default. */
+  pinnedPath?: string;
 }
 
 /** Folder tree on the left, the selected file on the right. Stacks on narrow screens. */
-export function FileBrowser({ files }: FileBrowserProps) {
-  const tree = useMemo(() => buildFileTree(files), [files]);
+export function FileBrowser({ files, pinnedPath }: FileBrowserProps) {
+  const tree = useMemo(() => buildFileTree(files, pinnedPath), [files, pinnedPath]);
   const ordered = useMemo(() => flattenFiles(tree), [tree]);
   const [selected, setSelected] = useState<string | null>(null);
   const active = ordered.find((f) => f.path === selected) ?? ordered[0] ?? null;
@@ -98,14 +100,17 @@ function TreeItem({ node, depth, selectedPath, onSelect }: TreeItemProps) {
 }
 
 /** Plain monospace with line numbers. No highlighter: the drop is read, not styled. */
-function FileViewer({ file }: { file: PublicDropFile }) {
+export function FileViewer({ file, action }: { file: PublicDropFile; action?: ReactNode }) {
   const lines = useMemo(() => file.content.replace(/\n$/, '').split('\n'), [file.content]);
   return (
     <section className="fb__viewer" aria-label={`Contents of ${file.path}`}>
       <header className="fb__viewer-head">
         <span className="mono fb__viewer-path">{file.path}</span>
-        <span className="fb__size">
-          {lines.length} {lines.length === 1 ? 'line' : 'lines'} · {formatBytes(file.size)}
+        <span className="fb__viewer-meta">
+          <span className="fb__size">
+            {lines.length} {lines.length === 1 ? 'line' : 'lines'} · {formatBytes(file.size)}
+          </span>
+          {action}
         </span>
       </header>
       <pre className="fb__code mono">

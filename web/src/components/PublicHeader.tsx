@@ -10,10 +10,12 @@ interface PublicHeaderProps {
 export function PublicHeader({ end }: PublicHeaderProps) {
   return (
     <header className="pub-header">
-      <a href="/" className="pub-header__word">
-        Termlink
-      </a>
-      {end && <div className="pub-header__end">{end}</div>}
+      <div className="pub-header__inner">
+        <a href="/" className="pub-header__word">
+          Termlink
+        </a>
+        {end && <div className="pub-header__end">{end}</div>}
+      </div>
     </header>
   );
 }

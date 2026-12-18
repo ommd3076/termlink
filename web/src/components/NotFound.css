@@ -7,7 +7,7 @@
 .nf__main {
   flex: 1;
   width: 100%;
-  max-width: 560px;
+  max-width: 1080px;
   margin: 0 auto;
   padding: var(--sp-8) var(--sp-6);
   display: flex;
@@ -32,4 +32,10 @@
 .nf__cta {
   text-decoration: none;
   margin-top: var(--sp-3);
+}
+
+@media (max-width: 640px) {
+  .nf__main {
+    padding: var(--sp-8) var(--sp-4);
+  }
 }

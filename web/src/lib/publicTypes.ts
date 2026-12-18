@@ -16,7 +16,10 @@ export interface PublicDrop {
   created_at: number;
   /** Unix seconds, or null when the owner keeps the drop. */
   expires_at: number | null;
+  /** The drop's Markdown text, or null when it has none. */
+  markdown?: string | null;
   files: PublicDropFile[];
+  /** File bytes plus the Markdown bytes. */
   total_bytes: number;
 }
 

@@ -1,5 +1,15 @@
 import type { PublicDropFile } from './publicTypes';
 
+/** The drop's Markdown text as a file entry named <code>.md, for the file list. */
+export function markdownEntry(code: string, markdown: string): PublicDropFile {
+  return {
+    path: `${code}.md`,
+    size: new TextEncoder().encode(markdown).byteLength,
+    language: 'markdown',
+    content: markdown,
+  };
+}
+
 /** A code fence longer than any backtick run inside the content, so the content cannot close it. */
 function fenceFor(content: string): string {
   let longest = 0;

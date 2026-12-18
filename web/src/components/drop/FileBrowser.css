@@ -92,6 +92,17 @@
   border-bottom: var(--hairline);
 }
 
+.fb__viewer-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+/* A single viewer without the file tree, used for Markdown-only drops. */
+.fb--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .fb__viewer-path {
   min-width: 0;
   overflow: hidden;
