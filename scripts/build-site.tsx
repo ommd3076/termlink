@@ -10,7 +10,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Document } from '../web/site/Document';
 import { DEFAULT_ORIGIN, SITE_DESCRIPTION, SITE_NAME } from '../web/site/config';
-import { GUIDES } from '../web/site/guides/data';
+import { ALL_GUIDES } from '../web/site/guides/data';
+import { withDates } from '../web/site/dates';
 import { ogSvg, renderPng } from './og';
 import { sitePages } from '../web/site/pages';
 import type { GuideSummary, SitePage, SiteContext } from '../web/site/types';
@@ -153,7 +154,17 @@ export function buildSite(opts: BuildOptions): BuildResult {
     islandCss: opts.islandCss,
     adsenseClient: opts.adsenseClient,
     date: opts.date,
-    guides: GUIDES.map(({ slug, title, description, group }) => ({ slug, title, description, group })),
+    guides: withDates(
+      ALL_GUIDES.map(({ slug, title, description, group, published, updated }) => ({
+        slug,
+        title,
+        description,
+        group,
+        published,
+        updated,
+      })),
+      opts.date,
+    ),
   };
 
   const pages = opts.pages ?? sitePages();
@@ -191,7 +202,7 @@ export function buildSite(opts: BuildOptions): BuildResult {
   const sitemapPages = pages.filter((p) => p.sitemap).map((p) => ({ path: p.meta.path }));
   write(opts.outDir, 'sitemap.xml', sitemapXml(origin, sitemapPages, opts.date), files);
   write(opts.outDir, 'robots.txt', robotsTxt(origin), files);
-  write(opts.outDir, 'llms.txt', llmsTxt(origin, GUIDES), files);
+  write(opts.outDir, 'llms.txt', llmsTxt(origin, ctx.guides), files);
   write(opts.outDir, 'manifest.webmanifest', manifestJson(), files);
 
   return { files, cssHref: ctx.cssHref };

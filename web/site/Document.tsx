@@ -58,7 +58,7 @@ export function Document({ meta, ctx, children }: DocumentProps) {
         {(ctx.islandCss ?? []).map((href) => (
           <link key={href} rel="stylesheet" href={href} />
         ))}
-        {[...siteJsonLd(ctx.origin), ...(meta.jsonLd ? meta.jsonLd(ctx.origin) : [])].map((obj, i) => (
+        {[...siteJsonLd(ctx.origin), ...(meta.jsonLd ? meta.jsonLd(ctx.origin, ctx.date) : [])].map((obj, i) => (
           <script
             key={i}
             type="application/ld+json"
