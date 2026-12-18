@@ -1,5 +1,7 @@
 import type { GuideSummary } from '../types';
 import { AI_GUIDES } from './ai';
+import { AI_WAVE1 } from './ai-wave1';
+import { AI_WAVE2 } from './ai-wave2';
 import { ALTERNATIVE_GUIDES } from './alternatives';
 import { ALTERNATIVES_WAVE1 } from './alternatives-wave1';
 import { ALTERNATIVES_WAVE2 } from './alternatives-wave2';
@@ -10,6 +12,8 @@ import type { Guide } from './model';
 /** Every guide, in the order shown on the guides index. */
 export const ALL_GUIDES: Guide[] = [
   ...AI_GUIDES,
+  ...AI_WAVE1,
+  ...AI_WAVE2,
   ...TERMINAL_GUIDES,
   ...ERROR_GUIDES,
   ...ALTERNATIVE_GUIDES,
