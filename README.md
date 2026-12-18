@@ -1,5 +1,7 @@
 # Termlink
 
+Live site: https://termlink.tlnk.workers.dev (free file sharing for code and text, no sign-up).
+
 Share code drops to any terminal. Pull with `irm https://<host>/<slug> | iex` or `curl -sL https://<host>/<slug>/sh | sh`. Every pull writes `<slug>.md` into the current folder; isolated per-file writes are opt-in and server-enforced.
 
 ## Stack

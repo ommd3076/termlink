@@ -19,13 +19,6 @@ function landingJsonLd(origin: string): object[] {
   return [
     {
       '@context': 'https://schema.org',
-      '@type': 'WebSite',
-      name: SITE_NAME,
-      url: origin,
-      description: SITE_DESCRIPTION,
-    },
-    {
-      '@context': 'https://schema.org',
       '@type': 'SoftwareApplication',
       name: SITE_NAME,
       url: origin,

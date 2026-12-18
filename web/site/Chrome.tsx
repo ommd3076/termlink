@@ -48,6 +48,9 @@ export function Footer({ guides }: { guides: GuideSummary[] }) {
             <p className="site-footer__heading">Legal</p>
             <ul className="site-footer__list">
               <li>
+                <a href="/about/">About</a>
+              </li>
+              <li>
                 <a href="/legal/terms/">Terms</a>
               </li>
               <li>

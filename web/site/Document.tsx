@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { SITE_NAME } from './config';
 import type { PageMeta, SiteContext } from './types';
 import { Header, Footer } from './Chrome';
+import { siteJsonLd } from './schema';
 
 interface DocumentProps {
   meta: PageMeta;
@@ -57,7 +58,7 @@ export function Document({ meta, ctx, children }: DocumentProps) {
         {(ctx.islandCss ?? []).map((href) => (
           <link key={href} rel="stylesheet" href={href} />
         ))}
-        {(meta.jsonLd ? meta.jsonLd(ctx.origin) : []).map((obj, i) => (
+        {[...siteJsonLd(ctx.origin), ...(meta.jsonLd ? meta.jsonLd(ctx.origin) : [])].map((obj, i) => (
           <script
             key={i}
             type="application/ld+json"
