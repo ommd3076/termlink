@@ -32,6 +32,10 @@ export function Document({ meta, ctx, children }: DocumentProps) {
         <title>{meta.title}</title>
         <meta name="description" content={meta.description} />
         {meta.noindex ? <meta name="robots" content="noindex" /> : null}
+        {meta.path === '/' && ctx.verification?.google ? (
+          <meta name="google-site-verification" content={ctx.verification.google} />
+        ) : null}
+        {meta.path === '/' && ctx.verification?.bing ? <meta name="msvalidate.01" content={ctx.verification.bing} /> : null}
         <link rel="canonical" href={canonical} />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content={SITE_NAME} />

@@ -43,6 +43,8 @@ export interface SiteContext {
   adsenseClient?: string;
   /** Build date as YYYY-MM-DD. */
   date: string;
+  /** Search engine verification tokens. Emitted on the landing page only. */
+  verification?: { google?: string; bing?: string };
   guides: GuideSummary[];
 }
 

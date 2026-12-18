@@ -9,7 +9,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Document } from '../web/site/Document';
-import { DEFAULT_ORIGIN, SITE_DESCRIPTION, SITE_NAME } from '../web/site/config';
+import { DEFAULT_ORIGIN, INDEXNOW_KEY, SITE_DESCRIPTION, SITE_NAME } from '../web/site/config';
 import { ALL_GUIDES } from '../web/site/guides/data';
 import { withDates } from '../web/site/dates';
 import { ogSvg, renderPng } from './og';
@@ -25,6 +25,8 @@ export interface BuildOptions {
   /** Repo root that holds web/src/styles. */
   root?: string;
   adsenseClient?: string;
+  /** Search engine verification tokens, from GOOGLE_SITE_VERIFICATION and BING_SITE_VERIFICATION. */
+  verification?: { google?: string; bing?: string };
   islandSrc?: string;
   islandCss?: string[];
   /** Overrides the page registry (tests). */
@@ -154,6 +156,7 @@ export function buildSite(opts: BuildOptions): BuildResult {
     islandCss: opts.islandCss,
     adsenseClient: opts.adsenseClient,
     date: opts.date,
+    verification: opts.verification,
     guides: withDates(
       ALL_GUIDES.map(({ slug, title, description, group, published, updated }) => ({
         slug,
@@ -204,6 +207,8 @@ export function buildSite(opts: BuildOptions): BuildResult {
   write(opts.outDir, 'robots.txt', robotsTxt(origin), files);
   write(opts.outDir, 'llms.txt', llmsTxt(origin, ctx.guides), files);
   write(opts.outDir, 'manifest.webmanifest', manifestJson(), files);
+  // IndexNow ownership file: the key, served at /<key>.txt.
+  write(opts.outDir, `${INDEXNOW_KEY}.txt`, `${INDEXNOW_KEY}\n`, files);
 
   return { files, cssHref: ctx.cssHref };
 }
@@ -263,6 +268,10 @@ function main(): void {
     origin,
     date: buildDate(),
     adsenseClient: adsense,
+    verification: {
+      google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+      bing: process.env.BING_SITE_VERIFICATION || undefined,
+    },
     ...island,
   });
   if (existsSync(manifestDir)) rmSync(manifestDir, { recursive: true, force: true });
