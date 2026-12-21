@@ -12,7 +12,7 @@ export function PublicHeader({ end }: PublicHeaderProps) {
     <header className="pub-header">
       <div className="pub-header__inner">
         <a href="/" className="pub-header__word">
-          Termlink
+          ZenCMD
         </a>
         {end && <div className="pub-header__end">{end}</div>}
       </div>
