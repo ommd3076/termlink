@@ -3,7 +3,7 @@ import type { Guide } from './model';
 export const STACK_GUIDES: Guide[] = [
   {
     slug: 'share-node-express-project',
-    title: 'How to share a Node.js Express project with Termlink',
+    title: 'How to share a Node.js Express project with ZenCMD',
     seoTitle: 'Share a Node.js Express project with one command',
     description:
       'Which files to share from a Node.js Express project, which to leave out, and the npm ci and npm start commands the recipient runs after the pull.',
@@ -121,7 +121,7 @@ export const STACK_GUIDES: Guide[] = [
   },
   {
     slug: 'share-react-vite-project',
-    title: 'How to share a React and Vite project with Termlink',
+    title: 'How to share a React and Vite project with ZenCMD',
     seoTitle: 'Share a React and Vite project with one command',
     description:
       'Share a React Vite project without node_modules or dist, then run npm ci and npm run dev on the other machine. Layout, files and pitfalls.',
@@ -152,7 +152,7 @@ export const STACK_GUIDES: Guide[] = [
               'Share: index.html, package.json, package-lock.json, vite.config.js, src, and any text files in public.',
               'Leave out: node_modules, which npm ci rebuilds, and dist, which npm run build creates.',
               'Leave out: .env.local and any other env file with keys or URLs that belong to your account.',
-              'Images: a PNG or JPG is binary, and Termlink accepts UTF-8 text only. Use an SVG, which is text, or leave the image out and note what goes there.',
+              'Images: a PNG or JPG is binary, and ZenCMD accepts UTF-8 text only. Use an SVG, which is text, or leave the image out and note what goes there.',
             ],
           },
         ],
@@ -197,7 +197,7 @@ export const STACK_GUIDES: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'Drop the project folder without node_modules and dist. Termlink keeps the folder paths, so src/components/Card.jsx arrives in the same place. A React project with many small files usually fits a guest drop, but check the total size against the 512 KB limit.',
+        p: 'Drop the project folder without node_modules and dist. ZenCMD keeps the folder paths, so src/components/Card.jsx arrives in the same place. A React project with many small files usually fits a guest drop, but check the total size against the 512 KB limit.',
       },
       {
         code: 'irm {origin}/<code> | iex\nnpm ci\nnpm run dev',
@@ -215,7 +215,7 @@ export const STACK_GUIDES: Guide[] = [
       },
       {
         q: 'Can I share images with the project?',
-        a: 'Termlink accepts UTF-8 text files only. Replace raster images with SVG files, which are text, or describe the image so the recipient can add it.',
+        a: 'ZenCMD accepts UTF-8 text files only. Replace raster images with SVG files, which are text, or describe the image so the recipient can add it.',
       },
     ],
     related: [
@@ -336,8 +336,8 @@ export const STACK_GUIDES: Guide[] = [
         a: 'No. A virtual environment contains paths and compiled files specific to one machine. Share requirements.txt and let the recipient create their own environment.',
       },
       {
-        q: 'Does Termlink install the packages for me?',
-        a: 'No. Termlink writes the files only. Installing packages is a separate step you run with pip, and it downloads code from the package index.',
+        q: 'Does ZenCMD install the packages for me?',
+        a: 'No. ZenCMD writes the files only. Installing packages is a separate step you run with pip, and it downloads code from the package index.',
       },
       {
         q: 'Why does pip install fail with a permission error?',
@@ -607,7 +607,7 @@ export const STACK_GUIDES: Guide[] = [
   },
   {
     slug: 'share-java-maven-project',
-    title: 'How to share a Java Maven project with Termlink',
+    title: 'How to share a Java Maven project with ZenCMD',
     seoTitle: 'Share a Java Maven project with one command',
     description:
       'Share a Java Maven project with pom.xml and the Maven wrapper, leaving out target and IDE folders. Build and test it on the other machine.',
@@ -693,7 +693,7 @@ export const STACK_GUIDES: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'Drop the project folder without target and IDE folders. Java projects have many small files, so count them against the 50-file limit for signed-in drops and the 20-file limit for guest drops. Termlink keeps the folder paths, so the package layout is preserved.',
+        p: 'Drop the project folder without target and IDE folders. Java projects have many small files, so count them against the 50-file limit for signed-in drops and the 20-file limit for guest drops. ZenCMD keeps the folder paths, so the package layout is preserved.',
       },
       {
         code: 'irm {origin}/<code> | iex\n.\\mvnw.cmd package',
@@ -707,7 +707,7 @@ export const STACK_GUIDES: Guide[] = [
       },
       {
         q: 'Should I share the jar instead of the source?',
-        a: 'Share the source for a code review or a class exercise, so the recipient can read it. A jar is binary, and Termlink does not accept it.',
+        a: 'Share the source for a code review or a class exercise, so the recipient can read it. A jar is binary, and ZenCMD does not accept it.',
       },
       {
         q: 'What does the release setting in pom.xml mean?',
@@ -733,7 +733,7 @@ export const STACK_GUIDES: Guide[] = [
   },
   {
     slug: 'share-spring-boot-project',
-    title: 'How to share a Spring Boot project with Termlink',
+    title: 'How to share a Spring Boot project with ZenCMD',
     seoTitle: 'Share a Spring Boot project with one command',
     description:
       'Share a Spring Boot project without target, secrets or local data, then start it with mvnw spring-boot:run. Layout, commands and common pitfalls.',
@@ -890,7 +890,7 @@ export const STACK_GUIDES: Guide[] = [
               'Share: .c, .cpp, .h, .hpp files, the build file, and a README with the compiler you tested.',
               'Leave out: build folders, object files ending in .o or .obj, and executables such as calc or calc.exe.',
               'Leave out: editor project files that point to paths on your machine.',
-              'Note: executables are binary, so Termlink does not carry them. The recipient builds the program from the source.',
+              'Note: executables are binary, so ZenCMD does not carry them. The recipient builds the program from the source.',
             ],
           },
         ],
@@ -952,7 +952,7 @@ export const STACK_GUIDES: Guide[] = [
     faqs: [
       {
         q: 'Can I share the compiled program so the recipient can just run it?',
-        a: 'Not with Termlink. Executables are binary files, and the drop accepts UTF-8 text only. Share the source and let the recipient compile it.',
+        a: 'Not with ZenCMD. Executables are binary files, and the drop accepts UTF-8 text only. Share the source and let the recipient compile it.',
       },
       {
         q: 'Should I choose Makefile or CMake?',
@@ -1374,7 +1374,7 @@ export const STACK_GUIDES: Guide[] = [
             label: 'Folder layout',
           },
           {
-            p: 'Relative paths such as css/style.css depend on the folder structure. Termlink keeps the paths, so the page layout the sender tested is the one the recipient gets.',
+            p: 'Relative paths such as css/style.css depend on the folder structure. ZenCMD keeps the paths, so the page layout the sender tested is the one the recipient gets.',
           },
         ],
       },
@@ -1384,7 +1384,7 @@ export const STACK_GUIDES: Guide[] = [
           {
             ul: [
               'Share: HTML, CSS, JavaScript, SVG, Markdown, JSON and other text files.',
-              'Images: PNG, JPG, GIF, WEBP and PDF files are binary. Termlink accepts text only, so they are left out. Replace them with SVG where you can.',
+              'Images: PNG, JPG, GIF, WEBP and PDF files are binary. ZenCMD accepts text only, so they are left out. Replace them with SVG where you can.',
               'Fonts: font files are binary. Link a font from a text stylesheet, or fall back to a system font.',
               'Leave out: .DS_Store, editor folders and any build output the site generates.',
             ],
@@ -1451,7 +1451,7 @@ export const STACK_GUIDES: Guide[] = [
       },
       {
         q: 'Can I send a photo as part of the site?',
-        a: 'Not as a binary file. Termlink carries UTF-8 text only. Convert the image to SVG if it is an icon, or send a link to the photo instead.',
+        a: 'Not as a binary file. ZenCMD carries UTF-8 text only. Convert the image to SVG if it is an icon, or send a link to the photo instead.',
       },
       {
         q: 'Do I need a server to view the page?',
