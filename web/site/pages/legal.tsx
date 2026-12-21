@@ -16,19 +16,19 @@ function LegalPage({ title, updated, children }: { title: string; updated: strin
 }
 
 const termsMeta: PageMeta = {
-  title: 'Terms of use | Termlink',
-  description: 'The terms for using Termlink: acceptable use, what is not allowed, automatic deletion and the limits of our responsibility.',
+  title: 'Terms of use | ZenCMD',
+  description: 'The terms for using ZenCMD: acceptable use, what is not allowed, automatic deletion and the limits of our responsibility.',
   path: '/legal/terms/',
 };
 
 const privacyMeta: PageMeta = {
-  title: 'Privacy notice | Termlink',
-  description: 'What Termlink stores, for how long, what it does not track, and how Google may use cookies if ads are enabled.',
+  title: 'Privacy notice | ZenCMD',
+  description: 'What ZenCMD stores, for how long, what it does not track, and how Google may use cookies if ads are enabled.',
   path: '/legal/privacy/',
 };
 
 const abuseMeta: PageMeta = {
-  title: 'Report abuse of a drop | Termlink',
+  title: 'Report abuse of a drop | ZenCMD',
   description: 'How to report a drop that contains malware, credentials, illegal or infringing content, and what happens next.',
   path: '/legal/abuse/',
 };
@@ -38,11 +38,11 @@ function Terms({ ctx }: { ctx: SiteContext }) {
     <LegalPage title="Terms of use" updated={ctx.date}>
       <h2>What the service is</h2>
       <p>
-        Termlink lets you upload text files and paste text, get a short code, and let anyone with the code pull the
+        ZenCMD lets you upload text files and paste text, get a short code, and let anyone with the code pull the
         files with a terminal command. Guest use needs no account. Some features need a passkey account.
       </p>
       <h2>Acceptable use</h2>
-      <p>Do not use Termlink to share:</p>
+      <p>Do not use ZenCMD to share:</p>
       <ul>
         <li>Malware, scripts or files built to harm a computer or the people who run them.</li>
         <li>Passwords, API keys, tokens, private keys or other credentials, whether yours or someone else's.</li>
@@ -50,7 +50,7 @@ function Terms({ ctx }: { ctx: SiteContext }) {
         <li>Anything that exists to flood the service, probe it or work around its limits.</li>
       </ul>
       <p>
-        Termlink accepts UTF-8 text only. Binary files are rejected. The limits for each kind of use are shown on the
+        ZenCMD accepts UTF-8 text only. Binary files are rejected. The limits for each kind of use are shown on the
         home page and may change, and the service enforces them automatically.
       </p>
       <h2>Removal</h2>
@@ -65,8 +65,8 @@ function Terms({ ctx }: { ctx: SiteContext }) {
       </p>
       <h2>No warranty</h2>
       <p>
-        Termlink is provided as it is, without a promise of uptime, fitness for a purpose or that files will be
-        available for any length of time. Check every file before you run it, and do not rely on Termlink as your only
+        ZenCMD is provided as it is, without a promise of uptime, fitness for a purpose or that files will be
+        available for any length of time. Check every file before you run it, and do not rely on ZenCMD as your only
         copy of anything.
       </p>
       <h2>Limits of responsibility</h2>
@@ -107,7 +107,7 @@ function Privacy({ ctx }: { ctx: SiteContext }) {
       </p>
       <h2>Cookies and tracking</h2>
       <p>
-        Termlink does not set tracking cookies. A signed-in session uses one cookie, which keeps you signed in for
+        ZenCMD does not set tracking cookies. A signed-in session uses one cookie, which keeps you signed in for
         up to 30 days.
       </p>
       <h2>Advertising</h2>
@@ -174,6 +174,6 @@ export const legalPages: SitePage[] = [
 export const notFoundPage: SitePage = {
   file: '404.html',
   sitemap: false,
-  meta: { title: 'Page not found | Termlink', description: 'This page does not exist, or the drop has expired.', path: '/404.html', noindex: true },
+  meta: { title: 'Page not found | ZenCMD', description: 'This page does not exist, or the drop has expired.', path: '/404.html', noindex: true },
   render: () => <NotFound />,
 };

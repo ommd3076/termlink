@@ -6,7 +6,7 @@ import { AdSlot } from '../AdSlot';
 import type { PageMeta, SitePage, SiteContext } from '../types';
 import { groupName, groupSlug, groupsOf, featuredGuides } from '../guides/groups';
 
-export const LANDING_TITLE = 'Termlink: send code to any terminal with one command';
+export const LANDING_TITLE = 'ZenCMD: send code to any terminal with one command';
 
 export const landingMeta: PageMeta = {
   title: LANDING_TITLE,
