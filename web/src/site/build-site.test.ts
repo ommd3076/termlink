@@ -11,7 +11,7 @@ const ORIGIN = 'https://example.test';
 const ROOT = resolve(__dirname, '../../..');
 
 function build() {
-  const outDir = mkdtempSync(join(tmpdir(), 'termlink-site-'));
+  const outDir = mkdtempSync(join(tmpdir(), 'zencmd-site-'));
   const result = buildSite({ outDir, origin: ORIGIN, date: '2026-12-18', root: ROOT });
   return { outDir, result };
 }
@@ -26,7 +26,7 @@ describe('buildSite: static files', () => {
   });
 
   it('writes a sitemap with the build date as lastmod', () => {
-    const outDir = mkdtempSync(join(tmpdir(), 'termlink-site-'));
+    const outDir = mkdtempSync(join(tmpdir(), 'zencmd-site-'));
     buildSite({
       outDir,
       origin: ORIGIN,
@@ -82,7 +82,7 @@ describe('buildSite: island stylesheets', () => {
   });
 
   it('links every stylesheet the island manifest entry lists on the landing page', () => {
-    const outDir = mkdtempSync(join(tmpdir(), 'termlink-site-island-'));
+    const outDir = mkdtempSync(join(tmpdir(), 'zencmd-site-island-'));
     mkdirSync(join(outDir, '.vite'), { recursive: true });
     writeFileSync(
       join(outDir, '.vite', 'manifest.json'),

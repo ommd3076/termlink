@@ -25,7 +25,7 @@ let sitemap = '';
 let feed = '';
 
 beforeAll(() => {
-  outDir = mkdtempSync(join(tmpdir(), 'termlink-seo-'));
+  outDir = mkdtempSync(join(tmpdir(), 'zencmd-seo-'));
   buildSite({ outDir, origin: ORIGIN, date: DATE, root: ROOT });
   for (const page of sitePages()) html.set(page.file, readFileSync(join(outDir, page.file), 'utf8'));
   sitemap = readFileSync(join(outDir, 'sitemap.xml'), 'utf8');

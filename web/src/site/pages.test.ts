@@ -20,7 +20,7 @@ interface Built {
 let built: Built;
 
 beforeAll(() => {
-  const outDir = mkdtempSync(join(tmpdir(), 'termlink-pages-'));
+  const outDir = mkdtempSync(join(tmpdir(), 'zencmd-pages-'));
   buildSite({ outDir, origin: ORIGIN, date: '2026-12-18', root: ROOT });
   const html = new Map<string, string>();
   for (const page of sitePages()) {
