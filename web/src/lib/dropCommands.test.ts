@@ -3,10 +3,10 @@ import { dropCommands } from './dropCommands';
 
 describe('dropCommands', () => {
   it('builds the PowerShell, POSIX and markdown pull commands', () => {
-    expect(dropCommands('https://termlink.example', 'alpha')).toEqual({
-      powershell: 'irm https://termlink.example/alpha | iex',
-      posix: 'curl -sL https://termlink.example/alpha/sh | sh',
-      markdown: 'https://termlink.example/alpha/md',
+    expect(dropCommands('https://zencmd.example', 'alpha')).toEqual({
+      powershell: 'irm https://zencmd.example/alpha | iex',
+      posix: 'curl -sL https://zencmd.example/alpha/sh | sh',
+      markdown: 'https://zencmd.example/alpha/md',
     });
   });
 

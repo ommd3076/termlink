@@ -29,9 +29,9 @@ describe('parseRoute', () => {
 
 describe('titleForRoute', () => {
   it('sets a title per screen', () => {
-    expect(titleForRoute({ kind: 'app' })).toBe('Your drops · Termlink');
-    expect(titleForRoute({ kind: 'admin' })).toBe('Admin · Termlink');
-    expect(titleForRoute({ kind: 'drop', code: '4821' })).toBe('4821 · Termlink');
-    expect(titleForRoute({ kind: 'notFound' })).toBe('Termlink');
+    expect(titleForRoute({ kind: 'app' })).toBe('Your drops · ZenCMD');
+    expect(titleForRoute({ kind: 'admin' })).toBe('Admin · ZenCMD');
+    expect(titleForRoute({ kind: 'drop', code: '4821' })).toBe('4821 · ZenCMD');
+    expect(titleForRoute({ kind: 'notFound' })).toBe('ZenCMD');
   });
 });

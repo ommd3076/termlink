@@ -25,12 +25,12 @@ export function parseRoute(pathname: string): Route {
 export function titleForRoute(route: Route): string {
   switch (route.kind) {
     case 'app':
-      return 'Your drops · Termlink';
+      return 'Your drops · ZenCMD';
     case 'admin':
-      return 'Admin · Termlink';
+      return 'Admin · ZenCMD';
     case 'drop':
-      return `${route.code} · Termlink`;
+      return `${route.code} · ZenCMD`;
     default:
-      return 'Termlink';
+      return 'ZenCMD';
   }
 }
