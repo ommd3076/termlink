@@ -15,7 +15,7 @@ export function Masthead({ switches }: MastheadProps) {
   return (
     <header className="masthead">
       <div className="masthead__brand">
-        <span className="masthead__word">Termlink</span>
+        <span className="masthead__word">ZenCMD</span>
         <span className="masthead__host mono">{host}</span>
       </div>
 

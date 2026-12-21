@@ -108,7 +108,7 @@ export function AuthGate({ children }: AuthGateProps) {
         </motion.div>
       ) : status === 'checking' ? (
         <motion.main key="splash" className="splash" exit={{ opacity: 0 }} transition={fadeT}>
-          <span className="splash__word">Termlink</span>
+          <span className="splash__word">ZenCMD</span>
           <span className="splash__loading" role="status">
             Loading…
           </span>
