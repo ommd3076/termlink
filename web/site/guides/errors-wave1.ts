@@ -257,7 +257,7 @@ export const ERRORS_WAVE1: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'Termlink pull commands use curl on macOS and Linux and PowerShell on Windows. On Windows, the pull command does not need curl. If you use the macOS or Linux command and see this error, install or repair curl first.',
+        p: 'ZenCMD pull commands use curl on macOS and Linux and PowerShell on Windows. On Windows, the pull command does not need curl. If you use the macOS or Linux command and see this error, install or repair curl first.',
       },
       {
         code: 'curl -sL {origin}/<code>/sh | sh',
@@ -404,7 +404,7 @@ export const ERRORS_WAVE1: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'The Termlink pull for macOS and Linux runs with sh and does not need a .sh file to be executable. If you save a pulled script for later use, check its permissions before you run it directly.',
+        p: 'The ZenCMD pull for macOS and Linux runs with sh and does not need a .sh file to be executable. If you save a pulled script for later use, check its permissions before you run it directly.',
       },
       {
         code: 'curl -sL {origin}/<code>/sh | sh',
