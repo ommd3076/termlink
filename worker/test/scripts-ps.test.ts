@@ -23,7 +23,7 @@ function countOf(haystack: string, needle: string): number {
   return haystack.split(needle).length - 1;
 }
 
-const OPTS = { origin: 'https://termlink.example' };
+const OPTS = { origin: 'https://zencmd.example' };
 
 describe('psQuote', () => {
   it('doubles single quotes', () => {

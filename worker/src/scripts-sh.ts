@@ -70,12 +70,12 @@ export function shPullScript(payload: PullPayload, opts: ShScriptOptions): strin
 
   const lines: string[] = [
     '#!/bin/sh',
-    '# Termlink pull script (POSIX sh). Generated for one drop.',
+    '# ZenCMD pull script (POSIX sh). Generated for one drop.',
     '(',
     'set -eu',
     ...TL_B64_FUNCTION,
     'dest=$(pwd)',
-    `printf '%s\\n' ${shQuote(`Termlink - pulling drop ${payload.slug}`)}`,
+    `printf '%s\\n' ${shQuote(`ZenCMD - pulling drop ${payload.slug}`)}`,
     `printf '%s\\n' ${shQuote(`  Title : ${flatten(payload.title)}`)}`,
     `printf '%s\\n' ${shQuote(`  Files : ${fileSummary(payload.file_names, payload.file_count)}`)}`,
     `printf '%s\\n' ${shQuote(`  Mode  : ${modeLabel(payload, '/')}`)}`,
@@ -123,11 +123,11 @@ export function shMenuScript(drops: MenuDrop[], opts: ShMenuScriptOptions): stri
   const host = new URL(opts.origin).host;
   const lines: string[] = [
     '#!/bin/sh',
-    '# Termlink menu (POSIX sh). Generated for this host.',
+    '# ZenCMD menu (POSIX sh). Generated for this host.',
     '(',
     'set -eu',
     `origin=${shQuote(opts.origin)}`,
-    `printf '%s\\n' ${shQuote(`Termlink  ${host}`)}`,
+    `printf '%s\\n' ${shQuote(`ZenCMD  ${host}`)}`,
     `printf '%s\\n' ${shQuote(modeLine)}`,
   ];
 

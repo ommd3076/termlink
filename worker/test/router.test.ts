@@ -121,29 +121,29 @@ const BROWSER = { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrom
 describe('worker fetch: app shell', () => {
   it('serves the shell at /app for /app and /app/* to any client', async () => {
     const { env, ctx, requested } = shellEnv({ '/app': 'SHELL', '/': 'LANDING' });
-    const res = await worker.fetch(new Request('https://termlink.example/app/drops', { headers: BROWSER }), env, ctx);
+    const res = await worker.fetch(new Request('https://zencmd.example/app/drops', { headers: BROWSER }), env, ctx);
     expect(await res.text()).toBe('SHELL');
     expect(requested).toEqual(['/app']);
-    const curl = await worker.fetch(new Request('https://termlink.example/app', { headers: { 'user-agent': 'curl/8.0' } }), env, ctx);
+    const curl = await worker.fetch(new Request('https://zencmd.example/app', { headers: { 'user-agent': 'curl/8.0' } }), env, ctx);
     expect(await curl.text()).toBe('SHELL');
   });
 
   it('serves /admin and /admin/* from the shell', async () => {
     const { env, ctx } = shellEnv({ '/app': 'SHELL' });
-    const res = await worker.fetch(new Request('https://termlink.example/admin/anything', { headers: BROWSER }), env, ctx);
+    const res = await worker.fetch(new Request('https://zencmd.example/admin/anything', { headers: BROWSER }), env, ctx);
     expect(await res.text()).toBe('SHELL');
   });
 
   it('falls back to the landing page when the shell is missing', async () => {
     const { env, ctx, requested } = shellEnv({ '/': 'LANDING' });
-    const res = await worker.fetch(new Request('https://termlink.example/app', { headers: BROWSER }), env, ctx);
+    const res = await worker.fetch(new Request('https://zencmd.example/app', { headers: BROWSER }), env, ctx);
     expect(await res.text()).toBe('LANDING');
     expect(requested).toEqual(['/app', '/']);
   });
 
   it('serves the shell for a browser opening a drop code, marked noindex', async () => {
     const { env, ctx } = shellEnv({ '/app': 'SHELL' });
-    const res = await worker.fetch(new Request('https://termlink.example/K7Q2MX', { headers: BROWSER }), env, ctx);
+    const res = await worker.fetch(new Request('https://zencmd.example/K7Q2MX', { headers: BROWSER }), env, ctx);
     expect(await res.text()).toBe('SHELL');
     expect(res.headers.get('x-robots-tag')).toBe('noindex');
   });
@@ -151,21 +151,21 @@ describe('worker fetch: app shell', () => {
   it('keeps the pull script for terminal clients on a drop code', async () => {
     const { env, ctx } = shellEnv({ '/app': 'SHELL' });
     const ps = await worker.fetch(
-      new Request('https://termlink.example/smoke-test', { headers: { 'user-agent': 'WindowsPowerShell/5.1' } }),
+      new Request('https://zencmd.example/smoke-test', { headers: { 'user-agent': 'WindowsPowerShell/5.1' } }),
       env,
       ctx,
     );
     const text = await ps.text();
     expect(text).toContain('$slug = ');
     expect(ps.headers.get('x-robots-tag')).toBeNull();
-    const sh = await worker.fetch(new Request('https://termlink.example/smoke-test', { headers: { 'user-agent': 'curl/8.0' } }), env, ctx);
+    const sh = await worker.fetch(new Request('https://zencmd.example/smoke-test', { headers: { 'user-agent': 'curl/8.0' } }), env, ctx);
     expect(sh.headers.get('x-robots-tag')).toBeNull();
     expect(await sh.text()).toContain('$slug = ');
   });
 
   it('leaves the /sh and /md routes unchanged for browsers', async () => {
     const { env, ctx } = shellEnv({ '/app': 'SHELL' });
-    const md = await worker.fetch(new Request('https://termlink.example/smoke-test/md', { headers: BROWSER }), env, ctx);
+    const md = await worker.fetch(new Request('https://zencmd.example/smoke-test/md', { headers: BROWSER }), env, ctx);
     expect(md.headers.get('content-type')).toBe('text/markdown; charset=utf-8');
   });
 });
