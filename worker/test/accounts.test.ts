@@ -31,7 +31,7 @@ describe('registration options', () => {
     const body = (await res.json()) as Record<string, unknown>;
     expect(body).not.toHaveProperty('optionsJSON');
     expect(body).toMatchObject({
-      rp: { id: 'termlink.example', name: 'ZenCMD' },
+      rp: { id: 'zencmd.example', name: 'ZenCMD' },
       user: { name: 'Ada', displayName: 'Ada' },
       authenticatorSelection: { residentKey: 'required', userVerification: 'preferred' },
       attestation: 'none',
@@ -102,7 +102,7 @@ describe('registration and sign-in', () => {
     const opts = await call('POST', '/api/auth/register/options', { body: { display_name: 'Ada' } });
     const options = (await opts.json()) as { challenge: string };
     const cookie = `tl_chal=${setCookieValue(opts, 'tl_chal')}`;
-    const credential = await authn.register({ challenge: options.challenge, rpId: 'termlink.example', origin: ORIGIN });
+    const credential = await authn.register({ challenge: options.challenge, rpId: 'zencmd.example', origin: ORIGIN });
     expect((await call('POST', '/api/auth/register/verify', { body: credential, cookie })).status).toBe(200);
     const replay = await call('POST', '/api/auth/register/verify', { body: credential, cookie });
     expect(replay.status).toBe(400);
@@ -115,7 +115,7 @@ describe('registration and sign-in', () => {
     const options = (await opts.json()) as { challenge: string };
     const cookie = `tl_chal=${setCookieValue(opts, 'tl_chal')}`;
     t.sqlite.exec('UPDATE auth_challenges SET expires_at = 1');
-    const credential = await authn.register({ challenge: options.challenge, rpId: 'termlink.example', origin: ORIGIN });
+    const credential = await authn.register({ challenge: options.challenge, rpId: 'zencmd.example', origin: ORIGIN });
     const res = await call('POST', '/api/auth/register/verify', { body: credential, cookie });
     expect(res.status).toBe(400);
     expect(t.sqlite.prepare('SELECT COUNT(*) AS n FROM users').get()).toEqual({ n: 0 });
@@ -125,7 +125,7 @@ describe('registration and sign-in', () => {
     const authn = await createSoftwareAuthenticator();
     const opts = await call('POST', '/api/auth/register/options', { body: { display_name: 'Ada' } });
     const cookie = `tl_chal=${setCookieValue(opts, 'tl_chal')}`;
-    const credential = await authn.register({ challenge: 'some-other-challenge', rpId: 'termlink.example', origin: ORIGIN });
+    const credential = await authn.register({ challenge: 'some-other-challenge', rpId: 'zencmd.example', origin: ORIGIN });
     const res = await call('POST', '/api/auth/register/verify', { body: credential, cookie });
     expect(res.status).toBe(400);
     expect(await res.json()).toMatchObject({ error: 'verification_failed' });
@@ -138,7 +138,7 @@ describe('registration and sign-in', () => {
     const cookie = `tl_chal=${setCookieValue(opts, 'tl_chal')}`;
     const credential = await authn.register({
       challenge: options.challenge,
-      rpId: 'termlink.example',
+      rpId: 'zencmd.example',
       origin: 'https://phish.example',
     });
     const res = await call('POST', '/api/auth/register/verify', { body: credential, cookie });
@@ -151,7 +151,7 @@ describe('registration and sign-in', () => {
     const opts = await call('POST', '/api/auth/register/options', { body: { display_name: 'Ada again' } });
     const options = (await opts.json()) as { challenge: string };
     const cookie = `tl_chal=${setCookieValue(opts, 'tl_chal')}`;
-    const credential = await authn.register({ challenge: options.challenge, rpId: 'termlink.example', origin: ORIGIN });
+    const credential = await authn.register({ challenge: options.challenge, rpId: 'zencmd.example', origin: ORIGIN });
     const res = await call('POST', '/api/auth/register/verify', { body: credential, cookie });
     expect(res.status).toBe(409);
     expect(t.sqlite.prepare('SELECT COUNT(*) AS n FROM users').get()).toEqual({ n: 1 });
@@ -165,7 +165,7 @@ describe('registration and sign-in', () => {
     const options = (await opts.json()) as { challenge: string };
     const assertion = await stranger.assert({
       challenge: options.challenge,
-      rpId: 'termlink.example',
+      rpId: 'zencmd.example',
       origin: ORIGIN,
       signCount: 1,
     });
@@ -193,7 +193,7 @@ describe('registration and sign-in', () => {
     const options = (await opts.json()) as { challenge: string };
     const assertion = await authn.assert({
       challenge: options.challenge,
-      rpId: 'termlink.example',
+      rpId: 'zencmd.example',
       origin: ORIGIN,
       signCount: 1,
       userHandle: bytesToB64Url(new TextEncoder().encode('someone-else')),
@@ -210,7 +210,7 @@ describe('registration and sign-in', () => {
     const opts = await call('POST', '/api/auth/register/options', { body: { display_name: 'Ada' } });
     const cookie = `tl_chal=${setCookieValue(opts, 'tl_chal')}`;
     const res = await call('POST', '/api/auth/login/verify', {
-      body: await authn.assert({ challenge: 'x', rpId: 'termlink.example', origin: ORIGIN, signCount: 1 }),
+      body: await authn.assert({ challenge: 'x', rpId: 'zencmd.example', origin: ORIGIN, signCount: 1 }),
       cookie,
     });
     expect(res.status).toBe(400);

@@ -4,7 +4,7 @@ import { resetUsageState, utcDay } from '../src/usage';
 import { createTestD1, MAIN_MIGRATIONS_DIR, type TestD1 } from './d1-sqlite';
 import type { Env } from '../src/types';
 
-const ORIGIN = 'https://termlink.example';
+const ORIGIN = 'https://zencmd.example';
 const ADMIN = 'admin-test-key';
 const IP = { 'cf-connecting-ip': '198.51.100.77' };
 const ctx = { waitUntil: () => undefined } as unknown as ExecutionContext;
@@ -50,8 +50,8 @@ describe('admin key on POST /api/drops', () => {
     expect(row.owner_kind).toBe('admin');
   });
 
-  it('stores as guest with X-Termlink-Tier: guest and returns a delete token', async () => {
-    const res = await upload({ ...adminAuth, 'x-termlink-tier': 'guest' });
+  it('stores as guest with X-ZenCMD-Tier: guest and returns a delete token', async () => {
+    const res = await upload({ ...adminAuth, 'x-zencmd-tier': 'guest' });
     expect(res.status).toBe(201);
     const body = (await res.json()) as { code: string; delete_token?: string };
     expect(typeof body.delete_token).toBe('string');
@@ -59,8 +59,8 @@ describe('admin key on POST /api/drops', () => {
     expect(row.owner_kind).toBe('guest');
   });
 
-  it('stores as user with X-Termlink-Tier: user, with no delete token', async () => {
-    const res = await upload({ ...adminAuth, 'x-termlink-tier': 'USER ' });
+  it('stores as user with X-ZenCMD-Tier: user, with no delete token', async () => {
+    const res = await upload({ ...adminAuth, 'x-zencmd-tier': 'USER ' });
     expect(res.status).toBe(201);
     const body = (await res.json()) as { code: string; delete_token?: string };
     expect(body.delete_token).toBeUndefined();
@@ -68,8 +68,8 @@ describe('admin key on POST /api/drops', () => {
     expect(row.owner_kind).toBe('user');
   });
 
-  it('refuses an unknown X-Termlink-Tier value', async () => {
-    const res = await upload({ ...adminAuth, 'x-termlink-tier': 'root' });
+  it('refuses an unknown X-ZenCMD-Tier value', async () => {
+    const res = await upload({ ...adminAuth, 'x-zencmd-tier': 'root' });
     expect(res.status).toBe(400);
     expect(((await res.json()) as { error: string }).error).toBe('invalid_request');
   });
@@ -79,7 +79,7 @@ describe('admin key on POST /api/drops', () => {
       .prepare('INSERT INTO usage_daily (day, metric, value) VALUES (?, ?, ?)')
       .run(utcDay(Date.now()), 'worker_requests', 90_000);
 
-    const refused = await upload({ 'x-termlink-tier': 'guest' }, undefined, env({ TURNSTILE_BYPASS: '1', TURNSTILE_SECRET: '' }));
+    const refused = await upload({ 'x-zencmd-tier': 'guest' }, undefined, env({ TURNSTILE_BYPASS: '1', TURNSTILE_SECRET: '' }));
     expect(refused.status).toBe(503);
 
     const admitted = await upload(adminAuth, undefined, env());
@@ -88,8 +88,8 @@ describe('admin key on POST /api/drops', () => {
 });
 
 describe('without the admin key', () => {
-  it('ignores X-Termlink-Tier and still requires Turnstile', async () => {
-    const res = await upload({ 'x-termlink-tier': 'admin', authorization: 'Bearer wrong' });
+  it('ignores X-ZenCMD-Tier and still requires Turnstile', async () => {
+    const res = await upload({ 'x-zencmd-tier': 'admin', authorization: 'Bearer wrong' });
     expect(res.status).toBe(403);
     expect(((await res.json()) as { error: string }).error).toBe('turnstile_failed');
     const count = t.sqlite.prepare('SELECT COUNT(*) AS n FROM drops').get() as { n: number };
@@ -102,7 +102,7 @@ describe('without the admin key', () => {
     const res = await handleDrops(
       new Request(url, {
         method: 'POST',
-        headers: { 'content-type': 'application/json', ...IP, 'x-termlink-tier': 'admin' },
+        headers: { 'content-type': 'application/json', ...IP, 'x-zencmd-tier': 'admin' },
         body: JSON.stringify({ files: [{ path: 'app.js', content: 'x\n' }], turnstile_token: 't' }),
       }),
       env(),
