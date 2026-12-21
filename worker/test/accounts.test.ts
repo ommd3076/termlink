@@ -31,7 +31,7 @@ describe('registration options', () => {
     const body = (await res.json()) as Record<string, unknown>;
     expect(body).not.toHaveProperty('optionsJSON');
     expect(body).toMatchObject({
-      rp: { id: 'termlink.example', name: 'Termlink' },
+      rp: { id: 'termlink.example', name: 'ZenCMD' },
       user: { name: 'Ada', displayName: 'Ada' },
       authenticatorSelection: { residentKey: 'required', userVerification: 'preferred' },
       attestation: 'none',

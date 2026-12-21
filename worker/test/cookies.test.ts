@@ -33,14 +33,14 @@ describe('parseCookies', () => {
   });
 
   it('readCookie treats an empty value as absent', () => {
-    const request = new Request('https://termlink.example/', { headers: { cookie: 'tl_session=; other=1' } });
+    const request = new Request('https://zencmd.example/', { headers: { cookie: 'tl_session=; other=1' } });
     expect(readCookie(request, 'tl_session')).toBeNull();
     expect(readCookie(request, 'other')).toBe('1');
   });
 });
 
 describe('cookie attributes', () => {
-  const live = new URL('https://termlink.example/api/auth/login/verify');
+  const live = new URL('https://zencmd.example/api/auth/login/verify');
   const local = new URL('http://localhost:8787/api/auth/login/verify');
 
   it('session cookie is HttpOnly, SameSite=Lax, Path=/, 30 days, and Secure on the live site', () => {
@@ -52,7 +52,7 @@ describe('cookie attributes', () => {
     expect(isSecureContext(local)).toBe(false);
     expect(isSecureContext(live)).toBe(true);
     expect(sessionSetCookie(local, 'token')).not.toMatch(/Secure/);
-    expect(isSecureContext(new URL('http://termlink.example/'))).toBe(true);
+    expect(isSecureContext(new URL('http://zencmd.example/'))).toBe(true);
   });
 
   it('clears the session and challenge cookies with Max-Age=0', () => {
@@ -68,10 +68,10 @@ describe('cookie attributes', () => {
 });
 
 describe('same-site origin checks', () => {
-  const url = new URL('https://termlink.example/api/drops');
+  const url = new URL('https://zencmd.example/api/drops');
 
   it('checkSameOrigin accepts only the site origin', () => {
-    const ok = new Request(url, { method: 'POST', headers: { origin: 'https://termlink.example' } });
+    const ok = new Request(url, { method: 'POST', headers: { origin: 'https://zencmd.example' } });
     const other = new Request(url, { method: 'POST', headers: { origin: 'https://evil.example' } });
     const none = new Request(url, { method: 'POST' });
     expect(checkSameOrigin(ok, url)).toBeNull();
