@@ -50,7 +50,7 @@ function psBanner(payload: PullPayload): string[] {
   const expiry =
     payload.expires_in_hours === undefined ? [] : [`Write-Host ${psQuote(`  Expires in ${payload.expires_in_hours}h`)}`];
   return [
-    `Write-Host ${psQuote(`Termlink - pulling drop ${payload.slug}`)}`,
+    `Write-Host ${psQuote(`ZenCMD - pulling drop ${payload.slug}`)}`,
     "Write-Host ('  Title : ' + $title)",
     `Write-Host ${psQuote(`  Files : ${fileSummary(payload.file_names, payload.file_count)}`)}`,
     `Write-Host ${psQuote(`  Mode  : ${modeLabel(payload, '\\')}`)}`,
@@ -226,7 +226,7 @@ export function psMenuScript(drops: MenuDrop[], opts: MenuScriptOptions): string
     'try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { }',
     `$origin = ${psQuote(opts.origin)}`,
     '$hostName = ([Uri]$origin).Host',
-    "Write-Host ('Termlink  ' + $hostName)",
+    "Write-Host ('ZenCMD  ' + $hostName)",
     `Write-Host ${psQuote(modeLine)}`,
   ];
 
