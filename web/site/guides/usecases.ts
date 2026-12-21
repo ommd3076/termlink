@@ -33,11 +33,11 @@ export const USECASE_GUIDES: Guide[] = [
             p: 'Ask each student to make an empty folder for the lesson before they run the command. The pull writes into the current folder, so an empty folder keeps the lesson separate from other work and avoids mixing files with an older version.',
           },
           {
-            code: 'New-Item -ItemType Directory lesson-03\nSet-Location lesson-03\nirm https://termlink.tlnk.workers.dev/<code> | iex',
+            code: 'New-Item -ItemType Directory lesson-03\nSet-Location lesson-03\nirm https://zencmd.zcmd.workers.dev/<code> | iex',
             label: 'PowerShell',
           },
           {
-            code: 'mkdir lesson-03 && cd lesson-03\ncurl -sL https://termlink.tlnk.workers.dev/<code>/sh | sh',
+            code: 'mkdir lesson-03 && cd lesson-03\ncurl -sL https://zencmd.zcmd.workers.dev/<code>/sh | sh',
             label: 'macOS and Linux',
           },
           {
@@ -151,11 +151,11 @@ export const USECASE_GUIDES: Guide[] = [
             p: 'Pull the drop on a clean machine or in a new folder, then run every command in the README exactly as written. Most workshop delays come from a missing file or a step that assumed an earlier tool was installed.',
           },
           {
-            code: 'irm https://termlink.tlnk.workers.dev/<code> | iex\nGet-ChildItem -Recurse',
+            code: 'irm https://zencmd.zcmd.workers.dev/<code> | iex\nGet-ChildItem -Recurse',
             label: 'PowerShell check',
           },
           {
-            code: 'curl -sL https://termlink.tlnk.workers.dev/<code>/sh | sh\nls -R',
+            code: 'curl -sL https://zencmd.zcmd.workers.dev/<code>/sh | sh\nls -R',
             label: 'macOS and Linux check',
           },
         ],
@@ -191,7 +191,7 @@ export const USECASE_GUIDES: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'Termlink sends the text files with their folder paths, so the starter layout arrives as you built it. A guest drop is free and needs no account, which lets every attendee pull the files without signing up for anything.',
+        p: 'ZenCMD sends the text files with their folder paths, so the starter layout arrives as you built it. A guest drop is free and needs no account, which lets every attendee pull the files without signing up for anything.',
       },
     ],
     faqs: [
@@ -274,7 +274,7 @@ export const USECASE_GUIDES: Guide[] = [
             p: 'A drop is a snapshot. When you change the code, create a new drop and send the new code, rather than asking the team to pull into a folder that already has files from an older snapshot. Pulling into a fresh folder each time avoids confusion about which version is current.',
           },
           {
-            p: 'Termlink never overwrites existing files, so an older pull in the same folder can leave stale files behind. A new folder for each drop keeps the versions separate.',
+            p: 'ZenCMD never overwrites existing files, so an older pull in the same folder can leave stale files behind. A new folder for each drop keeps the versions separate.',
           },
         ],
       },
@@ -296,7 +296,7 @@ export const USECASE_GUIDES: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'Termlink carries text files with their paths and expires the drop on its own. For a quick single-file change, paste the file into the paste tab and send the code, which is faster than explaining the change in a message.',
+        p: 'ZenCMD carries text files with their paths and expires the drop on its own. For a quick single-file change, paste the file into the paste tab and send the code, which is faster than explaining the change in a message.',
       },
     ],
     faqs: [
@@ -338,7 +338,7 @@ export const USECASE_GUIDES: Guide[] = [
       'Pass code between two people in a pair session with one drop per change. Keep the snapshots clear, avoid overwriting work, and check the result together.',
     group: 'Use cases',
     answer:
-      'In a pair session, each handoff is a drop: the driver creates one with the changed files, and the navigator pulls it into a new folder to compare. Termlink never overwrites existing files, so a fresh folder for each drop keeps the versions apart. The pull takes seconds, which suits a session where you switch roles often.',
+      'In a pair session, each handoff is a drop: the driver creates one with the changed files, and the navigator pulls it into a new folder to compare. ZenCMD never overwrites existing files, so a fresh folder for each drop keeps the versions apart. The pull takes seconds, which suits a session where you switch roles often.',
     sections: [
       {
         heading: 'Plan the handoffs',
@@ -362,11 +362,11 @@ export const USECASE_GUIDES: Guide[] = [
             p: 'Make a new folder for each handoff, named with the time or a version number. Comparing two folders is easier than working out which file came from which pull, and it leaves a record you can return to if the session goes wrong.',
           },
           {
-            code: 'New-Item -ItemType Directory snap-2\nSet-Location snap-2\nirm https://termlink.tlnk.workers.dev/<code> | iex',
+            code: 'New-Item -ItemType Directory snap-2\nSet-Location snap-2\nirm https://zencmd.zcmd.workers.dev/<code> | iex',
             label: 'PowerShell',
           },
           {
-            code: 'mkdir snap-2 && cd snap-2\ncurl -sL https://termlink.tlnk.workers.dev/<code>/sh | sh',
+            code: 'mkdir snap-2 && cd snap-2\ncurl -sL https://zencmd.zcmd.workers.dev/<code>/sh | sh',
             label: 'macOS and Linux',
           },
           {
@@ -410,11 +410,11 @@ export const USECASE_GUIDES: Guide[] = [
     faqs: [
       {
         q: 'Can the navigator change the code and send it back?',
-        a: 'Yes, by creating a new drop from their folder. Termlink does not merge changes, so decide which snapshot is the one to keep.',
+        a: 'Yes, by creating a new drop from their folder. ZenCMD does not merge changes, so decide which snapshot is the one to keep.',
       },
       {
         q: 'Why does the pull not overwrite my file?',
-        a: 'Termlink never overwrites existing files. The pull skips a file that is already in the folder, which protects your work. Use a new folder for each snapshot.',
+        a: 'ZenCMD never overwrites existing files. The pull skips a file that is already in the folder, which protects your work. Use a new folder for each snapshot.',
       },
       {
         q: 'Is a drop a replacement for version control?',
@@ -485,7 +485,7 @@ export const USECASE_GUIDES: Guide[] = [
             ul: [
               'Create the drop with the template files and a README that says where each file goes on the recipient machine.',
               'Pull the drop into a new folder and read every file once before you copy any of them into your home folder.',
-              'Never overwrite an existing dotfile. Termlink does not overwrite files, but a manual copy can. Back up the old file first.',
+              'Never overwrite an existing dotfile. ZenCMD does not overwrite files, but a manual copy can. Back up the old file first.',
             ],
           },
         ],
@@ -508,7 +508,7 @@ export const USECASE_GUIDES: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'Termlink sends the template files and their folder paths as text. Drops expire after 24 hours as a guest, which is useful for a short-term config share. The pull never runs the files it carries, so a template is only text until someone moves it into place.',
+        p: 'ZenCMD sends the template files and their folder paths as text. Drops expire after 24 hours as a guest, which is useful for a short-term config share. The pull never runs the files it carries, so a template is only text until someone moves it into place.',
       },
     ],
     faqs: [
@@ -550,7 +550,7 @@ export const USECASE_GUIDES: Guide[] = [
       'Share a team setup script with one drop. Read the script before you run it, check the shell and the OS, and keep secrets out of the setup files.',
     group: 'Use cases',
     answer:
-      'Put the setup script and a README in one drop, with a step that tells each teammate to read the script before they run it. Give separate scripts for PowerShell and for macOS or Linux shells, because the commands differ. Termlink does not run the files it carries, so the script runs only when a teammate chooses to run it.',
+      'Put the setup script and a README in one drop, with a step that tells each teammate to read the script before they run it. Give separate scripts for PowerShell and for macOS or Linux shells, because the commands differ. ZenCMD does not run the files it carries, so the script runs only when a teammate chooses to run it.',
     sections: [
       {
         heading: 'Write a setup script people can read',
@@ -613,7 +613,7 @@ export const USECASE_GUIDES: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'Pull the script with the command your shell needs. A guest drop needs no account, so new teammates can pull without signing up. Termlink writes the files into the folder you choose and never overwrites a file that is already there.',
+        p: 'Pull the script with the command your shell needs. A guest drop needs no account, so new teammates can pull without signing up. ZenCMD writes the files into the folder you choose and never overwrites a file that is already there.',
       },
     ],
     faqs: [
@@ -679,11 +679,11 @@ export const USECASE_GUIDES: Guide[] = [
             p: 'Make a folder under your own name, so you do not mix your work with someone else on the same machine. Then run the pull command from that folder.',
           },
           {
-            code: 'New-Item -ItemType Directory "$HOME\\Documents\\project-lab"\nSet-Location "$HOME\\Documents\\project-lab"\nirm https://termlink.tlnk.workers.dev/<code> | iex',
+            code: 'New-Item -ItemType Directory "$HOME\\Documents\\project-lab"\nSet-Location "$HOME\\Documents\\project-lab"\nirm https://zencmd.zcmd.workers.dev/<code> | iex',
             label: 'PowerShell on the lab PC',
           },
           {
-            code: 'mkdir -p ~/project-lab && cd ~/project-lab\ncurl -sL https://termlink.tlnk.workers.dev/<code>/sh | sh',
+            code: 'mkdir -p ~/project-lab && cd ~/project-lab\ncurl -sL https://zencmd.zcmd.workers.dev/<code>/sh | sh',
             label: 'macOS or Linux lab machine',
           },
           {
@@ -721,7 +721,7 @@ export const USECASE_GUIDES: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'Termlink carries the source with its folder paths and needs no account on the lab PC. The pull writes only into the folder you choose, and it does not overwrite existing files. Keep the drop to the guest limit of 20 files and 512 KB in total, or use a signed-in drop for a larger project.',
+        p: 'ZenCMD carries the source with its folder paths and needs no account on the lab PC. The pull writes only into the folder you choose, and it does not overwrite existing files. Keep the drop to the guest limit of 20 files and 512 KB in total, or use a signed-in drop for a larger project.',
       },
     ],
     faqs: [
@@ -731,7 +731,7 @@ export const USECASE_GUIDES: Guide[] = [
       },
       {
         q: 'What if the lab has no internet access?',
-        a: 'The pull needs a network connection to reach Termlink. Ask the lab administrator whether the site is allowed.',
+        a: 'The pull needs a network connection to reach ZenCMD. Ask the lab administrator whether the site is allowed.',
       },
       {
         q: 'Why use a separate folder for each lab session?',
@@ -763,7 +763,7 @@ export const USECASE_GUIDES: Guide[] = [
       'Paste a code snippet or text file on your phone, then pull it on your computer with one command. Works for quick fixes when you are away from your desk.',
     group: 'Use cases',
     answer:
-      'Open the Termlink home page on your phone, paste the text into the paste tab with a file name such as fix.py, and create the drop. On the computer, run the PowerShell or shell pull command in the folder you want. Phones are good for pasting text, not for building projects, so keep the content to a few text files.',
+      'Open the ZenCMD home page on your phone, paste the text into the paste tab with a file name such as fix.py, and create the drop. On the computer, run the PowerShell or shell pull command in the folder you want. Phones are good for pasting text, not for building projects, so keep the content to a few text files.',
     sections: [
       {
         heading: 'Paste on the phone',
@@ -773,7 +773,7 @@ export const USECASE_GUIDES: Guide[] = [
           },
           {
             ul: [
-              'Open the Termlink home page in your phone browser.',
+              'Open the ZenCMD home page in your phone browser.',
               'Use the paste tab, type the file name, and paste the text.',
               'Create the drop and copy the code shown on the result page.',
             ],
@@ -787,14 +787,14 @@ export const USECASE_GUIDES: Guide[] = [
         heading: 'Pull on the computer',
         body: [
           {
-            p: 'Run the pull in the folder you want the file in. Termlink writes the files into the current folder and does not overwrite files that already exist.',
+            p: 'Run the pull in the folder you want the file in. ZenCMD writes the files into the current folder and does not overwrite files that already exist.',
           },
           {
-            code: 'irm https://termlink.tlnk.workers.dev/<code> | iex',
+            code: 'irm https://zencmd.zcmd.workers.dev/<code> | iex',
             label: 'PowerShell',
           },
           {
-            code: 'curl -sL https://termlink.tlnk.workers.dev/<code>/sh | sh',
+            code: 'curl -sL https://zencmd.zcmd.workers.dev/<code>/sh | sh',
             label: 'macOS and Linux',
           },
           {
@@ -833,7 +833,7 @@ export const USECASE_GUIDES: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'The paste tab works in a mobile browser, so a fix written on a phone can reach a computer in one step. Termlink never runs the text it carries. The pull writes the file, and you decide whether to run it after you read it.',
+        p: 'The paste tab works in a mobile browser, so a fix written on a phone can reach a computer in one step. ZenCMD never runs the text it carries. The pull writes the file, and you decide whether to run it after you read it.',
       },
     ],
     faqs: [
@@ -859,7 +859,7 @@ export const USECASE_GUIDES: Guide[] = [
     howTo: {
       name: 'Send code from a phone and pull it on a computer',
       steps: [
-        'Open the Termlink home page in the phone browser.',
+        'Open the ZenCMD home page in the phone browser.',
         'Paste the text into the paste tab with a file name that has the right extension.',
         'Create the drop and copy the pull command.',
         'Run the pull on the computer, then read the file before you run it.',
