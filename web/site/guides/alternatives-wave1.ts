@@ -8,7 +8,7 @@ export const ALTERNATIVES_WAVE1: Guide[] = [
       'Compare command-line upload services with a code-based drop. Check retention, size limits and how the recipient gets the file, then pick a fit.',
     group: 'Alternatives',
     answer:
-      'transfer.sh is one of several services that accept a file upload from curl and return a link. If you want a similar command-line habit for code and text, compare how long each service keeps files, what size it accepts and what the recipient must do. Termlink gives you a 7-digit code and a one-line pull command for code and text files.',
+      'transfer.sh is one of several services that accept a file upload from curl and return a link. If you want a similar command-line habit for code and text, compare how long each service keeps files, what size it accepts and what the recipient must do. ZenCMD gives you a 7-digit code and a one-line pull command for code and text files.',
     sections: [
       {
         heading: 'What a curl upload service does',
@@ -112,9 +112,9 @@ export const ALTERNATIVES_WAVE1: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
-        p: 'Termlink is built for code and text, not for general files. Drop a folder or paste text on the site and you get a 7-digit code. The recipient runs one command to pull everything into the current folder.',
+        p: 'ZenCMD is built for code and text, not for general files. Drop a folder or paste text on the site and you get a 7-digit code. The recipient runs one command to pull everything into the current folder.',
       },
       {
         code: 'irm {origin}/<code> | iex',
@@ -130,12 +130,12 @@ export const ALTERNATIVES_WAVE1: Guide[] = [
     ],
     faqs: [
       {
-        q: 'Is Termlink a direct replacement for curl --upload-file?',
-        a: 'Not exactly. Termlink takes text content through the site or its JSON API and returns a code and commands. It does not give you a raw file URL for any file type, and it accepts only text.',
+        q: 'Is ZenCMD a direct replacement for curl --upload-file?',
+        a: 'Not exactly. ZenCMD takes text content through the site or its JSON API and returns a code and commands. It does not give you a raw file URL for any file type, and it accepts only text.',
       },
       {
-        q: 'Can I send a zip or an image with Termlink?',
-        a: 'No. Termlink accepts only UTF-8 text files with no NUL bytes. Use a general file service for archives, images and other binary files.',
+        q: 'Can I send a zip or an image with ZenCMD?',
+        a: 'No. ZenCMD accepts only UTF-8 text files with no NUL bytes. Use a general file service for archives, images and other binary files.',
       },
       {
         q: 'How long does a guest drop stay available?',
@@ -153,7 +153,7 @@ export const ALTERNATIVES_WAVE1: Guide[] = [
       'Find a termbin alternative for piping text from the terminal. Compare netcat paste services with a code drop that holds several files at once.',
     group: 'Alternatives',
     answer:
-      'termbin is a netcat-based paste service: you pipe text into it and get a link back. It suits one snippet from the terminal. If you need several files with folders, or a command the recipient can run, a code-based drop is a closer fit. Termlink gives you a 7-digit code and a one-line pull command for code and text.',
+      'termbin is a netcat-based paste service: you pipe text into it and get a link back. It suits one snippet from the terminal. If you need several files with folders, or a command the recipient can run, a code-based drop is a closer fit. ZenCMD gives you a 7-digit code and a one-line pull command for code and text.',
     sections: [
       {
         heading: 'How piping text to a paste service works',
@@ -254,9 +254,9 @@ export const ALTERNATIVES_WAVE1: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
-        p: 'Termlink works from the browser or the API. Paste text into the Paste tab with a file name, or drop a folder. The result is a 7-digit code and commands for PowerShell and for macOS or Linux.',
+        p: 'ZenCMD works from the browser or the API. Paste text into the Paste tab with a file name, or drop a folder. The result is a 7-digit code and commands for PowerShell and for macOS or Linux.',
       },
       {
         code: 'curl -sL {origin}/<code>/md',
@@ -268,8 +268,8 @@ export const ALTERNATIVES_WAVE1: Guide[] = [
     ],
     faqs: [
       {
-        q: 'Can I use Termlink from a pipe the way termbin works?',
-        a: 'Termlink is designed around the drop page and its API rather than a raw netcat socket. Create the drop from the site or through the API, then share the code and commands.',
+        q: 'Can I use ZenCMD from a pipe the way termbin works?',
+        a: 'ZenCMD is designed around the drop page and its API rather than a raw netcat socket. Create the drop from the site or through the API, then share the code and commands.',
       },
       {
         q: 'Does a paste service keep my text private?',
@@ -280,7 +280,7 @@ export const ALTERNATIVES_WAVE1: Guide[] = [
         a: 'A paste is one block of text with a link. A drop holds one or more named files, keeps their paths and gives the recipient commands that place them in a folder.',
       },
     ],
-    related: ['transfer-sh-alternative', 'pastebin-vs-termlink', 'share-text-online-no-sign-up'],
+    related: ['transfer-sh-alternative', 'pastebin-vs-zencmd', 'share-text-online-no-sign-up'],
     published: '2026-12-18',
     keywords: ['termbin alternative', 'paste from terminal', 'netcat paste service'],
   },
@@ -291,7 +291,7 @@ export const ALTERNATIVES_WAVE1: Guide[] = [
       'Compare 0x0.st style quick uploads with a code drop for code and text. See what each option keeps, expires and asks of the recipient.',
     group: 'Alternatives',
     answer:
-      '0x0.st is a minimal service where you upload a file with curl and get a link back. It is good for a quick share of one file. For code and text that a teammate needs to run, a drop that keeps folder paths and gives a single pull command is usually more practical. Termlink returns a 7-digit code for that workflow.',
+      '0x0.st is a minimal service where you upload a file with curl and get a link back. It is good for a quick share of one file. For code and text that a teammate needs to run, a drop that keeps folder paths and gives a single pull command is usually more practical. ZenCMD returns a 7-digit code for that workflow.',
     sections: [
       {
         heading: 'What a minimal upload service is good at',
@@ -397,22 +397,22 @@ export const ALTERNATIVES_WAVE1: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
-        p: 'Termlink keeps the relative path of each file, so a folder such as models/User.js arrives in the same place. The sender creates one drop, and the recipient runs one command.',
+        p: 'ZenCMD keeps the relative path of each file, so a folder such as models/User.js arrives in the same place. The sender creates one drop, and the recipient runs one command.',
       },
       {
         code: 'curl -sL {origin}/<code>/sh | sh',
         label: 'macOS and Linux',
       },
       {
-        p: 'Guest drops are limited to 20 files and 512 KB in total, and they expire after 24 hours. Termlink accepts text only, so use a file service for binary files.',
+        p: 'Guest drops are limited to 20 files and 512 KB in total, and they expire after 24 hours. ZenCMD accepts text only, so use a file service for binary files.',
       },
     ],
     faqs: [
       {
-        q: 'Is 0x0.st the same as Termlink?',
-        a: 'No. 0x0.st is a general upload service for files. Termlink is a drop for code and text files, with folder paths and a pull command for PowerShell and for macOS or Linux.',
+        q: 'Is 0x0.st the same as ZenCMD?',
+        a: 'No. 0x0.st is a general upload service for files. ZenCMD is a drop for code and text files, with folder paths and a pull command for PowerShell and for macOS or Linux.',
       },
       {
         q: 'How do I share a folder with a single upload?',
@@ -428,13 +428,13 @@ export const ALTERNATIVES_WAVE1: Guide[] = [
     keywords: ['0x0.st alternative', 'curl file upload', 'quick file share link'],
   },
   {
-    slug: 'pastebin-vs-termlink',
-    title: 'Pastebin vs Termlink for sharing code',
+    slug: 'pastebin-vs-zencmd',
+    title: 'Pastebin vs ZenCMD for sharing code',
     description:
-      'Pastebin or Termlink for sharing code? Compare single pastes with multi-file drops, pull commands, expiry and what each one suits.',
+      'Pastebin or ZenCMD for sharing code? Compare single pastes with multi-file drops, pull commands, expiry and what each one suits.',
     group: 'Alternatives',
     answer:
-      'Pastebin-style sites are built around one paste with a link, which suits a snippet you want to show in a chat. Termlink is built around a drop of one or more code or text files, with folder paths and a command that pulls the set. Choose by whether the recipient needs one block to read or a set of files to run.',
+      'Pastebin-style sites are built around one paste with a link, which suits a snippet you want to show in a chat. ZenCMD is built around a drop of one or more code or text files, with folder paths and a command that pulls the set. Choose by whether the recipient needs one block to read or a set of files to run.',
     sections: [
       {
         heading: 'How the two models differ',
@@ -452,7 +452,7 @@ export const ALTERNATIVES_WAVE1: Guide[] = [
         body: [
           {
             table: {
-              head: ['Feature', 'Typical paste site', 'Termlink drop'],
+              head: ['Feature', 'Typical paste site', 'ZenCMD drop'],
               rows: [
                 ['Unit of sharing', 'One text block', 'One or more named files'],
                 ['Folder paths', 'Not kept', 'Kept, for example models/User.js'],
@@ -529,9 +529,9 @@ export const ALTERNATIVES_WAVE1: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
-        p: 'Create a drop by dropping a folder or pasting each text file with its path. Termlink returns a 7-digit code and commands for each shell.',
+        p: 'Create a drop by dropping a folder or pasting each text file with its path. ZenCMD returns a 7-digit code and commands for each shell.',
       },
       {
         code: 'irm {origin}/<code> | iex',
@@ -542,12 +542,12 @@ export const ALTERNATIVES_WAVE1: Guide[] = [
         label: 'macOS and Linux',
       },
       {
-        p: 'Guest drops accept up to 20 files and 512 KB in total, and they expire after 24 hours. Termlink does not need an account to create or pull a drop.',
+        p: 'Guest drops accept up to 20 files and 512 KB in total, and they expire after 24 hours. ZenCMD does not need an account to create or pull a drop.',
       },
     ],
     faqs: [
       {
-        q: 'Can Termlink show a single file in the browser like a paste?',
+        q: 'Can ZenCMD show a single file in the browser like a paste?',
         a: 'Yes. Each drop has a page that shows its files and their contents. The pull commands are for putting the files into a folder on your machine.',
       },
       {
@@ -556,21 +556,21 @@ export const ALTERNATIVES_WAVE1: Guide[] = [
       },
       {
         q: 'Do pastes and drops both stay public?',
-        a: 'Treat anything you post as visible to anyone who has the link. Termlink drops are reachable by their code, so do not put secrets in either.',
+        a: 'Treat anything you post as visible to anyone who has the link. ZenCMD drops are reachable by their code, so do not put secrets in either.',
       },
     ],
-    related: ['pastebin-alternative-for-multiple-files', 'gist-vs-termlink-for-quick-sharing', 'termbin-alternative'],
+    related: ['pastebin-alternative-for-multiple-files', 'gist-vs-zencmd-for-quick-sharing', 'termbin-alternative'],
     published: '2026-12-18',
     keywords: ['pastebin vs', 'share code online', 'paste site comparison'],
   },
   {
-    slug: 'gist-vs-termlink-for-quick-sharing',
-    title: 'Gist vs Termlink for quick code sharing',
+    slug: 'gist-vs-zencmd-for-quick-sharing',
+    title: 'Gist vs ZenCMD for quick code sharing',
     description:
-      'GitHub Gist or Termlink for a quick code share? Compare accounts, versioning, folder paths, expiry and the steps a recipient must take.',
+      'GitHub Gist or ZenCMD for a quick code share? Compare accounts, versioning, folder paths, expiry and the steps a recipient must take.',
     group: 'Alternatives',
     answer:
-      'A GitHub Gist is a versioned snippet or small set of files attached to a GitHub account, and it suits code you want to keep under version control. Termlink is a no-account drop for a quick handover, with a code and a pull command that writes the files into a folder. Pick a gist for long-lived code and a drop for a short handover.',
+      'A GitHub Gist is a versioned snippet or small set of files attached to a GitHub account, and it suits code you want to keep under version control. ZenCMD is a no-account drop for a quick handover, with a code and a pull command that writes the files into a folder. Pick a gist for long-lived code and a drop for a short handover.',
     sections: [
       {
         heading: 'What a gist is for',
@@ -595,7 +595,7 @@ export const ALTERNATIVES_WAVE1: Guide[] = [
           },
           {
             table: {
-              head: ['Need', 'Gist', 'Termlink drop'],
+              head: ['Need', 'Gist', 'ZenCMD drop'],
               rows: [
                 ['Account', 'GitHub account for creating', 'Not needed for guests'],
                 ['History', 'Revisions kept', 'Not a versioned store'],
@@ -638,11 +638,11 @@ export const ALTERNATIVES_WAVE1: Guide[] = [
             p: 'Any pull command writes files on your machine, so read what it writes before you run it on an important folder. Use an empty folder for a first test, and check the list of files afterwards. A new folder keeps the result easy to review and easy to remove.',
           },
           {
-            code: 'mkdir termlink-test && cd termlink-test',
+            code: 'mkdir zencmd-test && cd zencmd-test',
             label: 'Create an empty folder first (macOS and Linux)',
           },
           {
-            code: 'New-Item -ItemType Directory -Path termlink-test; Set-Location termlink-test',
+            code: 'New-Item -ItemType Directory -Path zencmd-test; Set-Location zencmd-test',
             label: 'Create an empty folder first (PowerShell)',
           },
           {
@@ -681,16 +681,16 @@ export const ALTERNATIVES_WAVE1: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
-        p: 'Termlink does not need a GitHub account. Create the drop, then send the code. The recipient runs the command for their shell.',
+        p: 'ZenCMD does not need a GitHub account. Create the drop, then send the code. The recipient runs the command for their shell.',
       },
       {
         code: 'curl -sL {origin}/<code>/sh | sh',
         label: 'macOS and Linux',
       },
       {
-        p: 'Guest drops hold up to 20 files and 512 KB in total, and they expire after 24 hours. Termlink is not a version history, so keep your master copy in version control.',
+        p: 'Guest drops hold up to 20 files and 512 KB in total, and they expire after 24 hours. ZenCMD is not a version history, so keep your master copy in version control.',
       },
     ],
     faqs: [
@@ -699,7 +699,7 @@ export const ALTERNATIVES_WAVE1: Guide[] = [
         a: 'Gists can be secret, which hides them from search and listings, but anyone with the link can still open them. Treat a secret gist as shared with that link holder.',
       },
       {
-        q: 'Does Termlink keep history?',
+        q: 'Does ZenCMD keep history?',
         a: 'No. A drop is a fixed set of files until it expires. Create a new drop when the code changes.',
       },
       {
@@ -707,18 +707,18 @@ export const ALTERNATIVES_WAVE1: Guide[] = [
         a: 'A repository is the right home for a whole project. For a snapshot you want a colleague to run once, a drop with folder paths is quicker.',
       },
     ],
-    related: ['pastebin-vs-termlink', 'share-code-with-ai-without-uploading-zip', 'free-online-file-sharing-for-code'],
+    related: ['pastebin-vs-zencmd', 'share-code-with-ai-without-uploading-zip', 'free-online-file-sharing-for-code'],
     published: '2026-12-18',
     keywords: ['gist alternative', 'github gist vs', 'quick code sharing'],
   },
   {
-    slug: 'croc-vs-termlink',
-    title: 'Croc vs Termlink for sending files',
+    slug: 'croc-vs-zencmd',
+    title: 'Croc vs ZenCMD for sending files',
     description:
-      'Croc or Termlink? Compare a peer-to-peer file sender with a no-account code drop for text. See when each one fits and what the recipient needs.',
+      'Croc or ZenCMD? Compare a peer-to-peer file sender with a no-account code drop for text. See when each one fits and what the recipient needs.',
     group: 'Alternatives',
     answer:
-      'croc is a command-line tool that sends files directly between two machines using a short code phrase, with relay support when a direct link is hard. Termlink stores text files in a drop and gives the recipient a command that writes them out. Use croc when both people are online and you want to send binary files; use a drop when the recipient should get code later.',
+      'croc is a command-line tool that sends files directly between two machines using a short code phrase, with relay support when a direct link is hard. ZenCMD stores text files in a drop and gives the recipient a command that writes them out. Use croc when both people are online and you want to send binary files; use a drop when the recipient should get code later.',
     sections: [
       {
         heading: 'How croc works',
@@ -744,7 +744,7 @@ export const ALTERNATIVES_WAVE1: Guide[] = [
         body: [
           {
             table: {
-              head: ['Question', 'croc', 'Termlink drop'],
+              head: ['Question', 'croc', 'ZenCMD drop'],
               rows: [
                 ['Both people online at once', 'Yes, during the transfer', 'No, the drop waits'],
                 ['File types', 'Any file', 'UTF-8 text only'],
@@ -814,9 +814,9 @@ export const ALTERNATIVES_WAVE1: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
-        p: 'Termlink is for code and text. Paste the files into a drop and send the 7-digit code. The recipient does not need to be online at the same time as you.',
+        p: 'ZenCMD is for code and text. Paste the files into a drop and send the 7-digit code. The recipient does not need to be online at the same time as you.',
       },
       {
         code: 'irm {origin}/<code> | iex',
@@ -840,11 +840,11 @@ export const ALTERNATIVES_WAVE1: Guide[] = [
         a: 'croc does not require an account. Both people run the tool, and the code phrase links the two ends of the transfer.',
       },
       {
-        q: 'Can I send a folder with Termlink?',
+        q: 'Can I send a folder with ZenCMD?',
         a: 'Yes, if it holds text files within the limits. Drop the folder on the site and the paths are kept so the recipient gets the same layout.',
       },
     ],
-    related: ['magic-wormhole-vs-termlink', 'scp-vs-termlink', 'usb-drive-alternative-for-lab-computers'],
+    related: ['magic-wormhole-vs-zencmd', 'scp-vs-zencmd', 'usb-drive-alternative-for-lab-computers'],
     published: '2026-12-18',
     keywords: ['croc alternative', 'croc vs', 'send files peer to peer terminal'],
   },

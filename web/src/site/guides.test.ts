@@ -14,7 +14,7 @@ const ROOT = resolve(__dirname, '../../..');
 const pages = new Map<string, string>();
 
 beforeAll(() => {
-  const outDir = mkdtempSync(join(tmpdir(), 'termlink-guides-'));
+  const outDir = mkdtempSync(join(tmpdir(), 'zencmd-guides-'));
   buildSite({ outDir, origin: ORIGIN, date: '2026-12-18', root: ROOT });
   for (const g of ALL_GUIDES) {
     pages.set(g.slug, readFileSync(join(outDir, 'guides', g.slug, 'index.html'), 'utf8'));

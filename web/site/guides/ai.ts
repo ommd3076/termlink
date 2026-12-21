@@ -62,9 +62,9 @@ export const AI_GUIDES: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
-        p: 'A Termlink drop has a Markdown address. It is the same drop as the PowerShell and shell pulls, so one upload serves a teammate and an agent. The Markdown output is one file, which makes it easy to keep as a single context document in a repository, a notes folder or a chat.',
+        p: 'A ZenCMD drop has a Markdown address. It is the same drop as the PowerShell and shell pulls, so one upload serves a teammate and an agent. The Markdown output is one file, which makes it easy to keep as a single context document in a repository, a notes folder or a chat.',
       },
     ],
     faqs: [
@@ -74,7 +74,7 @@ export const AI_GUIDES: Guide[] = [
       },
       {
         q: 'Can the agent edit the files and send them back?',
-        a: 'Not through Termlink. A drop is read-only from the recipient side. Save the agent output in your project yourself, and create a new drop when you want to share the changed files.',
+        a: 'Not through ZenCMD. A drop is read-only from the recipient side. Save the agent output in your project yourself, and create a new drop when you want to share the changed files.',
       },
       {
         q: 'How long does the link work?',
@@ -145,7 +145,7 @@ export const AI_GUIDES: Guide[] = [
       },
       {"heading": "Keep the context short", "body": [{"p": "A long attachment does not make the answer better. Send the files that the question depends on, and remove generated output, lock files and copies of the same code. If the conversation gets long, start a new one with a shorter bundle and a summary of what you already found."}, {"p": "When you paste code into a chat, keep the path above each block. The reader can then refer to the file by name in the answer, and you can check that the answer is talking about the right file."}]},
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'A drop keeps the paths of the files you share, so the Markdown file shows models/User.js and not just User.js. Guest drops allow up to 512 KB and 20 files, which is enough for a focused question. Larger sets are better split into two drops, each about one part of the problem.',
       },
@@ -157,7 +157,7 @@ export const AI_GUIDES: Guide[] = [
       },
       {
         q: 'Are binary files like images supported?',
-        a: 'No. Termlink accepts UTF-8 text files only. Export screenshots and images separately if the assistant needs them.',
+        a: 'No. ZenCMD accepts UTF-8 text files only. Export screenshots and images separately if the assistant needs them.',
       },
       {
         q: 'Is the Markdown file safe to attach?',
@@ -227,9 +227,9 @@ export const AI_GUIDES: Guide[] = [
       },
       {"heading": "Refresh the bundle in a script", "body": [{"p": "If you rebuild the bundle often, put the download in a small script so that each run gets the current drop. The script stops on the first failure, so you never keep an empty or partial bundle by accident."}, {"code": "set -e\ncurl -fsSL {origin}/<code>/md -o bundle.md\nwc -l bundle.md", "label": "Refresh the bundle"}]},
     ],
-    withTermlink: [
+    withZenCMD: [
       {
-        p: 'Termlink produces the bundle for you. Every drop has a Markdown address, and that address returns one document with every file in the drop. The output keeps the file paths, so a bundle built from a folder is as navigable as the folder itself.',
+        p: 'ZenCMD produces the bundle for you. Every drop has a Markdown address, and that address returns one document with every file in the drop. The output keeps the file paths, so a bundle built from a folder is as navigable as the folder itself.',
       },
     ],
     faqs: [
@@ -239,7 +239,7 @@ export const AI_GUIDES: Guide[] = [
       },
       {
         q: 'Can I make a bundle from files on my own computer without uploading?',
-        a: 'Yes. Concatenate the files with a short script and fence each one by hand. Termlink is useful when you want a link that others, or an agent, can fetch.',
+        a: 'Yes. Concatenate the files with a short script and fence each one by hand. ZenCMD is useful when you want a link that others, or an agent, can fetch.',
       },
       {
         q: 'What is the size limit for a bundle?',

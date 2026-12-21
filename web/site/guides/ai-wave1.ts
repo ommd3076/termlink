@@ -8,7 +8,7 @@ export const AI_WAVE1: Guide[] = [
       'Give Claude Code the files it needs from another machine. Pull a drop into a folder, check the list, then start the session in that project.',
     group: 'AI agents',
     answer:
-      'Claude Code reads the files in the folder where you start it, so the simplest way to share code with it is to put the files in a folder on your machine first. Pull the files from a drop into an empty folder, check the listing, then run claude from inside that folder. Termlink writes the files in place with one command, and no upload to the model is needed beyond what you ask Claude Code to read.',
+      'Claude Code reads the files in the folder where you start it, so the simplest way to share code with it is to put the files in a folder on your machine first. Pull the files from a drop into an empty folder, check the listing, then run claude from inside that folder. ZenCMD writes the files in place with one command, and no upload to the model is needed beyond what you ask Claude Code to read.',
     sections: [
       {
         heading: 'How Claude Code finds files',
@@ -103,9 +103,9 @@ export const AI_WAVE1: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
-        p: 'Termlink gives Claude Code a clean set of files without an account or a zip step. Drop the folder on the site and send the 7-digit code. Guest drops hold up to 20 files and 512 KB in total, and expire after 24 hours.',
+        p: 'ZenCMD gives Claude Code a clean set of files without an account or a zip step. Drop the folder on the site and send the 7-digit code. Guest drops hold up to 20 files and 512 KB in total, and expire after 24 hours.',
       },
       {
         code: 'curl -sL {origin}/<code>/sh | sh',
@@ -137,7 +137,7 @@ export const AI_WAVE1: Guide[] = [
       'Give OpenAI Codex CLI a project from another machine. Pull the files into a folder, check the listing, then start Codex in that folder.',
     group: 'AI agents',
     answer:
-      'OpenAI Codex CLI runs in a terminal and works on the code in the directory where you start it. To share code with it, pull the files into an empty folder on your machine, check the listing, then run codex from that folder. Termlink writes the files in place, so Codex sees the same layout the sender had.',
+      'OpenAI Codex CLI runs in a terminal and works on the code in the directory where you start it. To share code with it, pull the files into an empty folder on your machine, check the listing, then run codex from that folder. ZenCMD writes the files in place, so Codex sees the same layout the sender had.',
     sections: [
       {
         heading: 'Install and start Codex in a folder',
@@ -251,9 +251,9 @@ export const AI_WAVE1: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
-        p: 'Termlink is a simple way to hand a project to Codex. The sender drops the folder, the 7-digit code goes to you, and one command writes the files into the folder you choose.',
+        p: 'ZenCMD is a simple way to hand a project to Codex. The sender drops the folder, the 7-digit code goes to you, and one command writes the files into the folder you choose.',
       },
       {
         code: 'irm {origin}/<code> | iex',
@@ -264,13 +264,13 @@ export const AI_WAVE1: Guide[] = [
         label: 'One Markdown file for a quick read',
       },
       {
-        p: 'Guest drops accept up to 20 files and 512 KB in total, and they expire after 24 hours. Termlink accepts only text files.',
+        p: 'Guest drops accept up to 20 files and 512 KB in total, and they expire after 24 hours. ZenCMD accepts only text files.',
       },
     ],
     faqs: [
       {
         q: 'Do I need to be signed in to Codex to use shared files?',
-        a: 'Codex needs its own setup and account, described in its documentation. The shared files do not change that setup. Termlink needs no account for the pull.',
+        a: 'Codex needs its own setup and account, described in its documentation. The shared files do not change that setup. ZenCMD needs no account for the pull.',
       },
       {
         q: 'Can Codex read a zip file I send?',
@@ -292,7 +292,7 @@ export const AI_WAVE1: Guide[] = [
       'Get project files into Cursor from another machine. Pull them into a folder, open it as a workspace, then add the right files to the chat context.',
     group: 'AI agents',
     answer:
-      'Cursor is an AI code editor built on VS Code, and it uses the open workspace and the files you add to the chat as context. To share a project with it, pull the files into a folder on your machine, open that folder as the workspace, then add the files that matter to the chat. Termlink delivers the files with a single command.',
+      'Cursor is an AI code editor built on VS Code, and it uses the open workspace and the files you add to the chat as context. To share a project with it, pull the files into a folder on your machine, open that folder as the workspace, then add the files that matter to the chat. ZenCMD delivers the files with a single command.',
     sections: [
       {
         heading: 'Open the folder as the workspace',
@@ -397,9 +397,9 @@ export const AI_WAVE1: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
-        p: 'Termlink gives Cursor a clean folder to open. The sender drops the project, and you pull it into a new folder that becomes the workspace. Guest drops hold up to 20 files and 512 KB in total and expire after 24 hours.',
+        p: 'ZenCMD gives Cursor a clean folder to open. The sender drops the project, and you pull it into a new folder that becomes the workspace. Guest drops hold up to 20 files and 512 KB in total and expire after 24 hours.',
       },
       {
         code: 'curl -sL {origin}/<code>/md',
@@ -416,8 +416,8 @@ export const AI_WAVE1: Guide[] = [
         a: 'Usually not. Add the files the question needs. A focused context gives clearer answers and keeps the model from mixing unrelated code.',
       },
       {
-        q: 'Do I need Cursor to use Termlink?',
-        a: 'No. Termlink works with any editor. The pull command only writes files into a folder on your machine.',
+        q: 'Do I need Cursor to use ZenCMD?',
+        a: 'No. ZenCMD works with any editor. The pull command only writes files into a folder on your machine.',
       },
     ],
     related: ['share-files-with-github-copilot-chat', 'share-files-with-claude-code', 'share-files-with-aider'],
@@ -431,7 +431,7 @@ export const AI_WAVE1: Guide[] = [
       'Bring shared code into GitHub Copilot Chat in VS Code. Pull the files, open the folder, and attach the right files to the chat.',
     group: 'AI agents',
     answer:
-      'GitHub Copilot Chat runs inside VS Code and answers questions about the files you attach or the workspace you have open. To use shared code, pull the files into a folder, open that folder in VS Code, then attach the files that matter with the chat context tools. Termlink writes the files in place, so Copilot sees the same layout the sender had.',
+      'GitHub Copilot Chat runs inside VS Code and answers questions about the files you attach or the workspace you have open. To use shared code, pull the files into a folder, open that folder in VS Code, then attach the files that matter with the chat context tools. ZenCMD writes the files in place, so Copilot sees the same layout the sender had.',
     sections: [
       {
         heading: 'Open the pulled folder in VS Code',
@@ -532,9 +532,9 @@ export const AI_WAVE1: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
-        p: 'Termlink is a quick way to put a project into VS Code without an account. The sender drops the folder, you pull it with the code, and Copilot Chat sees the files in your workspace. Guest drops accept 20 files and 512 KB in total and expire after 24 hours.',
+        p: 'ZenCMD is a quick way to put a project into VS Code without an account. The sender drops the folder, you pull it with the code, and Copilot Chat sees the files in your workspace. Guest drops accept 20 files and 512 KB in total and expire after 24 hours.',
       },
       {
         code: 'curl -sL {origin}/<code>/md',
@@ -543,8 +543,8 @@ export const AI_WAVE1: Guide[] = [
     ],
     faqs: [
       {
-        q: 'Do I need a GitHub account to use Copilot Chat with a Termlink drop?',
-        a: 'Copilot needs its own account and subscription, as described in GitHub documentation. Termlink needs no account, and the pull only writes files to your machine.',
+        q: 'Do I need a GitHub account to use Copilot Chat with a ZenCMD drop?',
+        a: 'Copilot needs its own account and subscription, as described in GitHub documentation. ZenCMD needs no account, and the pull only writes files to your machine.',
       },
       {
         q: 'Why does Copilot answer about the wrong code?',
@@ -566,7 +566,7 @@ export const AI_WAVE1: Guide[] = [
       'Share a code project with Gemini CLI. Pull the files into a folder, start Gemini in that folder, and reference the files you need.',
     group: 'AI agents',
     answer:
-      'Gemini CLI is a terminal agent from Google that works on files in the folder where you start it. To share a project with it, pull the files into an empty folder on your machine, check the listing, then run gemini from that folder. Termlink writes the files in place, so the agent starts from the same layout the sender used.',
+      'Gemini CLI is a terminal agent from Google that works on files in the folder where you start it. To share a project with it, pull the files into an empty folder on your machine, check the listing, then run gemini from that folder. ZenCMD writes the files in place, so the agent starts from the same layout the sender used.',
     sections: [
       {
         heading: 'Install Gemini CLI',
@@ -674,9 +674,9 @@ export const AI_WAVE1: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
-        p: 'Termlink keeps the paths of the files you share, so Gemini CLI sees the same folder structure the sender had. Guest drops accept up to 20 files and 512 KB in total and expire after 24 hours.',
+        p: 'ZenCMD keeps the paths of the files you share, so Gemini CLI sees the same folder structure the sender had. Guest drops accept up to 20 files and 512 KB in total and expire after 24 hours.',
       },
       {
         code: 'curl -sL {origin}/<code>/sh | sh',
@@ -686,7 +686,7 @@ export const AI_WAVE1: Guide[] = [
     faqs: [
       {
         q: 'Does Gemini CLI need an account to read shared files?',
-        a: 'Gemini CLI has its own sign-in and usage terms, described in its documentation. The shared files do not change those terms. Termlink needs no account for the pull.',
+        a: 'Gemini CLI has its own sign-in and usage terms, described in its documentation. The shared files do not change those terms. ZenCMD needs no account for the pull.',
       },
       {
         q: 'Can I give Gemini CLI a single Markdown file instead?',
@@ -708,7 +708,7 @@ export const AI_WAVE1: Guide[] = [
       'Use shared files with Aider, the terminal pair programmer. Pull the code into a folder, add the files to the session, and review each change.',
     group: 'AI agents',
     answer:
-      'Aider is an open-source terminal tool that edits code in a git repository and can work with the files you add to a session. To use shared code with it, pull the files into a folder, initialize a git repository there if you want Aider to commit its changes, then start aider with the files you need. Termlink writes the files in place with one command.',
+      'Aider is an open-source terminal tool that edits code in a git repository and can work with the files you add to a session. To use shared code with it, pull the files into a folder, initialize a git repository there if you want Aider to commit its changes, then start aider with the files you need. ZenCMD writes the files in place with one command.',
     sections: [
       {
         heading: 'Install Aider and start a session',
@@ -813,9 +813,9 @@ export const AI_WAVE1: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
-        p: 'Termlink gives Aider a clean folder with the files at their paths. The sender drops the project, you pull it, and the git commit records the snapshot. Guest drops hold up to 20 files and 512 KB in total and expire after 24 hours.',
+        p: 'ZenCMD gives Aider a clean folder with the files at their paths. The sender drops the project, you pull it, and the git commit records the snapshot. Guest drops hold up to 20 files and 512 KB in total and expire after 24 hours.',
       },
       {
         code: 'irm {origin}/<code> | iex',

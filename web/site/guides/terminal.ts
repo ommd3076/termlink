@@ -62,7 +62,7 @@ export const TERMINAL_GUIDES: Guide[] = [
       },
       {"heading": "Remove a drop's files", "body": [{"p": "The files from a pull stay on disk until you remove them. For a dynamic drop, the folder named after the code holds them, so removing that folder removes everything the pull wrote for that drop."}, {"code": "Remove-Item -Recurse .\\<code>-files", "label": "Remove the drop folder"}, {"p": "Check the name before you run this command. Removing the wrong folder cannot be undone from the command line, so list the folder with Get-ChildItem first."}]},
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Every drop shows its PowerShell command, its shell command and its Markdown address. The drop page also has a Report link if something in the drop should not be shared. The PowerShell pull writes only into the current folder: the drop Markdown file and, for dynamic drops, a new folder named after the code.',
       },
@@ -147,7 +147,7 @@ export const TERMINAL_GUIDES: Guide[] = [
       {"heading": "Download several files", "body": [{"p": "A short loop downloads a list of files into the current folder. Each file is saved under its own name, and the loop stops if a download fails, so a partial set does not go unnoticed."}, {"code": "$ErrorActionPreference = 'Stop'\nforeach ($name in @('notes.txt', 'config.json')) {\n    Invoke-WebRequest -Uri \"https://example.com/$name\" -OutFile $name\n}", "label": "Download a list of files"}, {"p": "Set $ErrorActionPreference to Stop so that a failed request ends the script. Without it, PowerShell reports the error and continues with the next line."}]},
       {"heading": "Check the result", "body": [{"p": "After downloading, list the files with their sizes and hashes. A zero-byte file usually means the request was redirected or blocked, and it should be fetched again."}, {"code": "Get-ChildItem .\\notes.txt, .\\config.json | Select-Object Name, Length", "label": "List names and sizes"}]},
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'A Termlink pull is a script at a short address. If you want to read it before you run it, save it to a file and open it. Use the drop code in the address:',
       },
@@ -238,7 +238,7 @@ export const TERMINAL_GUIDES: Guide[] = [
       {"heading": "Use it in a script", "body": [{"p": "A short script is a safe place to combine the Markdown download with checks. The script below stops on the first error, saves the Markdown output and shows how many lines it contains, so you can see that something arrived."}, {"code": "set -e\ncurl -fsSL {origin}/<code>/md -o drop.md\nwc -l drop.md"}, {"p": "Keep the drop code in a variable or an argument rather than in many places, so a new drop only needs one change. Do not put the code in a script that is committed to a public repository if the drop holds anything private."}]},
       {"heading": "Look at what curl is doing", "body": [{"p": "When a download behaves oddly, add -v. Verbose output prints the request and response headers, including any redirects that curl followed. It is useful when a link works in a browser but not in the terminal, because it shows where the request went."}, {"code": "curl -v -fsSL {origin}/<code>/md -o drop.md", "label": "Show the request and response headers"}, {"p": "Verbose output can also show headers you may not want to share in a chat or an issue, so trim it before you paste it anywhere."}]},
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink gives each drop three addresses: the PowerShell pull, the shell pull at /sh, and the Markdown output at /md. The shell pull writes the drop into the current folder, and the Markdown output is one file that you can read anywhere. Start with /md when you are not sure what a drop contains.',
       },
@@ -320,7 +320,7 @@ export const TERMINAL_GUIDES: Guide[] = [
       {"heading": "Keep a copy of what you sent", "body": [{"p": "Before you run the shell pull, keep a local copy of the files, and note the drop code in your deployment log. If a later change breaks something, you can compare the server files with the local copy instead of guessing which version arrived."}, {"p": "Store the local copy in a folder you control, not in the drop. The drop is deleted after 24 hours, so it is not a backup."}]},
       {"heading": "Check the files on the server", "body": [{"p": "On a Linux server, sha256sum gives a fingerprint for each file. Run it on your computer and on the server, then compare the two outputs. Matching hashes mean the files are the same."}, {"code": "sha256sum config/app.json", "label": "Run on both machines and compare"}]},
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'A drop is useful for configuration, scripts and source code that fit the limits above. Do not put secrets in a drop, even one that is deleted after a day, because the code is enough to read it. Set real secrets directly on the server by another route.',
       },
@@ -394,7 +394,7 @@ export const TERMINAL_GUIDES: Guide[] = [
       {"heading": "Copy a whole folder", "body": [{"p": "For a folder, add the recursive flag. On Linux and in WSL, cp -r copies a directory tree. In PowerShell, Copy-Item needs -Recurse, and it creates the destination folder when the source is a folder."}, {"code": "cp -r /mnt/c/Users/you/project ~/project", "label": "WSL, copy a folder tree"}, {"code": "Copy-Item -Recurse C:\\Users\\you\\project \\\\wsl.localhost\\Ubuntu\\home\\you\\", "label": "PowerShell, copy a folder tree"}, {"p": "Copying through the Windows side of WSL is slower than working inside the Linux file system. If the project is large or has many small files, keep it in the Linux home folder and edit it from there."}]},
       {"heading": "Compare the result", "body": [{"p": "After a copy, check that both sides match. On Linux, sha256sum prints a hash for each file. Run it on both machines and compare the output for a few important files. Matching hashes mean the bytes are identical."}, {"code": "sha256sum ~/project/src/main.ts", "label": "Linux or WSL"}, {"code": "Get-FileHash -Algorithm SHA256 .\\project\\src\\main.ts", "label": "PowerShell"}]},
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink keeps the relative paths of the files you upload. A folder with src/main.ts and src/util/paths.ts arrives with the same structure on either system, using forward slashes. The pull on Windows writes the files into a new folder named after the code, so you can review them before moving them into place.',
       },
@@ -471,7 +471,7 @@ export const TERMINAL_GUIDES: Guide[] = [
       },
       {"heading": "Clean up after a session", "body": [{"p": "Before you leave, delete the folder you created, empty the recycle bin if it was used for the session, and sign out of any account you opened. If you used a drop, press Delete now in the result, or let it expire."}, {"code": "Remove-Item -Recurse -Force .\\session-files", "label": "Remove the session folder (PowerShell)"}, {"p": "Do not delete files that belong to someone else, and do not use -Force on a folder you did not create. Check the path before you press Enter."}]},
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink does not require an account to create or pull a drop, so a student can share a small project without signing up anywhere. Drops are deleted after 24 hours, and the Delete now button removes one at once. The pull never runs the code in the drop, and it writes only into the folder you run it in.',
       },
@@ -550,7 +550,7 @@ export const TERMINAL_GUIDES: Guide[] = [
       },
       {"heading": "Use a checksum from the publisher", "body": [{"p": "Some publishers print a SHA-256 checksum next to the install command. If you have one, save the script, compute its hash and compare it with the published value before you run it. A mismatch means the file is not the one the publisher released."}, {"code": "curl -fsSL https://example.com/install.sh -o install.sh\nsha256sum install.sh", "label": "Save and hash"}, {"p": "A checksum only proves the file matches what the publisher published. It says nothing about whether the publisher is trustworthy, so read the script anyway."}]},
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'The Termlink shell pull is a script at a short address, and it writes files into the current folder. You can review it first by saving it:',
       },

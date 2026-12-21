@@ -2,13 +2,13 @@ import type { Guide } from './model';
 
 export const ALTERNATIVES_WAVE2: Guide[] = [
   {
-    slug: 'magic-wormhole-vs-termlink',
-    title: 'Magic Wormhole vs Termlink for code files',
+    slug: 'magic-wormhole-vs-zencmd',
+    title: 'Magic Wormhole vs ZenCMD for code files',
     description:
-      'Magic Wormhole or Termlink? Compare a live encrypted transfer with a code drop for text. Learn when each one suits a handover between two people.',
+      'Magic Wormhole or ZenCMD? Compare a live encrypted transfer with a code drop for text. Learn when each one suits a handover between two people.',
     group: 'Alternatives',
     answer:
-      'Magic Wormhole sends files between two computers that are both online, using a short code and an encrypted channel. Termlink holds text files in a drop for a set time, so the recipient can pull them later with one command. Use Wormhole for a live handover of any file type, and a drop when the recipient will fetch the code in their own time.',
+      'Magic Wormhole sends files between two computers that are both online, using a short code and an encrypted channel. ZenCMD holds text files in a drop for a set time, so the recipient can pull them later with one command. Use Wormhole for a live handover of any file type, and a drop when the recipient will fetch the code in their own time.',
     sections: [
       {
         heading: 'How Magic Wormhole works',
@@ -34,7 +34,7 @@ export const ALTERNATIVES_WAVE2: Guide[] = [
         body: [
           {
             table: {
-              head: ['Question', 'Magic Wormhole', 'Termlink drop'],
+              head: ['Question', 'Magic Wormhole', 'ZenCMD drop'],
               rows: [
                 ['Timing', 'Both online during the transfer', 'Recipient pulls any time before expiry'],
                 ['File types', 'Any file', 'UTF-8 text only'],
@@ -114,9 +114,9 @@ export const ALTERNATIVES_WAVE2: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
-        p: 'Termlink is designed for text that a teammate or an AI agent needs to read or run. Paste the files, copy the code and the commands, and the recipient pulls them when it suits them.',
+        p: 'ZenCMD is designed for text that a teammate or an AI agent needs to read or run. Paste the files, copy the code and the commands, and the recipient pulls them when it suits them.',
       },
       {
         code: 'irm {origin}/<code> | iex',
@@ -137,25 +137,25 @@ export const ALTERNATIVES_WAVE2: Guide[] = [
       },
       {
         q: 'Can the recipient get the files after I log off?',
-        a: 'With a live tool, usually not, because the transfer needs both ends at once. With a Termlink drop, the recipient can pull the files until the drop expires.',
+        a: 'With a live tool, usually not, because the transfer needs both ends at once. With a ZenCMD drop, the recipient can pull the files until the drop expires.',
       },
       {
         q: 'Which tool works for a folder of code?',
         a: 'Either can. Wormhole sends the folder as a transfer. A drop keeps the paths of each text file and writes them into a folder with one command.',
       },
     ],
-    related: ['croc-vs-termlink', 'scp-vs-termlink', 'send-files-to-a-remote-server-over-ssh'],
+    related: ['croc-vs-zencmd', 'scp-vs-zencmd', 'send-files-to-a-remote-server-over-ssh'],
     published: '2026-12-18',
     keywords: ['magic wormhole alternative', 'wormhole vs', 'send files between computers terminal'],
   },
   {
-    slug: 'scp-vs-termlink',
-    title: 'scp vs Termlink for sharing code',
+    slug: 'scp-vs-zencmd',
+    title: 'scp vs ZenCMD for sharing code',
     description:
-      'scp or Termlink for code? Compare copying over SSH with a code drop. See which fits a server you control and which fits a handover to a friend.',
+      'scp or ZenCMD for code? Compare copying over SSH with a code drop. See which fits a server you control and which fits a handover to a friend.',
     group: 'Alternatives',
     answer:
-      'scp copies files over SSH to a machine you can log in to, so it suits moving code to your own server or a colleague who has access. Termlink needs no login and no shared server: you create a drop, send the code, and the recipient pulls the files into a folder. Use scp when you control both ends, and a drop when you do not.',
+      'scp copies files over SSH to a machine you can log in to, so it suits moving code to your own server or a colleague who has access. ZenCMD needs no login and no shared server: you create a drop, send the code, and the recipient pulls the files into a folder. Use scp when you control both ends, and a drop when you do not.',
     sections: [
       {
         heading: 'What scp needs',
@@ -180,7 +180,7 @@ export const ALTERNATIVES_WAVE2: Guide[] = [
           },
           {
             table: {
-              head: ['Need', 'scp over SSH', 'Termlink drop'],
+              head: ['Need', 'scp over SSH', 'ZenCMD drop'],
               rows: [
                 ['Login to destination', 'Required', 'Not required'],
                 ['Keys or passwords', 'SSH keys or passwords', 'None'],
@@ -266,9 +266,9 @@ export const ALTERNATIVES_WAVE2: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
-        p: 'Termlink fits the case where the recipient is not on your server. Drop the folder, send the 7-digit code, and let the recipient run the command for their shell.',
+        p: 'ZenCMD fits the case where the recipient is not on your server. Drop the folder, send the 7-digit code, and let the recipient run the command for their shell.',
       },
       {
         code: 'curl -sL {origin}/<code>/sh | sh',
@@ -280,8 +280,8 @@ export const ALTERNATIVES_WAVE2: Guide[] = [
     ],
     faqs: [
       {
-        q: 'Can I use scp with Termlink?',
-        a: 'They solve different problems. scp moves files to a machine you can log in to. Termlink gives a recipient the files through a code, with no login to your side.',
+        q: 'Can I use scp with ZenCMD?',
+        a: 'They solve different problems. scp moves files to a machine you can log in to. ZenCMD gives a recipient the files through a code, with no login to your side.',
       },
       {
         q: 'Is scp still the right tool for deployments?',
@@ -289,21 +289,21 @@ export const ALTERNATIVES_WAVE2: Guide[] = [
       },
       {
         q: 'What if my files include binaries?',
-        a: 'Use scp, rsync or a file service for binaries. Termlink accepts only UTF-8 text files with no NUL bytes.',
+        a: 'Use scp, rsync or a file service for binaries. ZenCMD accepts only UTF-8 text files with no NUL bytes.',
       },
     ],
-    related: ['send-files-to-a-remote-server-over-ssh', 'rsync-vs-termlink-for-small-code', 'transfer-files-to-server-without-scp'],
+    related: ['send-files-to-a-remote-server-over-ssh', 'rsync-vs-zencmd-for-small-code', 'transfer-files-to-server-without-scp'],
     published: '2026-12-18',
     keywords: ['scp alternative', 'scp vs', 'copy files over ssh'],
   },
   {
-    slug: 'rsync-vs-termlink-for-small-code',
-    title: 'rsync vs Termlink for a small code folder',
+    slug: 'rsync-vs-zencmd-for-small-code',
+    title: 'rsync vs ZenCMD for a small code folder',
     description:
-      'rsync or Termlink for a small code folder? Compare incremental sync over SSH with a one-time drop. Choose by how often the files change.',
+      'rsync or ZenCMD for a small code folder? Compare incremental sync over SSH with a one-time drop. Choose by how often the files change.',
     group: 'Alternatives',
     answer:
-      'rsync copies only the changed parts of a folder over SSH, which makes it excellent for keeping two machines you control in step. Termlink is a one-time drop: you send a snapshot of text files with a code, and the recipient pulls it. For a small folder that changes often between machines you own, rsync is the better tool. For a snapshot handed to someone else, a drop is simpler.',
+      'rsync copies only the changed parts of a folder over SSH, which makes it excellent for keeping two machines you control in step. ZenCMD is a one-time drop: you send a snapshot of text files with a code, and the recipient pulls it. For a small folder that changes often between machines you own, rsync is the better tool. For a snapshot handed to someone else, a drop is simpler.',
     sections: [
       {
         heading: 'What rsync does well',
@@ -328,7 +328,7 @@ export const ALTERNATIVES_WAVE2: Guide[] = [
           },
           {
             table: {
-              head: ['Need', 'rsync', 'Termlink drop'],
+              head: ['Need', 'rsync', 'ZenCMD drop'],
               rows: [
                 ['Repeated updates', 'Strong fit', 'Create a new drop each time'],
                 ['Login required', 'Yes, on the remote side', 'No'],
@@ -411,9 +411,9 @@ export const ALTERNATIVES_WAVE2: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
-        p: 'Termlink takes the snapshot. Drop the folder, leave out build output and secrets, and share the code. The recipient pulls the files and reads them.',
+        p: 'ZenCMD takes the snapshot. Drop the folder, leave out build output and secrets, and share the code. The recipient pulls the files and reads them.',
       },
       {
         code: 'irm {origin}/<code> | iex',
@@ -441,7 +441,7 @@ export const ALTERNATIVES_WAVE2: Guide[] = [
         a: 'Yes. Environment files often hold secrets. Remove or replace their values before sharing any folder, whether by rsync or a drop.',
       },
     ],
-    related: ['scp-vs-termlink', 'send-files-to-a-remote-server-over-ssh', 'share-code-in-a-computer-lab'],
+    related: ['scp-vs-zencmd', 'send-files-to-a-remote-server-over-ssh', 'share-code-in-a-computer-lab'],
     published: '2026-12-18',
     keywords: ['rsync alternative', 'rsync vs', 'share small code folder'],
   },
@@ -452,7 +452,7 @@ export const ALTERNATIVES_WAVE2: Guide[] = [
       'Looking for a WeTransfer alternative for code? Compare a file transfer service with a code drop that keeps folder paths for text files.',
     group: 'Alternatives',
     answer:
-      'WeTransfer is a web service for sending large files to someone by link, and it suits binary files such as video, design assets and archives. For source code, a drop that keeps folder paths and gives a pull command is often a better fit, because the recipient gets the files in a working layout. Termlink covers text files only, so use a transfer service for anything binary.',
+      'WeTransfer is a web service for sending large files to someone by link, and it suits binary files such as video, design assets and archives. For source code, a drop that keeps folder paths and gives a pull command is often a better fit, because the recipient gets the files in a working layout. ZenCMD covers text files only, so use a transfer service for anything binary.',
     sections: [
       {
         heading: 'What a transfer service is for',
@@ -478,7 +478,7 @@ export const ALTERNATIVES_WAVE2: Guide[] = [
           },
           {
             table: {
-              head: ['Need', 'Transfer service', 'Termlink drop'],
+              head: ['Need', 'Transfer service', 'ZenCMD drop'],
               rows: [
                 ['Large binary file', 'Good fit', 'Not supported'],
                 ['Source tree with folders', 'Packed in an archive', 'Paths kept as separate files'],
@@ -556,9 +556,9 @@ export const ALTERNATIVES_WAVE2: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
-        p: 'Termlink is for the text side of a project. Drop the folder, and the files keep their paths. The recipient runs one command to write them into a folder named after the code.',
+        p: 'ZenCMD is for the text side of a project. Drop the folder, and the files keep their paths. The recipient runs one command to write them into a folder named after the code.',
       },
       {
         code: 'curl -sL {origin}/<code>/sh | sh',
@@ -570,8 +570,8 @@ export const ALTERNATIVES_WAVE2: Guide[] = [
     ],
     faqs: [
       {
-        q: 'Can I use Termlink instead of WeTransfer for a zip?',
-        a: 'No. Termlink does not accept zip archives or other binary files. Unpack the code and send only its text files.',
+        q: 'Can I use ZenCMD instead of WeTransfer for a zip?',
+        a: 'No. ZenCMD does not accept zip archives or other binary files. Unpack the code and send only its text files.',
       },
       {
         q: 'Why keep the folder structure?',
@@ -611,7 +611,7 @@ export const ALTERNATIVES_WAVE2: Guide[] = [
           },
           {
             table: {
-              head: ['Need', 'Cloud folder', 'Termlink drop'],
+              head: ['Need', 'Cloud folder', 'ZenCMD drop'],
               rows: [
                 ['Ongoing sync', 'Built for it', 'Not a sync tool'],
                 ['Recipient account', 'Often needed', 'Not needed for guests'],
@@ -688,9 +688,9 @@ export const ALTERNATIVES_WAVE2: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
-        p: 'Termlink gives a recipient the code files as a snapshot, with no account. Drop the folder on the site, send the code, and the recipient pulls the files with one command.',
+        p: 'ZenCMD gives a recipient the code files as a snapshot, with no account. Drop the folder on the site, send the code, and the recipient pulls the files with one command.',
       },
       {
         code: 'irm {origin}/<code> | iex',
@@ -706,7 +706,7 @@ export const ALTERNATIVES_WAVE2: Guide[] = [
     ],
     faqs: [
       {
-        q: 'Does Termlink sync changes to my files?',
+        q: 'Does ZenCMD sync changes to my files?',
         a: 'No. A drop is a fixed snapshot. Make a new drop when the code changes, and send the new code.',
       },
       {
@@ -718,7 +718,7 @@ export const ALTERNATIVES_WAVE2: Guide[] = [
         a: 'For a starter project that students pull once, a drop is quick. For materials you update across a term, a shared folder or a repository is better.',
       },
     ],
-    related: ['wetransfer-alternative-for-code', 'gist-vs-termlink-for-quick-sharing', 'usb-drive-alternative-for-lab-computers'],
+    related: ['wetransfer-alternative-for-code', 'gist-vs-zencmd-for-quick-sharing', 'usb-drive-alternative-for-lab-computers'],
     published: '2026-12-18',
     keywords: ['google drive alternative', 'share code from drive', 'cloud folder for code'],
   },
@@ -834,9 +834,9 @@ export const ALTERNATIVES_WAVE2: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
-        p: 'Termlink is designed for the text side of a lab exercise. The instructor drops the starter files, and students pull them with one command for their operating system.',
+        p: 'ZenCMD is designed for the text side of a lab exercise. The instructor drops the starter files, and students pull them with one command for their operating system.',
       },
       {
         code: 'irm {origin}/<code> | iex',
@@ -861,10 +861,10 @@ export const ALTERNATIVES_WAVE2: Guide[] = [
       },
       {
         q: 'What about running downloaded scripts in a lab?',
-        a: 'Check the policy first. Termlink pull commands run the pull script, which writes files, so know what the script does before you run it in any shared environment.',
+        a: 'Check the policy first. ZenCMD pull commands run the pull script, which writes files, so know what the script does before you run it in any shared environment.',
       },
     ],
-    related: ['share-code-in-a-computer-lab', 'scp-vs-termlink', 'croc-vs-termlink'],
+    related: ['share-code-in-a-computer-lab', 'scp-vs-zencmd', 'croc-vs-zencmd'],
     published: '2026-12-18',
     keywords: ['usb drive alternative', 'lab computers file transfer', 'share files in a classroom'],
   },

@@ -84,7 +84,7 @@ export const GLOSSARY_GUIDES: Guide[] = [
         body: [{ p: 'When the server returns an error status, irm throws an exception, and the message includes the status code and the response body. Wrap the call in try and catch, and print the message so you can see whether the address, the authorization or the server caused the failure. A script that stops with a clear message is easier to debug than one that continues with an empty value, which is a common source of confusing later errors.' }],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink serves the PowerShell pull script at the drop address. Running irm on that address downloads the script, and the script writes the drop into the folder you are in. The script does not run the files the drop contains.',
       },
@@ -196,7 +196,7 @@ export const GLOSSARY_GUIDES: Guide[] = [
         body: [{ p: 'A safe habit is to print the text that iex would run, before you run it. Assign the text to a variable and write it to the screen, then run it once you have read it. This costs one line, and it shows any unexpected command, such as a call that deletes files or changes settings. The same habit is useful for any script that builds commands from data, because a single odd character can change the meaning of the whole line.' }],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'The Termlink pull line sends the script from the drop address into iex. The script is short, it writes files into the current folder, and it does not run the files the drop holds. If you want to read it first, use the download guide to save and inspect it.',
       },
@@ -304,7 +304,7 @@ export const GLOSSARY_GUIDES: Guide[] = [
         body: [{ p: 'When a script must be run more than once, a checksum is the simplest way to confirm that the file has not changed. Save the file, compute its SHA-256 hash with sha256sum on Linux or shasum -a 256 on macOS, and compare the value with the one the author published. If the values differ, do not run the file, and ask the author which version is correct. Pin the checksum in your own notes, so later runs can check the same file.' }],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'The macOS and Linux pull for a drop is a curl pipe into sh. The script writes the drop into the current folder and does not run the files it contains. For a drop from someone you do not know, download the script to a file and read it before you run it.',
       },
@@ -418,7 +418,7 @@ export const GLOSSARY_GUIDES: Guide[] = [
         body: [{ p: 'A script you share with a team can be signed, which lets the AllSigned policy accept it. Signing needs a code signing certificate, which a company usually provides, and it adds a step to each change. For a small team, a clear README and a short setup script are often enough. Signing is worth the effort when a script runs on many machines or when the team cannot rely on each member reading the code before they run it.' }],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'The PowerShell pull line runs a script that comes from a drop. If the policy blocks that, the command fails with a message about running scripts being disabled. Check the policy, and change it only for your user if you trust the source. The fix guide shows the exact steps.',
       },
@@ -532,7 +532,7 @@ export const GLOSSARY_GUIDES: Guide[] = [
         body: [{ p: 'Encoding a large file as Base64 makes the text a third larger and can exceed the size limit of a text field. Check the size of the original file first, and compare it with the limit of the destination. If the encoded value is too large, send the file another way, or send a smaller version. A file that fits a limit before encoding may not fit after, so measure the encoded length, not the original length. Keep in mind that Base64 output has no line breaks in most modern commands, but some tools insert a line break every 76 characters. The PowerShell and OpenSSL forms differ on this point, and a decoder that expects one form may fail on the other. Check the output of the tool you use before you paste it into a field that expects one long line.' }],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink sends text files as UTF-8 text, so Base64 is not needed for a drop. It is useful when you have to put binary data into a text field, such as a JSON body. Remember that the encoded form is not private, and a drop is readable by anyone with its code.',
       },
@@ -643,7 +643,7 @@ export const GLOSSARY_GUIDES: Guide[] = [
         body: [{ p: 'Some byte patterns are easy to spot in a hex dump. The byte sequence EF BB BF at the start of a file is a byte order mark, and a file that starts with FF FE or FE FF is UTF-16 with a byte order mark. A file with bytes in the range 80 to BF in the wrong places is often Windows-1252 text read as UTF-8. Knowing these patterns helps you decide whether a problem is in the file or in the program that reads it.' }],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink accepts files only when they are valid UTF-8 with no NUL bytes. Save source files as UTF-8 without a byte order mark in your editor. A file that fails the check is rejected with a clear message, so you can fix the encoding and create the drop again.',
       },
@@ -749,7 +749,7 @@ export const GLOSSARY_GUIDES: Guide[] = [
         body: [{ p: 'A site that supports passkeys stores the public key, a credential identifier and a sign counter, which helps detect a cloned device. None of these values can sign in on their own, because the signature needs the private key. Losing the stored values does not expose a secret, which is one reason passkeys reduce the cost of a data breach. Ask any service you use what it stores, and prefer one that stores only what it needs to verify a sign-in.' }],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink does not ask for a password, an email address or a third-party login. A signed-in passkey lets you keep drops for longer and raises the size limits. Guest drops work without it, and the pull commands are the same for both.',
       },
@@ -857,7 +857,7 @@ export const GLOSSARY_GUIDES: Guide[] = [
         body: [{ p: 'After you paste a fenced block into a document, look at the rendered result, not only the source. Check that the block starts and ends where you expect, that the language highlighting matches the file, and that no line of the code was turned into formatting. If a line is missing or moved, a backtick inside the content is the usual cause, and a longer outer fence fixes it. Pick the fence length before you paste, not after. A fence of three backticks is enough for most code, and a fence of four backticks covers content that contains three. Counting the longest run of backticks in the content takes a second and removes the most common formatting error when a file is embedded in a chat or a document.' }],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'The Markdown form of a drop is one file with each source file in its own fenced block, labeled with its path. An AI agent or a chat assistant can read it in one request. Termlink fences the content for you, so you do not have to add the backticks by hand.',
       },
@@ -971,7 +971,7 @@ export const GLOSSARY_GUIDES: Guide[] = [
         body: [{ p: 'When you inherit a script, read its first line before you read the rest. The shebang tells you which interpreter the author expected, and it sets the baseline for the rest of the file. A shebang that names an interpreter you do not have is a quick signal that you need to install it, or that the script was written for a different system. Reading the first line also shows whether the file is a script or a binary, since binary files do not start with the characters #!.' }],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'A Termlink drop holds text, so a script with a shebang goes through unchanged. The file mode bit is not part of a drop, so after the pull you may need chmod +x on macOS or Linux. The pull itself runs its script through sh, which ignores the shebang of the pulled file.',
       },
@@ -1081,7 +1081,7 @@ export const GLOSSARY_GUIDES: Guide[] = [
         body: [{ p: 'Most modern editors detect the line ending of a file when they open it and keep that ending when they save. Some editors let you choose the ending for new files, and a few offer a command that converts the whole file. Check the status bar or the settings of your editor for the current ending. A consistent choice across the team prevents the situation where each person\'s save changes every line of a shared file. A quick check for mixed endings is to count the lines with a carriage return and compare the count with the total number of lines. If the two counts differ, the file has mixed endings. The fix is to normalize the whole file, then commit the change alone, so the diff shows only the line ending change and no other edits.' }],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink keeps the bytes of a file, so a CRLF file arrives with CRLF endings. For a shell script that runs on macOS or Linux, save it with LF before you create the drop. The pull writes the files into place and does not change their line endings.',
       },
