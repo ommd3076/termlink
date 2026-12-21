@@ -54,7 +54,7 @@ export function ReportDialog({ code, open, onClose }: ReportDialogProps) {
           <h2 id="report-title" className="report__title">
             Thanks for the report
           </h2>
-          <p className="report__text">We will review this drop. Thanks for keeping Termlink clean.</p>
+          <p className="report__text">We will review this drop. Thanks for keeping ZenCMD clean.</p>
           <div className="report__actions">
             <button type="button" className="btn-primary" onClick={onClose}>
               Close

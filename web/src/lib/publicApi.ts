@@ -44,7 +44,7 @@ async function call<T>(
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
     });
   } catch {
-    throw new PublicApiError(0, 'Could not reach Termlink. Check your connection.');
+    throw new PublicApiError(0, 'Could not reach ZenCMD. Check your connection.');
   }
 
   if (res.status === 204) return undefined as T;
