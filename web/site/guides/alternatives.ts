@@ -53,7 +53,7 @@ export const ALTERNATIVE_GUIDES: Guide[] = [
       {"heading": "Check what arrived", "body": [{"p": "After the recipient runs the pull, they should list the folder and compare it with the drop. A short listing is enough: the file names and folders should match what the sender described. Mismatches usually come from a file that was not added to the drop, or a path typed with the wrong case."}, {"code": "Get-ChildItem -Recurse .\\<code>-files", "label": "PowerShell"}, {"code": "ls -R ./<code>-files", "label": "macOS and Linux"}]},
       {"heading": "When one paste is enough", "body": [{"p": "A single paste is still the right tool for a snippet you want to show in a chat, a bug report or documentation. Use a drop when the recipient needs a set of files they can run or read locally, and when the layout matters."}]},
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink keeps the path of each file, so a set of files and folders arrives in the same layout. Guest drops allow up to 20 files and 512 KB in total, with each file up to 1 MB. The drop is deleted after 24 hours, and anyone with the code can read it, so do not include secrets.',
       },
@@ -121,7 +121,7 @@ export const ALTERNATIVE_GUIDES: Guide[] = [
       {"heading": "Move a snippet from a gist", "body": [{"p": "Many gists are a single file. Open the gist, choose the Raw button for the file, and save the text locally. Then create a drop from the saved file. This keeps the gist as the history and uses the drop only for the handoff."}, {"p": "If you have several gist files, save each one into one folder, using the file names GitHub shows. The folder then becomes one drop, and the paths in the drop match the names in the folder."}]},
       {"heading": "Choose by audience", "body": [{"p": "A gist suits a public audience that already uses GitHub. A drop suits a small group that does not. Ask who needs to read the code and how long they need it. If the answer is a few people for a day, a drop is enough. If the answer is anyone, for years, a repository or a gist is the better home."}, {"p": "Whichever you choose, check the content for secrets first. Both a gist and a drop can be read by anyone who has the address."}]},
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink drops are created and pulled without an account. A guest drop holds up to 20 files and 512 KB, and it is deleted after 24 hours. The recipient runs a command, which writes the files into a folder named after the code. There is no version history, and that is intentional: a drop is a handoff, not a record.',
       },
@@ -190,7 +190,7 @@ export const ALTERNATIVE_GUIDES: Guide[] = [
       {"heading": "Text that should not be shared", "body": [{"p": "Some text is never safe to paste into a shared drop, even for a short time. Passwords, access tokens, private keys, session cookies and connection strings with embedded credentials belong in a password manager or a secret store. Replace the value with a placeholder such as YOUR_TOKEN_HERE and tell the recipient where to put the real value."}]},
       {"heading": "Send the right command with the code", "body": [{"p": "A code on its own is not enough for someone who has never used Termlink. Send the code together with the one command that matches their system, and say in one line what the command will do. A recipient who reads that line knows what to expect, and is less likely to run something by copy and paste without thinking."}, {"p": "If you are unsure which system they use, send the PowerShell command for Windows and the shell command for macOS or Linux, and let them pick."}]},
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'The file name you give becomes the path of the text in the drop. Guest drops allow up to 512 KB and 20 files, and each file must be at most 1 MB. Anything that contains a password, a token or a private key should stay out of the box, because anyone with the code can read it until the drop is deleted.',
       },
@@ -259,7 +259,7 @@ export const ALTERNATIVE_GUIDES: Guide[] = [
       {"heading": "Check a drop before you send it", "body": [{"p": "Before you send a code, look at what the drop holds. The Markdown address is the fastest way to see every file and path in one place. Run the command yourself, read the output and only then send the code."}, {"code": "curl -sL {origin}/<code>/md | more", "label": "Review the drop"}, {"p": "If something is missing or a file has the wrong name, create a new drop. Drops cannot be edited, so a corrected copy is always a new drop."}]},
       {"heading": "When another tool is the better choice", "body": [{"p": "A drop is for handoffs that happen within a day or two. If the files must be available for months, keep them in a repository, a shared drive your team already uses or a backup. If the files are large, binary or private in a way that should never leave a controlled system, use the tool your organization has approved."}, {"p": "The free tier is intentionally small. A guest drop holds up to 512 KB and 20 files, which covers a focused set of source files, a script or a bundle for an AI assistant. It does not cover a full project with assets."}]},
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'A drop is created in the browser. The upload tool asks for a short security check the first time you use it, and then shows three commands: PowerShell, macOS and Linux, and Markdown for AI agents. Copy the one that fits the recipient, and keep the Delete now button in mind for when the handoff is finished.',
       },

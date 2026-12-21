@@ -112,7 +112,7 @@ export const ALTERNATIVES_WAVE1: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink is built for code and text, not for general files. Drop a folder or paste text on the site and you get a 7-digit code. The recipient runs one command to pull everything into the current folder.',
       },
@@ -254,7 +254,7 @@ export const ALTERNATIVES_WAVE1: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink works from the browser or the API. Paste text into the Paste tab with a file name, or drop a folder. The result is a 7-digit code and commands for PowerShell and for macOS or Linux.',
       },
@@ -397,7 +397,7 @@ export const ALTERNATIVES_WAVE1: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink keeps the relative path of each file, so a folder such as models/User.js arrives in the same place. The sender creates one drop, and the recipient runs one command.',
       },
@@ -529,7 +529,7 @@ export const ALTERNATIVES_WAVE1: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Create a drop by dropping a folder or pasting each text file with its path. Termlink returns a 7-digit code and commands for each shell.',
       },
@@ -681,7 +681,7 @@ export const ALTERNATIVES_WAVE1: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink does not need a GitHub account. Create the drop, then send the code. The recipient runs the command for their shell.',
       },
@@ -814,7 +814,7 @@ export const ALTERNATIVES_WAVE1: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink is for code and text. Paste the files into a drop and send the 7-digit code. The recipient does not need to be online at the same time as you.',
       },

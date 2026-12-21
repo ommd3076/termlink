@@ -31,7 +31,7 @@ export interface Guide {
   slug: string;
   /** H1. Matches the search intent. */
   title: string;
-  /** <title> text, 60 characters or fewer. Defaults to "<title> | Termlink". */
+  /** <title> text, 60 characters or fewer. Defaults to "<title> | ZenCMD". */
   seoTitle?: string;
   /** Meta description, 155 characters or fewer. */
   description: string;
@@ -39,8 +39,8 @@ export interface Guide {
   /** Short answer shown directly under the H1. */
   answer: string;
   sections: GuideSection[];
-  /** Termlink-specific steps, shown under "With Termlink". */
-  withTermlink: Block[];
+  /** ZenCMD-specific steps, shown under "With ZenCMD". */
+  withZenCMD: Block[];
   faqs: GuideFaq[];
   /** Slugs of related guides. */
   related: string[];

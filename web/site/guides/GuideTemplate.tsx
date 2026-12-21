@@ -86,7 +86,7 @@ export function guideMeta(g: Guide): PageMeta {
     path: `/guides/${g.slug}/`,
     ogImage: `/og/${g.slug}.png`,
     ogTitle: g.title,
-    ogSubtitle: 'Termlink guide. Free, no sign-up.',
+    ogSubtitle: 'ZenCMD guide. Free, no sign-up.',
     feed: true,
     jsonLd: (origin: string, date: string) => {
       const url = `${origin}/guides/${g.slug}/`;
@@ -167,8 +167,8 @@ export function GuideBody({ guide, ctx }: { guide: Guide; ctx: SiteContext }) {
       ))}
 
       <section>
-        <h2>With Termlink</h2>
-        {guide.withTermlink.map((b, i) => (
+        <h2>With ZenCMD</h2>
+        {guide.withZenCMD.map((b, i) => (
           <BlockView key={i} block={b} origin={origin} />
         ))}
         <p>

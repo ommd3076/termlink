@@ -73,7 +73,7 @@ export const ERROR_GUIDES: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'The Termlink PowerShell pull uses irm and iex, so it does not need a script file on disk, and this error usually does not appear for it. If you save the pull to a .ps1 file to read it first, the policy then applies to that file. After you have read it, run it with the one-time bypass above, or change the policy for your user as shown.',
       },
@@ -150,7 +150,7 @@ export const ERROR_GUIDES: Guide[] = [
       {"heading": "If the error persists", "body": [{"p": "If the error still appears in a window that looks like PowerShell, check which shell is running. Type $PSVersionTable and press Enter. A table with PSVersion means PowerShell. If nothing appears, you are in another shell, and the commands above should be run in a new PowerShell window."}, {"p": "Some editors and terminal panels default to Command Prompt. Look for a profile or default shell setting in the editor, and change it to PowerShell for that workspace."}]},
       {"heading": "Check the command for typos", "body": [{"p": "A missing space, a stray character or an unclosed quote can make the whole line fail. Paste the Termlink command exactly as copied, and do not retype it. Quotes copied from a web page sometimes arrive curly, which PowerShell does not accept as quotes. If you see an error about an unexpected token, copy the command again from the result page."}]},
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'The Termlink PowerShell command starts with irm, so it must run in PowerShell. Paste it into the PowerShell window in the folder you want the files in. If you have to use Command Prompt, use the powershell -Command form above, with the Termlink address in place of the example.',
       },

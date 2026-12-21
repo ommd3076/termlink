@@ -114,7 +114,7 @@ export const ALTERNATIVES_WAVE2: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink is designed for text that a teammate or an AI agent needs to read or run. Paste the files, copy the code and the commands, and the recipient pulls them when it suits them.',
       },
@@ -266,7 +266,7 @@ export const ALTERNATIVES_WAVE2: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink fits the case where the recipient is not on your server. Drop the folder, send the 7-digit code, and let the recipient run the command for their shell.',
       },
@@ -411,7 +411,7 @@ export const ALTERNATIVES_WAVE2: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink takes the snapshot. Drop the folder, leave out build output and secrets, and share the code. The recipient pulls the files and reads them.',
       },
@@ -556,7 +556,7 @@ export const ALTERNATIVES_WAVE2: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink is for the text side of a project. Drop the folder, and the files keep their paths. The recipient runs one command to write them into a folder named after the code.',
       },
@@ -688,7 +688,7 @@ export const ALTERNATIVES_WAVE2: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink gives a recipient the code files as a snapshot, with no account. Drop the folder on the site, send the code, and the recipient pulls the files with one command.',
       },
@@ -834,7 +834,7 @@ export const ALTERNATIVES_WAVE2: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink is designed for the text side of a lab exercise. The instructor drops the starter files, and students pull them with one command for their operating system.',
       },

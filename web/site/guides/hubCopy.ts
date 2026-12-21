@@ -25,7 +25,7 @@ const KNOWN: Record<string, { h1: string; description: string; intro: string[] }
     description:
       'Pull code and text files into a folder with one PowerShell or curl command. Step-by-step guides for Windows, macOS and Linux shells.',
     intro: [
-      'Termlink drops can be pulled from the terminal with a single command. PowerShell users run an irm and iex line, and anyone with a POSIX shell can use curl with sh. Both commands write into the folder you are in, so the guides in this group start with where to run them and how to check the result.',
+      'ZenCMD drops can be pulled from the terminal with a single command. PowerShell users run an irm and iex line, and anyone with a POSIX shell can use curl with sh. Both commands write into the folder you are in, so the guides in this group start with where to run them and how to check the result.',
       'The pages also explain what each command does before you run it, how a dynamic drop places its files in a folder named after the code, and how to keep a pull inside the folder you chose. Read the guide that matches your shell first, then follow the related links for the next step, such as copying files between Windows and Linux or pulling on a shared machine.',
     ],
   },
@@ -44,7 +44,7 @@ const KNOWN: Record<string, { h1: string; description: string; intro: string[] }
       'Share a Node, React, Python, Flask, Django, Java, Go, Rust, PHP or SQL project with one command. Which files to send and which to leave out.',
     intro: [
       'Every stack has its own folders, dependency files and build output that should not travel with the source. A Node project needs package.json but not node_modules, a Python project needs requirements.txt but not its virtual environment, and a Rust project needs Cargo.toml and Cargo.lock but not the target folder. The guides in this group walk through one stack at a time, showing a typical layout, the files to include, the files to leave out, and the exact commands the recipient runs after the pull.',
-      'Each page also lists the mistakes that most often break a shared project, such as line endings that change a shell script, a missing dependency file, or a .env file that holds a secret. Read the page for your stack, copy the layout it describes, and check the drop before you send the code. Termlink carries UTF-8 text files only, so a project that depends on binary assets needs those assets added another way.',
+      'Each page also lists the mistakes that most often break a shared project, such as line endings that change a shell script, a missing dependency file, or a .env file that holds a secret. Read the page for your stack, copy the layout it describes, and check the drop before you send the code. ZenCMD carries UTF-8 text files only, so a project that depends on binary assets needs those assets added another way.',
     ],
   },
   'Use cases': {
@@ -68,10 +68,10 @@ const KNOWN: Record<string, { h1: string; description: string; intro: string[] }
   Alternatives: {
     h1: 'Free alternatives for sharing code files',
     description:
-      'Compare free ways to share code and text files: pastebins, gists, email and chat uploads, with Termlink for terminal pulls.',
+      'Compare free ways to share code and text files: pastebins, gists, email and chat uploads, with ZenCMD for terminal pulls.',
     intro: [
-      'People share code in many ways: email attachments, chat uploads, shared drives, gists, pastebins and version control. The guides in this group compare those options with Termlink for one job, moving a few code or text files to someone who has a terminal, and say where each approach fits better.',
-      'Termlink is free and needs no account for a guest drop. It is not a backup or a code repository. Drops expire, and they hold UTF-8 text files only, within the size limits shown on the home page. Choose the comparison that matches your task, and pick the tool that keeps your files where your team already works. Each comparison names the situations where that option is the better choice, and it says plainly when a different tool fits better.',
+      'People share code in many ways: email attachments, chat uploads, shared drives, gists, pastebins and version control. The guides in this group compare those options with ZenCMD for one job, moving a few code or text files to someone who has a terminal, and say where each approach fits better.',
+      'ZenCMD is free and needs no account for a guest drop. It is not a backup or a code repository. Drops expire, and they hold UTF-8 text files only, within the size limits shown on the home page. Choose the comparison that matches your task, and pick the tool that keeps your files where your team already works. Each comparison names the situations where that option is the better choice, and it says plainly when a different tool fits better.',
     ],
   },
 };
@@ -85,10 +85,10 @@ export function hubCopy(group: string): HubCopy {
   return {
     h1,
     title: `${h1} | ${SITE_NAME}`,
-    description: `Step-by-step ${group.toLowerCase()} guides for sharing code and text files with Termlink. Free, no sign-up.`,
+    description: `Step-by-step ${group.toLowerCase()} guides for sharing code and text files with ZenCMD. Free, no sign-up.`,
     intro: [
-      `This group collects the Termlink guides about ${group.toLowerCase()}. Each guide covers one task, explains the command or setting it involves, and links to the steps that come next.`,
-      'Termlink sends code and text files from a browser to anyone with a terminal. You drop the files, get a short code, and the recipient runs one command to pull them into a folder. The guides below are listed with a short description, so you can pick the one that matches your task.',
+      `This group collects the ZenCMD guides about ${group.toLowerCase()}. Each guide covers one task, explains the command or setting it involves, and links to the steps that come next.`,
+      'ZenCMD sends code and text files from a browser to anyone with a terminal. You drop the files, get a short code, and the recipient runs one command to pull them into a folder. The guides below are listed with a short description, so you can pick the one that matches your task.',
       'Every guide is free to read, and guest drops need no account. Start with the guide that fits your situation, then follow the related guides at the bottom of each page to move through the topic. Each page describes the exact command, what it writes to your machine, and how to check the result before you rely on it.',
     ],
   };

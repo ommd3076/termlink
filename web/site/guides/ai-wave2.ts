@@ -106,7 +106,7 @@ export const AI_WAVE2: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink can deliver the project as one Markdown file, so you do not need to build the bundle by hand. The sender drops the files, and you fetch the Markdown with one command. Guest drops accept 20 files and 512 KB in total, and they expire after 24 hours.',
       },
@@ -246,7 +246,7 @@ export const AI_WAVE2: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink gives you the project as files or as one Markdown document. The sender drops the folder, and you pull it with one command for Claude Code, or fetch a single Markdown file for a chat. Guest drops accept up to 20 files and 512 KB in total and expire after 24 hours.',
       },
@@ -376,7 +376,7 @@ export const AI_WAVE2: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink publishes a Markdown endpoint for each drop, so a tool or an agent can fetch one document with a single request. That is the same idea llms.txt uses for sites: a plain Markdown page a model can read directly.',
       },
@@ -504,7 +504,7 @@ export const AI_WAVE2: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink can produce a Markdown document for any drop, with each file under its path. The sender creates the drop once, and anyone with the code can fetch the Markdown with one command. Guest drops accept 20 files and 512 KB in total, and they expire after 24 hours.',
       },
@@ -633,7 +633,7 @@ export const AI_WAVE2: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink takes a set of text files with their paths and gives back a code. The AI tool or the person using it pulls the files into a folder, or fetches one Markdown document. Guest drops accept up to 20 files and 512 KB in total, and expire after 24 hours. Binary files are rejected.',
       },
@@ -758,7 +758,7 @@ export const AI_WAVE2: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Each Termlink drop has a Markdown endpoint, so an agent can fetch every text file in the drop with one request. The drop expires after its lifetime, so fetch it before the code stops working. Guest drops accept 20 files and 512 KB in total, and they expire after 24 hours.',
       },

@@ -83,7 +83,7 @@ export const USECASE_GUIDES: Guide[] = [
         body: [{ p: 'Students learn more from an exercise when they can see the test that checks it, and when the test explains what a correct answer looks like. Include the test file in the drop, with comments that describe each case in plain words. The test then serves as a checklist. A student who sees one test fail knows which part of the exercise to revisit, without the instructor having to explain it for each person.' }],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Make one drop, paste the short code and the pull command on the slide, and let each student run it in their own clean folder. The guest tier needs no account for anyone, so the instructor does not have to collect emails or create logins.',
       },
@@ -189,7 +189,7 @@ export const USECASE_GUIDES: Guide[] = [
         body: [{ p: 'A workshop runs well when attendees know what finished looks like. End each session with one visible result, such as a page that loads, a test that passes or a program that prints a value. Write that result in the README with a short screenshot description, or a sample of the expected output in text. A clear end point helps people who are stuck to recognize how far they got, and it gives the fast finishers a natural next step. Plan the break times around the exercises. A natural break after the step that installs the tools lets late arrivals catch up, and the fast finishers can read the next step in the README. A workshop that includes a break in its plan finishes more evenly than one that expects everyone to keep the same pace throughout.' }],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink sends the text files with their folder paths, so the starter layout arrives as you built it. A guest drop is free and needs no account, which lets every attendee pull the files without signing up for anything.',
       },
@@ -294,7 +294,7 @@ export const USECASE_GUIDES: Guide[] = [
         body: [{ p: 'In a team hackathon, each file should have one person who knows its purpose and can answer a question about it. A short ownership list in the README, with file names and first names, lets the teammate who receives the drop ask the right person quickly. The list also shows which parts are unfinished, which prevents two people from rewriting the same function during the last hour of the event. Record the commands that build and start the project in the README at the top, before any explanation. A teammate who receives the drop in the middle of a sprint needs the run command first, and the design notes can wait. Keep each command on its own line in a code block, so it can be copied without editing.' }],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink carries text files with their paths and expires the drop on its own. For a quick single-file change, paste the file into the paste tab and send the code, which is faster than explaining the change in a message.',
       },
@@ -402,7 +402,7 @@ export const USECASE_GUIDES: Guide[] = [
         body: [{ p: 'Pairs settle into a rhythm, and the right pace is different for each team. A handoff every ten or fifteen minutes suits a short task, while a longer design session may need one drop per completed step. Agree on the rhythm at the start of the session, and say when a handoff is needed, such as before a risky refactor. A shared rhythm keeps both people focused on the code rather than on the question of when to send it. Keep the handoff messages short and specific. A message that says what changed, which file it changed, and which test now passes gives the other person enough context to continue without a long conversation. A vague message such as I fixed the bug forces a review of every file, which costs more time than the handoff saves.' }],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'A guest drop needs no account, so both people can use it on any machine. For a quick change to one file, the paste tab sends the text without a folder, and the pull gives the other person the file with its name.',
       },
@@ -506,7 +506,7 @@ export const USECASE_GUIDES: Guide[] = [
         body: [{ p: 'Apply the shared configuration one file at a time, and test the tool after each change. A broken alias or a bad formatter setting is easy to find when only one file has changed. If a change breaks a tool, restore the backup of that file and read the error before you try another file. A step-by-step approach makes it clear which line caused the problem, which a bulk copy does not. Keep the templates in a folder with a README at the top level, and list each file with its destination in a table. A table of three columns, the template name, the destination and the check command, gives the recipient a complete setup plan in one read. It also makes a later review easier, because each row can be checked on its own.' }],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink sends the template files and their folder paths as text. Drops expire after 24 hours as a guest, which is useful for a short-term config share. The pull never runs the files it carries, so a template is only text until someone moves it into place.',
       },
@@ -611,7 +611,7 @@ export const USECASE_GUIDES: Guide[] = [
         body: [{ p: 'A setup script should print what it is about to do before it does it, and what it finished doing afterwards. A short log line for each step gives the teammate a record to share if something fails. Write the log to the screen and, if your team uses it, to a file in the project folder that is ignored by version control. The log is the first thing to look at when a teammate reports that the setup did not work on their machine. Name the minimum versions of each tool in a comment at the top of the script, and check them with a comparison, not a string match. A version check that fails with the actual and required versions tells the teammate what to upgrade. A message that says only that a tool is wrong sends people to search, which is slower and less reliable than reading the version they have.' }],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Pull the script with the command your shell needs. A guest drop needs no account, so new teammates can pull without signing up. Termlink writes the files into the folder you choose and never overwrites a file that is already there.',
       },
@@ -719,7 +719,7 @@ export const USECASE_GUIDES: Guide[] = [
         body: [{ p: 'Before you leave the lab, run the project once on the lab machine and save the output to a text file in your own folder. The output is proof that the move worked, and it helps the next session if something changed on the machine overnight. Then remove the project folder, the downloaded packages you no longer need and any temporary files, so the next user starts with a clean machine. Save a short list of the tools and their versions in a text file at the top of the project folder, so the lab machine can be compared with your laptop at a glance. If a version differs, note the difference in the README, and expect to adjust one or two commands. The list also helps the next person who works on the project in the same lab.' }],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink carries the source with its folder paths and needs no account on the lab PC. The pull writes only into the folder you choose, and it does not overwrite existing files. Keep the drop to the guest limit of 20 files and 512 KB in total, or use a signed-in drop for a larger project.',
       },
@@ -831,7 +831,7 @@ export const USECASE_GUIDES: Guide[] = [
         body: [{ p: 'Choose the file name before you paste the text, because the name decides the extension and the editor that opens the file. A name such as check.sh tells the computer to treat the file as a shell script, while a name without an extension opens as plain text. Typing the name first also means the pasted text lands in a file that is already the right type, which saves a rename step on the computer.' }],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'The paste tab works in a mobile browser, so a fix written on a phone can reach a computer in one step. Termlink never runs the text it carries. The pull writes the file, and you decide whether to run it after you read it.',
       },

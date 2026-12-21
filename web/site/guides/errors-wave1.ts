@@ -108,7 +108,7 @@ export const ERRORS_WAVE1: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'The PowerShell pull command uses HTTPS, so this error can appear when you run it on an older Windows setup. Apply the TLS 1.2 line first, then run the pull for the 7-digit code.',
       },
@@ -255,7 +255,7 @@ export const ERRORS_WAVE1: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink pull commands use curl on macOS and Linux and PowerShell on Windows. On Windows, the pull command does not need curl. If you use the macOS or Linux command and see this error, install or repair curl first.',
       },
@@ -402,7 +402,7 @@ export const ERRORS_WAVE1: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'The Termlink pull for macOS and Linux runs with sh and does not need a .sh file to be executable. If you save a pulled script for later use, check its permissions before you run it directly.',
       },

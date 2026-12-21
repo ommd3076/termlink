@@ -15,9 +15,9 @@ function blockText(block: Block): string[] {
   return [];
 }
 
-/** Words in the body text of a guide: answer, sections, and the Termlink section (p, ul, ol, table). */
+/** Words in the body text of a guide: answer, sections, and the ZenCMD section (p, ul, ol, table). */
 function bodyWords(g: Guide): number {
-  const parts = [g.answer, ...g.sections.flatMap((s) => s.body.flatMap(blockText)), ...g.withTermlink.flatMap(blockText)];
+  const parts = [g.answer, ...g.sections.flatMap((s) => s.body.flatMap(blockText)), ...g.withZenCMD.flatMap(blockText)];
   return parts.join(' ').split(/\s+/).filter(Boolean).length;
 }
 
@@ -27,7 +27,7 @@ function allText(g: Guide): string {
     g.description,
     g.answer,
     ...g.sections.flatMap((s) => [s.heading, ...s.body.flatMap(blockText)]),
-    ...g.withTermlink.flatMap(blockText),
+    ...g.withZenCMD.flatMap(blockText),
     ...g.faqs.flatMap((f) => [f.q, f.a]),
   ];
   return parts.join(' ');
@@ -47,7 +47,7 @@ describe('guides: content quality', () => {
     const g = ALL_GUIDES.find((x) => x.slug === slug);
     expect(g).toBeDefined();
     expect(g!.title.length).toBeLessThanOrEqual(60);
-    const pageTitle = g!.seoTitle ?? `${g!.title} | Termlink`;
+    const pageTitle = g!.seoTitle ?? `${g!.title} | ZenCMD`;
     expect(pageTitle.length).toBeLessThanOrEqual(60);
   });
 
@@ -66,7 +66,7 @@ describe('guides: content quality', () => {
     const g = ALL_GUIDES.find((x) => x.slug === slug)!;
     expect(g.faqs.length).toBeGreaterThanOrEqual(3);
     expect(g.faqs.length).toBeLessThanOrEqual(5);
-    const hasCode = [...g.sections.flatMap((s) => s.body), ...g.withTermlink].some((b) => 'code' in b);
+    const hasCode = [...g.sections.flatMap((s) => s.body), ...g.withZenCMD].some((b) => 'code' in b);
     expect(hasCode).toBe(true);
   });
 

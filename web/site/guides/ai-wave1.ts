@@ -103,7 +103,7 @@ export const AI_WAVE1: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink gives Claude Code a clean set of files without an account or a zip step. Drop the folder on the site and send the 7-digit code. Guest drops hold up to 20 files and 512 KB in total, and expire after 24 hours.',
       },
@@ -251,7 +251,7 @@ export const AI_WAVE1: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink is a simple way to hand a project to Codex. The sender drops the folder, the 7-digit code goes to you, and one command writes the files into the folder you choose.',
       },
@@ -397,7 +397,7 @@ export const AI_WAVE1: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink gives Cursor a clean folder to open. The sender drops the project, and you pull it into a new folder that becomes the workspace. Guest drops hold up to 20 files and 512 KB in total and expire after 24 hours.',
       },
@@ -532,7 +532,7 @@ export const AI_WAVE1: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink is a quick way to put a project into VS Code without an account. The sender drops the folder, you pull it with the code, and Copilot Chat sees the files in your workspace. Guest drops accept 20 files and 512 KB in total and expire after 24 hours.',
       },
@@ -674,7 +674,7 @@ export const AI_WAVE1: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink keeps the paths of the files you share, so Gemini CLI sees the same folder structure the sender had. Guest drops accept up to 20 files and 512 KB in total and expire after 24 hours.',
       },
@@ -813,7 +813,7 @@ export const AI_WAVE1: Guide[] = [
         ],
       },
     ],
-    withTermlink: [
+    withZenCMD: [
       {
         p: 'Termlink gives Aider a clean folder with the files at their paths. The sender drops the project, you pull it, and the git commit records the snapshot. Guest drops hold up to 20 files and 512 KB in total and expire after 24 hours.',
       },

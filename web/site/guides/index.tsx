@@ -5,7 +5,7 @@ import { ALL_GUIDES } from './data';
 import { groupName, groupSlug, groupsOf } from './groups';
 
 export const guidesIndexMeta: PageMeta = {
-  title: 'Termlink guides: share files from the terminal',
+  title: 'ZenCMD guides: share files from the terminal',
   description:
     'Guides for sharing code and text files from the terminal: AI coding agents, PowerShell and curl pulls, error fixes and free alternatives.',
   path: '/guides/',
