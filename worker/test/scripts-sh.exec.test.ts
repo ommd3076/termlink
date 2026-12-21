@@ -17,7 +17,7 @@ function shAvailable(): boolean {
 }
 
 const RUN = shAvailable();
-const OPTS = { origin: 'https://termlink.example' };
+const OPTS = { origin: 'https://zencmd.example' };
 const MD_TEXT = '# Smoke test\n\n## app.js\n\n```js\nconsole.log(1);\n```\n';
 
 // Tricky content: shell expansion, backticks, quotes, single-quote escapes,
@@ -53,7 +53,7 @@ function makePayload(files?: PullFile[]): PullPayload {
 
 /** Writes the generated script to a temp file and runs it with sh in cwd. */
 function runPull(payload: PullPayload, cwd: string) {
-  const scriptDir = mkdtempSync(join(tmpdir(), 'termlink-sh-'));
+  const scriptDir = mkdtempSync(join(tmpdir(), 'zencmd-sh-'));
   const scriptPath = join(scriptDir, 'pull.sh');
   writeFileSync(scriptPath, shPullScript(payload, OPTS), 'utf8');
   const res = spawnSync('sh', [scriptPath.replace(/\\/g, '/')], {
@@ -69,7 +69,7 @@ describe.skipIf(!RUN)('shPullScript exec (sh)', () => {
   let work: string;
 
   beforeEach(() => {
-    work = mkdtempSync(join(tmpdir(), 'termlink-sh-work-'));
+    work = mkdtempSync(join(tmpdir(), 'zencmd-sh-work-'));
   });
 
   afterEach(() => {
@@ -119,7 +119,7 @@ describe.skipIf(!RUN)('shPullScript exec (sh)', () => {
   }, 120000);
 
   it('nested paths: creates the subfolder tree, keeps root app.js, writes nothing outside the drop folder', () => {
-    const outer = mkdtempSync(join(tmpdir(), 'termlink-nest-'));
+    const outer = mkdtempSync(join(tmpdir(), 'zencmd-nest-'));
     try {
       const dir = join(outer, 'project');
       mkdirSync(dir);
