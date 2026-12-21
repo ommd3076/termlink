@@ -15,7 +15,7 @@ set -u
 BASE=${1:-http://127.0.0.1:8787}
 KEY=${ADMIN_KEY:-dev-key}
 SLUG=smoke-test
-TMP=$(mktemp -d "${TMPDIR:-/tmp}/termlink-smoke.XXXXXX")
+TMP=$(mktemp -d "${TMPDIR:-/tmp}/zencmd-smoke.XXXXXX")
 pass=0
 fail=0
 

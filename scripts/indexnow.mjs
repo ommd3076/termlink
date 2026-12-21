@@ -11,7 +11,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const DIST = join(resolve(dirname(fileURLToPath(import.meta.url)), '..'), 'dist');
-const DEFAULT_ORIGIN = 'https://termlink.tlnk.workers.dev';
+const DEFAULT_ORIGIN = 'https://zencmd.zcmd.workers.dev';
 const ENDPOINT = 'https://api.indexnow.org/indexnow';
 const BATCH = 10000;
 

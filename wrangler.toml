@@ -1,4 +1,4 @@
-name = "termlink"
+name = "zencmd"
 main = "worker/src/index.ts"
 compatibility_date = "2025-09-01"
 compatibility_flags = ["nodejs_compat"]
@@ -11,13 +11,14 @@ binding = "ASSETS"
 run_worker_first = ["/*", "!/assets/*", "!/guides/*", "!/legal/*", "!/og/*", "!/*.*"]
 not_found_handling = "404-page"
 
-# Public Turnstile site key (widget "termlink", managed mode, domain termlink.tlnk.workers.dev).
+# Public Turnstile site key (widget "zencmd", managed mode, domain zencmd.zcmd.workers.dev).
 # The secret (TURNSTILE_SECRET) is set with
 # `wrangler secret put TURNSTILE_SECRET` and is never committed.
 [vars]
 TURNSTILE_SITE_KEY = "0x4AAAAAAG1CvtqM0SlFiHUm"
 
 # Metadata and legacy file rows. Schema: migrations/ (wrangler d1 migrations apply).
+# D1 names keep the old "termlink" prefix: Cloudflare cannot rename databases. Binding names and ids are what the Worker uses.
 [[d1_databases]]
 binding = "DB"
 database_name = "termlink-db"

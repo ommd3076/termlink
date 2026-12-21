@@ -1,4 +1,4 @@
--- Termlink D1 schema, concatenated from migrations/ in order.
+-- ZenCMD D1 schema, concatenated from migrations/ in order.
 -- GENERATED FILE: do not edit by hand. Rebuild with:
 -- Each migration is preceded by a "-- source:" line, in file-name order.
 -- Use it for a fresh local database only. Remote databases use
@@ -6,7 +6,7 @@
 -- the ALTER TABLE statements in 0002 are not.
 
 -- source: migrations/0001_initial.sql
--- Termlink D1 schema. Idempotent: safe to run repeatedly.
+-- ZenCMD D1 schema. Idempotent: safe to run repeatedly.
 -- Timestamps are UNIX seconds.
 
 CREATE TABLE IF NOT EXISTS settings (

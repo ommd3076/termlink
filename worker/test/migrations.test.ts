@@ -122,7 +122,7 @@ describe('versioned migrations', () => {
       const body = readFileSync(join(MAIN_MIGRATIONS_DIR, file), 'utf8').replace(/\r\n/g, '\n');
       expect(schema).toContain(`-- source: migrations/${file}\n${body}`);
     }
-    expect(schema.startsWith('-- Termlink D1 schema, concatenated from migrations/')).toBe(true);
+    expect(schema.startsWith('-- ZenCMD D1 schema, concatenated from migrations/')).toBe(true);
   });
 });
 
