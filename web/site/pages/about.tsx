@@ -4,9 +4,9 @@ import { SITE_NAME } from '../config';
 import type { PageMeta, SitePage, SiteContext } from '../types';
 
 export const aboutMeta: PageMeta = {
-  title: 'About Termlink: free terminal code sharing',
+  title: 'About ZenCMD: free terminal code sharing',
   description:
-    'What Termlink is, how it differs from other projects with a similar name, who builds it, and how it stays free to use.',
+    'What ZenCMD is, how terminal code drops work, who builds and maintains it, and how it stays free to use.',
   path: '/about/',
 };
 
@@ -16,9 +16,9 @@ function About(_: { ctx: SiteContext }) {
       <nav className="crumbs" aria-label="Breadcrumb">
         <a href="/">{SITE_NAME}</a> / <span>About</span>
       </nav>
-      <h1>What is Termlink</h1>
+      <h1>What is ZenCMD</h1>
       <p className="lede">
-        Termlink is a free file sharing service for code and text. Drop files on the home page, get a short code, and
+        ZenCMD is a free file sharing service for code and text. Drop files on the home page, get a short code, and
         anyone can pull the files into a folder with one terminal command.
       </p>
 
@@ -32,18 +32,16 @@ function About(_: { ctx: SiteContext }) {
       </section>
 
       <section aria-labelledby="name-title">
-        <h2 id="name-title">Other projects called termlink</h2>
+        <h2 id="name-title">Where to find it</h2>
         <p>
-          Other projects also use the name termlink, such as a Rust crate for terminal hyperlinks and an mdBook plugin,
-          and none of them is this service. This Termlink is the file sharing site at termlink.tlnk.workers.dev, and its
-          source code is public on GitHub.
+          ZenCMD is the file sharing site at zencmd.zcmd.workers.dev, and its source code is public on GitHub.
         </p>
       </section>
 
       <section aria-labelledby="builder-title">
         <h2 id="builder-title">Who builds it</h2>
         <p>
-          Termlink is an independent project built and maintained by its author, ommd3076 on GitHub. Questions, bug
+          ZenCMD is an independent project built and maintained by its author, ommd3076 on GitHub. Questions, bug
           reports and abuse reports go through the links below.
         </p>
       </section>
@@ -51,7 +49,7 @@ function About(_: { ctx: SiteContext }) {
       <section aria-labelledby="free-title">
         <h2 id="free-title">How it stays free</h2>
         <p>
-          Termlink runs on Cloudflare's free tier and has no paid plan. Guest drops need no account and expire after 24
+          ZenCMD runs on Cloudflare's free tier and has no paid plan. Guest drops need no account and expire after 24
           hours, which keeps storage small. Usage limits protect the free allowance, and the service may show ads on the
           landing page to help cover hosting. No ad appears in the upload tool.
         </p>
