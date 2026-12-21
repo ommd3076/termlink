@@ -5,7 +5,7 @@ import { utf8ToB64 } from '../src/base64';
 import type { PullPayload } from '../src/pull';
 
 const MD_TEXT = '# Smoke test\n\n## app.js\n\n```js\nconsole.log("$HOME");\n```\n';
-const OPTS = { origin: 'https://termlink.example' };
+const OPTS = { origin: 'https://zencmd.example' };
 
 function mdOnlyPayload(overrides: Partial<PullPayload> = {}): PullPayload {
   return {
