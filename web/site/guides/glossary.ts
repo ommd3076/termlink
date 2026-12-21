@@ -9,7 +9,7 @@ export const GLOSSARY_GUIDES: Guide[] = [
       'Invoke-RestMethod, short name irm, sends an HTTP request from PowerShell and turns JSON or XML replies into objects. How it works, with examples.',
     group: 'Glossary',
     answer:
-      'Invoke-RestMethod is a PowerShell cmdlet that sends an HTTP request, such as a GET, to a web address and returns the response. When the reply is JSON or XML, it converts the reply into PowerShell objects you can read with dot notation. irm is its built-in short alias. Termlink uses irm to download the pull script for a drop.',
+      'Invoke-RestMethod is a PowerShell cmdlet that sends an HTTP request, such as a GET, to a web address and returns the response. When the reply is JSON or XML, it converts the reply into PowerShell objects you can read with dot notation. irm is its built-in short alias. ZenCMD uses irm to download the pull script for a drop.',
     sections: [
       {
         heading: 'How it works',
@@ -86,7 +86,7 @@ export const GLOSSARY_GUIDES: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'Termlink serves the PowerShell pull script at the drop address. Running irm on that address downloads the script, and the script writes the drop into the folder you are in. The script does not run the files the drop contains.',
+        p: 'ZenCMD serves the PowerShell pull script at the drop address. Running irm on that address downloads the script, and the script writes the drop into the folder you are in. The script does not run the files the drop contains.',
       },
       {
         code: 'irm {origin}/<code> | iex',
@@ -123,7 +123,7 @@ export const GLOSSARY_GUIDES: Guide[] = [
       'Invoke-Expression, short name iex, runs a string as PowerShell code in the current session. How it works, why it is risky, and safe alternatives.',
     group: 'Glossary',
     answer:
-      'Invoke-Expression, short name iex, takes a string and runs it as PowerShell code in the current session. It can run anything the string contains, with the rights of the user. Termlink uses iex at the end of the PowerShell pull line to run the script that writes a drop into the folder, so read a script before you pipe it in.',
+      'Invoke-Expression, short name iex, takes a string and runs it as PowerShell code in the current session. It can run anything the string contains, with the rights of the user. ZenCMD uses iex at the end of the PowerShell pull line to run the script that writes a drop into the folder, so read a script before you pipe it in.',
     sections: [
       {
         heading: 'How it works',
@@ -198,7 +198,7 @@ export const GLOSSARY_GUIDES: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'The Termlink pull line sends the script from the drop address into iex. The script is short, it writes files into the current folder, and it does not run the files the drop holds. If you want to read it first, use the download guide to save and inspect it.',
+        p: 'The ZenCMD pull line sends the script from the drop address into iex. The script is short, it writes files into the current folder, and it does not run the files the drop holds. If you want to read it first, use the download guide to save and inspect it.',
       },
       {
         code: 'irm {origin}/<code> | iex',
@@ -235,7 +235,7 @@ export const GLOSSARY_GUIDES: Guide[] = [
       'curl piped to sh downloads a script and runs it in one step. Learn what each part does, how partial downloads fail, and the safer way to check first.',
     group: 'Glossary',
     answer:
-      'Piping curl into sh means curl downloads a script and writes it to the pipe, and sh reads it and runs it. The pattern is common in install instructions. It runs code you have not read, and a dropped connection can run a partial script. Termlink uses the same pattern for the macOS and Linux pull, so save and read the script first when you do not know the source.',
+      'Piping curl into sh means curl downloads a script and writes it to the pipe, and sh reads it and runs it. The pattern is common in install instructions. It runs code you have not read, and a dropped connection can run a partial script. ZenCMD uses the same pattern for the macOS and Linux pull, so save and read the script first when you do not know the source.',
     sections: [
       {
         heading: 'How each part works',
@@ -271,7 +271,7 @@ export const GLOSSARY_GUIDES: Guide[] = [
             label: 'Save, read, then run',
           },
           {
-            code: 'curl -sL https://termlink.tlnk.workers.dev/<code>/sh | sh',
+            code: 'curl -sL https://zencmd.zcmd.workers.dev/<code>/sh | sh',
             label: 'The one-line form, for a drop you trust',
           },
         ],
@@ -534,7 +534,7 @@ export const GLOSSARY_GUIDES: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'Termlink sends text files as UTF-8 text, so Base64 is not needed for a drop. It is useful when you have to put binary data into a text field, such as a JSON body. Remember that the encoded form is not private, and a drop is readable by anyone with its code.',
+        p: 'ZenCMD sends text files as UTF-8 text, so Base64 is not needed for a drop. It is useful when you have to put binary data into a text field, such as a JSON body. Remember that the encoded form is not private, and a drop is readable by anyone with its code.',
       },
       {
         code: "[Convert]::ToBase64String([IO.File]::ReadAllBytes('.\\logo.png'))",
@@ -571,7 +571,7 @@ export const GLOSSARY_GUIDES: Guide[] = [
       'UTF-8 is the text encoding that stores Unicode characters in one to four bytes. Learn why code files need it, how to check it, and what breaks without it.',
     group: 'Glossary',
     answer:
-      'UTF-8 is a text encoding that represents every Unicode character as a sequence of one to four bytes. It is backward compatible with ASCII, so plain English text is identical in both. Termlink accepts only valid UTF-8 text with no NUL bytes, so a file saved in another encoding, or a binary file, is rejected with a message.',
+      'UTF-8 is a text encoding that represents every Unicode character as a sequence of one to four bytes. It is backward compatible with ASCII, so plain English text is identical in both. ZenCMD accepts only valid UTF-8 text with no NUL bytes, so a file saved in another encoding, or a binary file, is rejected with a message.',
     sections: [
       {
         heading: 'How it works',
@@ -645,7 +645,7 @@ export const GLOSSARY_GUIDES: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'Termlink accepts files only when they are valid UTF-8 with no NUL bytes. Save source files as UTF-8 without a byte order mark in your editor. A file that fails the check is rejected with a clear message, so you can fix the encoding and create the drop again.',
+        p: 'ZenCMD accepts files only when they are valid UTF-8 with no NUL bytes. Save source files as UTF-8 without a byte order mark in your editor. A file that fails the check is rejected with a clear message, so you can fix the encoding and create the drop again.',
       },
       {
         code: 'irm {origin}/<code> | iex',
@@ -654,7 +654,7 @@ export const GLOSSARY_GUIDES: Guide[] = [
     ],
     faqs: [
       {
-        q: 'Why does Termlink reject my file?',
+        q: 'Why does ZenCMD reject my file?',
         a: 'Either it is not valid UTF-8, or it contains a NUL byte, which usually means the file is binary. Re-save it as UTF-8 or check that the file is text.',
       },
       {
@@ -676,13 +676,13 @@ export const GLOSSARY_GUIDES: Guide[] = [
   },
   {
     slug: 'what-is-a-passkey',
-    title: 'What is a passkey, and how does Termlink use one?',
-    seoTitle: 'What is a passkey, and how does Termlink use one?',
+    title: 'What is a passkey, and how does ZenCMD use one?',
+    seoTitle: 'What is a passkey, and how does ZenCMD use one?',
     description:
-      'A passkey is a passwordless sign-in credential based on WebAuthn public keys. Learn how it works and how Termlink uses passkeys for optional accounts.',
+      'A passkey is a passwordless sign-in credential based on WebAuthn public keys. Learn how it works and how ZenCMD uses passkeys for optional accounts.',
     group: 'Glossary',
     answer:
-      'A passkey is a sign-in credential that replaces a password. The site stores a public key, and your device or password manager keeps the matching private key, which never leaves it. Signing in proves you hold the private key, without sending a shared secret. Termlink uses passkeys for optional accounts, so there are no passwords and no email addresses to store.',
+      'A passkey is a sign-in credential that replaces a password. The site stores a public key, and your device or password manager keeps the matching private key, which never leaves it. Signing in proves you hold the private key, without sending a shared secret. ZenCMD uses passkeys for optional accounts, so there are no passwords and no email addresses to store.',
     sections: [
       {
         heading: 'How it works',
@@ -711,10 +711,10 @@ export const GLOSSARY_GUIDES: Guide[] = [
         ],
       },
       {
-        heading: 'How Termlink uses passkeys',
+        heading: 'How ZenCMD uses passkeys',
         body: [
           {
-            p: 'Anyone can create a drop without an account, as a guest. Signing in with a passkey is optional and gives a larger limit and a longer lifetime for drops, with no password to remember. Termlink stores the public key and a credential identifier, not a password or an email address.',
+            p: 'Anyone can create a drop without an account, as a guest. Signing in with a passkey is optional and gives a larger limit and a longer lifetime for drops, with no password to remember. ZenCMD stores the public key and a credential identifier, not a password or an email address.',
           },
           {
             p: 'Losing the device does not lose the account, if the passkey is synced by your password manager. Check what your passkey provider does before you rely on it.',
@@ -751,7 +751,7 @@ export const GLOSSARY_GUIDES: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'Termlink does not ask for a password, an email address or a third-party login. A signed-in passkey lets you keep drops for longer and raises the size limits. Guest drops work without it, and the pull commands are the same for both.',
+        p: 'ZenCMD does not ask for a password, an email address or a third-party login. A signed-in passkey lets you keep drops for longer and raises the size limits. Guest drops work without it, and the pull commands are the same for both.',
       },
     ],
     faqs: [
@@ -781,10 +781,10 @@ export const GLOSSARY_GUIDES: Guide[] = [
     title: 'What is a Markdown code fence?',
     seoTitle: 'What is a Markdown code fence?',
     description:
-      'A Markdown code fence is a block marked with three backticks that keeps code intact. Learn the syntax, language tags, and how Termlink uses fences.',
+      'A Markdown code fence is a block marked with three backticks that keeps code intact. Learn the syntax, language tags, and how ZenCMD uses fences.',
     group: 'Glossary',
     answer:
-      'A Markdown code fence is a block that starts and ends with a line of three backticks, and it shows the text inside it unchanged, without formatting. You can add a language name after the opening backticks, such as python, to hint at syntax highlighting. Termlink wraps each file in a fence in the Markdown output, so an AI agent or a chat tool can read the file with its exact content.',
+      'A Markdown code fence is a block that starts and ends with a line of three backticks, and it shows the text inside it unchanged, without formatting. You can add a language name after the opening backticks, such as python, to hint at syntax highlighting. ZenCMD wraps each file in a fence in the Markdown output, so an AI agent or a chat tool can read the file with its exact content.',
     sections: [
       {
         heading: 'How it works',
@@ -859,7 +859,7 @@ export const GLOSSARY_GUIDES: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'The Markdown form of a drop is one file with each source file in its own fenced block, labeled with its path. An AI agent or a chat assistant can read it in one request. Termlink fences the content for you, so you do not have to add the backticks by hand.',
+        p: 'The Markdown form of a drop is one file with each source file in its own fenced block, labeled with its path. An AI agent or a chat assistant can read it in one request. ZenCMD fences the content for you, so you do not have to add the backticks by hand.',
       },
       {
         code: 'curl -sL {origin}/<code>/md -o drop.md',
@@ -973,7 +973,7 @@ export const GLOSSARY_GUIDES: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'A Termlink drop holds text, so a script with a shebang goes through unchanged. The file mode bit is not part of a drop, so after the pull you may need chmod +x on macOS or Linux. The pull itself runs its script through sh, which ignores the shebang of the pulled file.',
+        p: 'A ZenCMD drop holds text, so a script with a shebang goes through unchanged. The file mode bit is not part of a drop, so after the pull you may need chmod +x on macOS or Linux. The pull itself runs its script through sh, which ignores the shebang of the pulled file.',
       },
       {
         code: 'chmod +x hello.sh\n./hello.sh',
@@ -1083,7 +1083,7 @@ export const GLOSSARY_GUIDES: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'Termlink keeps the bytes of a file, so a CRLF file arrives with CRLF endings. For a shell script that runs on macOS or Linux, save it with LF before you create the drop. The pull writes the files into place and does not change their line endings.',
+        p: 'ZenCMD keeps the bytes of a file, so a CRLF file arrives with CRLF endings. For a shell script that runs on macOS or Linux, save it with LF before you create the drop. The pull writes the files into place and does not change their line endings.',
       },
       {
         code: "[IO.File]::WriteAllText('setup.sh', [IO.File]::ReadAllText('setup.sh').Replace(\"`r`n\", \"`n\"))",
