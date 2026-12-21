@@ -34,7 +34,7 @@ export const TERMINAL_WAVE1: Guide[] = [
         heading: 'Examples with a JSON endpoint',
         body: [
           {
-            p: 'The status endpoint on Termlink returns a small JSON object. With Invoke-RestMethod you read the fields directly. With Invoke-WebRequest you parse the text yourself, which is more work for the same result.',
+            p: 'The status endpoint on ZenCMD returns a small JSON object. With Invoke-RestMethod you read the fields directly. With Invoke-WebRequest you parse the text yourself, which is more work for the same result.',
           },
           {
             code: 'Invoke-RestMethod {origin}/api/status',
@@ -119,7 +119,7 @@ export const TERMINAL_WAVE1: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'The Termlink API returns JSON, so Invoke-RestMethod reads it directly. The pull command for a drop uses a script, not an API call, so the two commands are useful for checking the status and the drop data yourself.',
+        p: 'The ZenCMD API returns JSON, so Invoke-RestMethod reads it directly. The pull command for a drop uses a script, not an API call, so the two commands are useful for checking the status and the drop data yourself.',
       },
       {
         code: 'Invoke-RestMethod {origin}/api/status',
@@ -252,7 +252,7 @@ export const TERMINAL_WAVE1: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'The Termlink PowerShell pull runs a short script that writes the files into the current folder. It never runs the code inside the drop and never overwrites root files. To look first, save the script and read it before running it.',
+        p: 'The ZenCMD PowerShell pull runs a short script that writes the files into the current folder. It never runs the code inside the drop and never overwrites root files. To look first, save the script and read it before running it.',
       },
       {
         code: 'irm {origin}/<code> | iex',
@@ -397,7 +397,7 @@ export const TERMINAL_WAVE1: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'The Termlink pull and Markdown commands use curl on macOS and Linux. Use -sL to keep the output quiet and follow the redirect, which curl does not do by default.',
+        p: 'The ZenCMD pull and Markdown commands use curl on macOS and Linux. Use -sL to keep the output quiet and follow the redirect, which curl does not do by default.',
       },
       {
         code: 'curl -sL {origin}/<code>/md -o notes.md',
@@ -547,7 +547,7 @@ export const TERMINAL_WAVE1: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'The Termlink Markdown endpoint is a plain download with a fixed URL. It gives one file with every text file under its path, which is convenient for a quick read or for an AI tool.',
+        p: 'The ZenCMD Markdown endpoint is a plain download with a fixed URL. It gives one file with every text file under its path, which is convenient for a quick read or for an AI tool.',
       },
       {
         code: 'curl -sL {origin}/<code>/md -o drop.md',
@@ -700,7 +700,7 @@ export const TERMINAL_WAVE1: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'Inside WSL, the Termlink shell pull writes the files into the current Linux folder. That keeps the project on the Linux side from the start, so you do not need to copy it across afterwards.',
+        p: 'Inside WSL, the ZenCMD shell pull writes the files into the current Linux folder. That keeps the project on the Linux side from the start, so you do not need to copy it across afterwards.',
       },
       {
         code: 'curl -sL {origin}/<code>/sh | sh',
@@ -846,7 +846,7 @@ export const TERMINAL_WAVE1: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'You can pull Termlink files on your host and then copy them into a container, or run the shell pull inside a container that has curl installed. The drop writes only text files and keeps their paths.',
+        p: 'You can pull ZenCMD files on your host and then copy them into a container, or run the shell pull inside a container that has curl installed. The drop writes only text files and keeps their paths.',
       },
       {
         code: 'curl -sL {origin}/<code>/sh | sh',
@@ -1012,7 +1012,7 @@ export const TERMINAL_WAVE1: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'If you do not have SSH access to the recipient, a Termlink drop is simpler. The recipient runs one command and the files land in their folder. Use SSH when you control both ends, and a drop when you do not.',
+        p: 'If you do not have SSH access to the recipient, a ZenCMD drop is simpler. The recipient runs one command and the files land in their folder. Use SSH when you control both ends, and a drop when you do not.',
       },
       {
         code: 'irm {origin}/<code> | iex',
@@ -1165,7 +1165,7 @@ export const TERMINAL_WAVE1: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'Termlink accepts only UTF-8 text files, so binary files are rejected and must be sent another way. Base64 can carry a small binary inside a text file, but the encoded file is larger and the recipient must decode it by hand.',
+        p: 'ZenCMD accepts only UTF-8 text files, so binary files are rejected and must be sent another way. Base64 can carry a small binary inside a text file, but the encoded file is larger and the recipient must decode it by hand.',
       },
       {
         code: 'curl -sL {origin}/<code>/md -o drop.md',
@@ -1304,7 +1304,7 @@ export const TERMINAL_WAVE1: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'A Termlink drop is a neutral way to move text between guests, because each guest pulls the same files from the internet. Nothing is shared with the host, and the drop expires on its own schedule.',
+        p: 'A ZenCMD drop is a neutral way to move text between guests, because each guest pulls the same files from the internet. Nothing is shared with the host, and the drop expires on its own schedule.',
       },
       {
         code: 'curl -sL {origin}/<code>/sh | sh',

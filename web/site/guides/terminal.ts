@@ -8,14 +8,14 @@ export const TERMINAL_GUIDES: Guide[] = [
       'Create a drop, then run one PowerShell command in the folder you want. The files appear in a new folder on your machine.',
     group: 'Terminal',
     answer:
-      'Create a drop in the browser, copy the PowerShell command it shows, and run it in the folder that should receive the files. Termlink writes the Markdown file and, for dynamic drops, the files into a new folder named after the code.',
+      'Create a drop in the browser, copy the PowerShell command it shows, and run it in the folder that should receive the files. ZenCMD writes the Markdown file and, for dynamic drops, the files into a new folder named after the code.',
     sections: [
       {
         heading: 'Steps',
         body: [
           {
             ol: [
-              'Open the Termlink home page and drop the files, or pick a folder. Check the list of paths.',
+              'Open the ZenCMD home page and drop the files, or pick a folder. Check the list of paths.',
               'Choose Create link. Copy the PowerShell command from the result.',
               'Open Windows PowerShell or PowerShell 7 in the folder that should receive the files.',
               'Paste the command and press Enter.',
@@ -32,7 +32,7 @@ export const TERMINAL_GUIDES: Guide[] = [
         heading: 'What the command does',
         body: [
           {
-            p: 'irm is the short name for Invoke-RestMethod. It downloads the text at the address. iex is the short name for Invoke-Expression, which runs text as PowerShell. So the line downloads a script from Termlink and runs it. That script writes the drop into the current folder. It does not run the files that the drop contains.',
+            p: 'irm is the short name for Invoke-RestMethod. It downloads the text at the address. iex is the short name for Invoke-Expression, which runs text as PowerShell. So the line downloads a script from ZenCMD and runs it. That script writes the drop into the current folder. It does not run the files that the drop contains.',
           },
           {
             p: 'Because the command runs something you downloaded, it deserves the same care as any script. If you want to read it first, save it and look at it, as described in the download guide.',
@@ -149,7 +149,7 @@ export const TERMINAL_GUIDES: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'A Termlink pull is a script at a short address. If you want to read it before you run it, save it to a file and open it. Use the drop code in the address:',
+        p: 'A ZenCMD pull is a script at a short address. If you want to read it before you run it, save it to a file and open it. Use the drop code in the address:',
       },
       {
         code: 'irm {origin}/<code> -OutFile review.ps1\nGet-Content .\\review.ps1',
@@ -191,7 +191,7 @@ export const TERMINAL_GUIDES: Guide[] = [
       'Use curl to fetch a drop from macOS, Linux or Windows. Save the files, read them first, and run the pull with the shell command.',
     group: 'Terminal',
     answer:
-      'curl downloads a URL to standard output or to a file. With Termlink, run curl -sL against the drop address. Use /sh for the shell pull, or /md for one Markdown file. Add -o to save the output before you read or run it.',
+      'curl downloads a URL to standard output or to a file. With ZenCMD, run curl -sL against the drop address. Use /sh for the shell pull, or /md for one Markdown file. Add -o to save the output before you read or run it.',
     sections: [
       {
         heading: 'The flags you need',
@@ -240,7 +240,7 @@ export const TERMINAL_GUIDES: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'Termlink gives each drop three addresses: the PowerShell pull, the shell pull at /sh, and the Markdown output at /md. The shell pull writes the drop into the current folder, and the Markdown output is one file that you can read anywhere. Start with /md when you are not sure what a drop contains.',
+        p: 'ZenCMD gives each drop three addresses: the PowerShell pull, the shell pull at /sh, and the Markdown output at /md. The shell pull writes the drop into the current folder, and the Markdown output is one file that you can read anywhere. Start with /md when you are not sure what a drop contains.',
       },
     ],
     faqs: [
@@ -312,7 +312,7 @@ export const TERMINAL_GUIDES: Guide[] = [
               'Only UTF-8 text files are accepted. Images, archives, databases and compiled binaries cannot be sent.',
               'A guest drop holds 512 KB in total and 20 files, and each file is at most 1 MB.',
               'The drop is deleted after 24 hours. Pull it while it is still there.',
-              'The server must be able to reach the Termlink address over HTTPS.',
+              'The server must be able to reach the ZenCMD address over HTTPS.',
             ],
           },
         ],
@@ -348,7 +348,7 @@ export const TERMINAL_GUIDES: Guide[] = [
       'Move files between a Windows machine and a Linux machine or WSL. Use the Windows file paths, mounts or a drop for text.',
     group: 'Terminal',
     answer:
-      'Inside WSL, your Windows drives appear under /mnt, so C: is /mnt/c. From Windows, the Linux file system is reachable under \\\\wsl.localhost. For text files between two machines, a Termlink drop works without shared folders.',
+      'Inside WSL, your Windows drives appear under /mnt, so C: is /mnt/c. From Windows, the Linux file system is reachable under \\\\wsl.localhost. For text files between two machines, a ZenCMD drop works without shared folders.',
     sections: [
       {
         heading: 'With WSL on the same computer',
@@ -396,7 +396,7 @@ export const TERMINAL_GUIDES: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'Termlink keeps the relative paths of the files you upload. A folder with src/main.ts and src/util/paths.ts arrives with the same structure on either system, using forward slashes. The pull on Windows writes the files into a new folder named after the code, so you can review them before moving them into place.',
+        p: 'ZenCMD keeps the relative paths of the files you upload. A folder with src/main.ts and src/util/paths.ts arrives with the same structure on either system, using forward slashes. The pull on Windows writes the files into a new folder named after the code, so you can review them before moving them into place.',
       },
     ],
     faqs: [
@@ -443,7 +443,7 @@ export const TERMINAL_GUIDES: Guide[] = [
               'Make a folder for the session, for example a new folder in your own user area, and cd into it.',
               'Create the drop on your own device, if you can. Then run the pull on the lab machine so the drop does not need to be copied by hand.',
               'Check the files, do your work, and save your changes somewhere that belongs to you.',
-              'Delete the drop when you no longer need it. On Termlink, a guest drop has a Delete now button in the result.',
+              'Delete the drop when you no longer need it. On ZenCMD, a guest drop has a Delete now button in the result.',
             ],
           },
           { code: 'Remove-Item -Recurse .\\session-files', label: 'Remove a folder you created (PowerShell)' },
@@ -473,7 +473,7 @@ export const TERMINAL_GUIDES: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'Termlink does not require an account to create or pull a drop, so a student can share a small project without signing up anywhere. Drops are deleted after 24 hours, and the Delete now button removes one at once. The pull never runs the code in the drop, and it writes only into the folder you run it in.',
+        p: 'ZenCMD does not require an account to create or pull a drop, so a student can share a small project without signing up anywhere. Drops are deleted after 24 hours, and the Delete now button removes one at once. The pull never runs the code in the drop, and it writes only into the folder you run it in.',
       },
     ],
     faqs: [
@@ -552,7 +552,7 @@ export const TERMINAL_GUIDES: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'The Termlink shell pull is a script at a short address, and it writes files into the current folder. You can review it first by saving it:',
+        p: 'The ZenCMD shell pull is a script at a short address, and it writes files into the current folder. You can review it first by saving it:',
       },
       {
         code: 'curl -fsSL {origin}/<code>/sh -o pull.sh\nless pull.sh',
@@ -564,7 +564,7 @@ export const TERMINAL_GUIDES: Guide[] = [
     ],
     faqs: [
       {
-        q: 'Does the Termlink shell pull run my code?',
+        q: 'Does the ZenCMD shell pull run my code?',
         a: 'No. It writes the files of the drop into the current folder. It does not execute the files it writes.',
       },
       {
