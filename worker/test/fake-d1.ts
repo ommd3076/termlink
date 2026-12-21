@@ -7,7 +7,7 @@ import type { Env } from '../src/types';
 
 export const APP_JS = "console.log('hi');\n";
 export const USERS_JS = 'export const users = [];\n';
-export const ORIGIN = 'https://termlink.example';
+export const ORIGIN = 'https://zencmd.example';
 
 export const DROP_ROW = { slug: 'smoke-test', title: 'Smoke test', tags: 'js', custom_markdown: null, updated_at: 1 };
 export const FILE_ROWS: { filename: string; content_b64: string; size_bytes: number; is_binary: 0 | 1 }[] = [

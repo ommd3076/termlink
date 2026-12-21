@@ -198,7 +198,7 @@ describe('POST /api/drops limits and validation', () => {
     expect(res.status).toBe(503);
     expect(await res.json()).toEqual({
       error: 'capacity',
-      message: "Termlink has reached today's free capacity. Uploads reopen at 00:00 UTC.",
+      message: "ZenCMD has reached today's free capacity. Uploads reopen at 00:00 UTC.",
     });
   });
 });

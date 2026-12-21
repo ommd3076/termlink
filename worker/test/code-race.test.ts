@@ -6,7 +6,7 @@ import { resetUsageState } from '../src/usage';
 import { createTestD1, MAIN_MIGRATIONS_DIR, type TestD1 } from './d1-sqlite';
 import type { Env } from '../src/types';
 
-const ORIGIN = 'https://termlink.example';
+const ORIGIN = 'https://zencmd.example';
 const URL_BASE = `${ORIGIN}/api/drops`;
 
 let t: TestD1;

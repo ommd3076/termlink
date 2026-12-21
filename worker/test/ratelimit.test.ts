@@ -87,7 +87,7 @@ describe('worker fetch: rate limits on routes', () => {
   it('answers a throttled terminal pull with the plain-text 429', async () => {
     const { limiter, calls } = fakeLimiter(0);
     const { env, ctx } = setup({ PULL_LIMITER: limiter });
-    const res = await worker.fetch(new Request('https://termlink.example/smoke-test', { headers: { 'user-agent': 'PowerShell/7', ...IP } }), env, ctx);
+    const res = await worker.fetch(new Request('https://zencmd.example/smoke-test', { headers: { 'user-agent': 'PowerShell/7', ...IP } }), env, ctx);
     expect(res.status).toBe(429);
     expect(res.headers.get('retry-after')).toBe('60');
     expect(calls).toHaveLength(1);
@@ -103,7 +103,7 @@ describe('worker fetch: rate limits on routes', () => {
       ['/', 'curl/8.0'],
     ];
     for (const [path, ua] of paths) {
-      const res = await worker.fetch(new Request(`https://termlink.example${path}`, { headers: { 'user-agent': ua, ...IP } }), env, ctx);
+      const res = await worker.fetch(new Request(`https://zencmd.example${path}`, { headers: { 'user-agent': ua, ...IP } }), env, ctx);
       expect(res.status, path).toBe(429);
     }
     expect(calls).toHaveLength(3);
@@ -112,7 +112,7 @@ describe('worker fetch: rate limits on routes', () => {
   it('leaves the SPA drop page alone for browsers', async () => {
     const { limiter, calls } = fakeLimiter(0);
     const { env, ctx } = setup({ PULL_LIMITER: limiter });
-    const res = await worker.fetch(new Request('https://termlink.example/smoke-test', { headers: { 'user-agent': 'Mozilla/5.0 Chrome/120', ...IP } }), env, ctx);
+    const res = await worker.fetch(new Request('https://zencmd.example/smoke-test', { headers: { 'user-agent': 'Mozilla/5.0 Chrome/120', ...IP } }), env, ctx);
     expect(res.status).toBe(200);
     expect(calls).toHaveLength(0);
   });
@@ -120,7 +120,7 @@ describe('worker fetch: rate limits on routes', () => {
   it('limits public API reads with the API limiter in JSON', async () => {
     const { limiter } = fakeLimiter(0);
     const { env, ctx } = setup({ API_LIMITER: limiter });
-    const res = await worker.fetch(new Request('https://termlink.example/api/public/drops', { headers: IP }), env, ctx);
+    const res = await worker.fetch(new Request('https://zencmd.example/api/public/drops', { headers: IP }), env, ctx);
     expect(res.status).toBe(429);
     expect(await res.json()).toMatchObject({ error: 'rate_limited', retry_after: 60 });
   });
@@ -128,7 +128,7 @@ describe('worker fetch: rate limits on routes', () => {
   it('passes requests that are under the limit', async () => {
     const { limiter } = fakeLimiter(5);
     const { env, ctx } = setup({ PULL_LIMITER: limiter });
-    const res = await worker.fetch(new Request('https://termlink.example/smoke-test', { headers: { 'user-agent': 'curl/8.0', ...IP } }), env, ctx);
+    const res = await worker.fetch(new Request('https://zencmd.example/smoke-test', { headers: { 'user-agent': 'curl/8.0', ...IP } }), env, ctx);
     expect(res.status).not.toBe(429);
   });
 });

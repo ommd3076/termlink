@@ -161,7 +161,7 @@ describe('brake responses', () => {
     setUsage('2026-12-18', 'worker_requests', 80_000);
     const res = await pullCapacityResponse({ DB: t.binding }, NOON);
     expect(res?.status).toBe(503);
-    expect(await res?.text()).toBe("Termlink has reached today's free capacity. Try again after 00:00 UTC.\n");
+    expect(await res?.text()).toBe("ZenCMD has reached today's free capacity. Try again after 00:00 UTC.\n");
   });
 });
 
@@ -174,11 +174,11 @@ describe('worker integration', () => {
 
   it('GET /api/admin/usage returns the budget for admins only', async () => {
     setUsage(today(), 'worker_requests', 1234);
-    const denied = await worker.fetch(new Request('https://termlink.example/api/admin/usage'), env(), fakeCtx().ctx);
+    const denied = await worker.fetch(new Request('https://zencmd.example/api/admin/usage'), env(), fakeCtx().ctx);
     expect(denied.status).toBe(401);
 
     const { ctx } = fakeCtx();
-    const res = await worker.fetch(new Request('https://termlink.example/api/admin/usage', { headers: ADMIN }), env(), ctx);
+    const res = await worker.fetch(new Request('https://zencmd.example/api/admin/usage', { headers: ADMIN }), env(), ctx);
     expect(res.status).toBe(200);
     const body = (await res.json()) as { level: string; metrics: Record<string, { used: number }>; shards: unknown[] };
     expect(body.level).toBe('ok');
@@ -190,10 +190,10 @@ describe('worker integration', () => {
     resetUsageState();
     setUsage(today(), 'worker_requests', 80_000);
     const pull = { 'user-agent': 'curl/8.0' };
-    const braked = await worker.fetch(new Request('https://termlink.example/nope-code', { headers: pull }), env(), fakeCtx().ctx);
+    const braked = await worker.fetch(new Request('https://zencmd.example/nope-code', { headers: pull }), env(), fakeCtx().ctx);
     expect(braked.status).toBe(503);
 
-    const adminPull = await worker.fetch(new Request('https://termlink.example/nope-code', { headers: { ...pull, ...ADMIN } }), env(), fakeCtx().ctx);
+    const adminPull = await worker.fetch(new Request('https://zencmd.example/nope-code', { headers: { ...pull, ...ADMIN } }), env(), fakeCtx().ctx);
     expect(adminPull.status).toBe(404);
   });
 

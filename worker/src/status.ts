@@ -9,7 +9,7 @@ import { CAPACITY_MESSAGE, safeBudget } from './usage';
 import { TIER_LIMITS } from './validate';
 import type { Env } from './types';
 
-const WARN_MESSAGE = "Termlink is close to today's free capacity. Large uploads may be paused soon.";
+const WARN_MESSAGE = "ZenCMD is close to today's free capacity. Large uploads may be paused soon.";
 
 export async function handleStatus(request: Request, env: Env): Promise<Response> {
   if (request.method !== 'GET') {

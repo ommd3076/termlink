@@ -42,8 +42,8 @@ export const WARN_RATIO = 0.7;
 export const FLUSH_INTERVAL_MS = 30_000;
 export const BUDGET_CACHE_MS = 60_000;
 
-export const CAPACITY_MESSAGE = "Termlink has reached today's free capacity. Uploads reopen at 00:00 UTC.";
-const PULL_CAPACITY_TEXT = "Termlink has reached today's free capacity. Try again after 00:00 UTC.\n";
+export const CAPACITY_MESSAGE = "ZenCMD has reached today's free capacity. Uploads reopen at 00:00 UTC.";
+const PULL_CAPACITY_TEXT = "ZenCMD has reached today's free capacity. Try again after 00:00 UTC.\n";
 
 /**
  * Estimated D1 operations per handled request, by kind. Pull: settings, drop row and
