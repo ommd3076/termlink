@@ -7,7 +7,7 @@ import { replaceDrop } from '../src/store';
 import { createTestD1, MAIN_MIGRATIONS_DIR, type TestD1 } from './d1-sqlite';
 import type { Env, OwnerKind } from '../src/types';
 
-const ORIGIN = 'https://termlink.example';
+const ORIGIN = 'https://zencmd.example';
 const ctx = { waitUntil: () => undefined } as unknown as ExecutionContext;
 let t: TestD1;
 let env: Env;

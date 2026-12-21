@@ -43,7 +43,7 @@ export function decodedLength(b64: string): number {
 }
 
 /**
- * True when the bytes are text Termlink can show: no NUL byte anywhere and valid
+ * True when the bytes are text ZenCMD can show: no NUL byte anywhere and valid
  * UTF-8. A leading byte-order mark is valid. UTF-16 and binary formats fail.
  */
 export function isTextBytes(bytes: Uint8Array): boolean {

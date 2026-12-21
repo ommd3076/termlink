@@ -10,7 +10,7 @@ import { json, text } from './http';
 import type { Env, LimiterBinding } from './types';
 
 export const RATE_WINDOW_SECONDS = 60;
-export const RATE_LIMIT_SALT = 'termlink:ratelimit:v1';
+export const RATE_LIMIT_SALT = 'zencmd:ratelimit:v1';
 
 const SLOW_PULLS_TEXT = 'Slow down: too many pulls. Try again in a minute.\n';
 

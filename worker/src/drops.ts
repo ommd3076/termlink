@@ -81,19 +81,19 @@ function commandsFor(origin: string, code: string) {
 /**
  * True when the request carries the admin key. The admin key is the only way past
  * the Turnstile check and the capacity brake for a public upload; without it the
- * X-Termlink-Tier header is ignored.
+ * X-ZenCMD-Tier header is ignored.
  */
 function isAdminCaller(request: Request, env: Env): boolean {
   return checkAdmin(request, env) === null;
 }
 
 /**
- * The tier an admin-key upload is stored as. Admin by default; the X-Termlink-Tier
+ * The tier an admin-key upload is stored as. Admin by default; the X-ZenCMD-Tier
  * header may pick `guest` or `user` so the admin can exercise those flows. Any
  * other value is null (refused).
  */
 export function adminUploadTier(request: Request): Tier | null {
-  const raw = request.headers.get('x-termlink-tier');
+  const raw = request.headers.get('x-zencmd-tier');
   if (raw === null) return 'admin';
   const value = raw.trim().toLowerCase();
   return value === 'guest' || value === 'user' ? value : null;
@@ -129,7 +129,7 @@ async function createDrop(request: Request, env: Env, ctx: ExecutionContext, url
   if (admin) {
     const adminTier = adminUploadTier(request);
     if (adminTier === null) {
-      return apiError(400, 'invalid_request', 'X-Termlink-Tier must be guest or user');
+      return apiError(400, 'invalid_request', 'X-ZenCMD-Tier must be guest or user');
     }
     tier = adminTier;
   } else {

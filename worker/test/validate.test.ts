@@ -187,7 +187,7 @@ describe('normalizeDropInput: files', () => {
 });
 
 describe('normalizeDropInput: text only', () => {
-  const TEXT_ERROR = (name: string) => `"${name}" is not a text file. Termlink shares code and text only.`;
+  const TEXT_ERROR = (name: string) => `"${name}" is not a text file. ZenCMD shares code and text only.`;
 
   it('rejects a PNG header', () => {
     const png = bytesToB64(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d]));

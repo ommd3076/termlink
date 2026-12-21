@@ -48,7 +48,7 @@ export function checkAdmin(request: Request, env: Pick<Env, 'ADMIN_KEY'>): Respo
  */
 export function checkSameOrigin(request: Request, url: URL): Response | null {
   if (request.headers.get('origin') === url.origin) return null;
-  return apiError(403, 'forbidden', 'This request must come from the Termlink site.');
+  return apiError(403, 'forbidden', 'This request must come from the ZenCMD site.');
 }
 
 /**

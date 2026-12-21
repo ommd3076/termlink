@@ -8,7 +8,7 @@ import type { Env, NormalizedDropInput } from '../src/types';
 import { MAIN_MIGRATIONS_DIR, createTestD1, type TestD1 } from './d1-sqlite';
 
 const DAY = 86400;
-const ORIGIN = 'https://termlink.example';
+const ORIGIN = 'https://zencmd.example';
 
 function input(title: string): NormalizedDropInput {
   const text = 'x';

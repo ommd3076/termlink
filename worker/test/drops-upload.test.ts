@@ -6,7 +6,7 @@ import { b64ToUtf8 } from '../src/base64';
 import { createTestD1, MAIN_MIGRATIONS_DIR, type TestD1 } from './d1-sqlite';
 import type { Env } from '../src/types';
 
-const ORIGIN = 'https://termlink.example';
+const ORIGIN = 'https://zencmd.example';
 const URL_BASE = `${ORIGIN}/api/drops`;
 
 let t: TestD1;
@@ -198,7 +198,7 @@ describe('POST /api/drops limits and validation', () => {
     expect(res.status).toBe(503);
     expect(await res.json()).toEqual({
       error: 'capacity',
-      message: "Termlink has reached today's free capacity. Uploads reopen at 00:00 UTC.",
+      message: "ZenCMD has reached today's free capacity. Uploads reopen at 00:00 UTC.",
     });
   });
 });

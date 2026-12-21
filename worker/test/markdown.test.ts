@@ -34,7 +34,7 @@ describe('buildBundle', () => {
       [
         '# Demo',
         '',
-        'Termlink drop `demo-drop` · 2 files',
+        'ZenCMD drop `demo-drop` · 2 files',
         '',
         '## app.js',
         '',
@@ -87,14 +87,14 @@ describe('buildBundle', () => {
     const binary: BundleFile = { filename: 'logo.png', content_b64: 'AAEC', size_bytes: 3, is_binary: 1 };
     const out = buildBundle({ slug: 's', title: 'T', files: [binary] });
     expect(out).toBe(
-      ['# T', '', 'Termlink drop `s` · 1 file', '', '## logo.png', '', '_Binary file · 3 bytes · not inlined._', ''].join('\n'),
+      ['# T', '', 'ZenCMD drop `s` · 1 file', '', '## logo.png', '', '_Binary file · 3 bytes · not inlined._', ''].join('\n'),
     );
     expect(out).not.toContain('```');
   });
 
   it('renders zero files as heading and meta line only', () => {
     expect(buildBundle({ slug: 'empty', title: 'Empty', files: [] })).toBe(
-      '# Empty\n\nTermlink drop `empty` · 0 files\n',
+      '# Empty\n\nZenCMD drop `empty` · 0 files\n',
     );
   });
 });

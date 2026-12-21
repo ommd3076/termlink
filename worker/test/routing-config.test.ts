@@ -87,7 +87,7 @@ describe('Worker routing assumptions', () => {
         },
       } as unknown as Fetcher,
     } as Env;
-    const res = await worker.fetch(new Request('https://termlink.example/no/such/route'), env, {
+    const res = await worker.fetch(new Request('https://zencmd.example/no/such/route'), env, {
       waitUntil: () => undefined,
     } as unknown as ExecutionContext);
     expect(res.status).toBe(404);

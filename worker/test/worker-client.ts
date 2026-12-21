@@ -7,7 +7,7 @@ import type { Env } from '../src/types';
 import type { TestD1 } from './d1-sqlite';
 import type { SoftwareAuthenticator } from './software-authenticator';
 
-export const ORIGIN = 'https://termlink.example';
+export const ORIGIN = 'https://zencmd.example';
 
 export const testCtx = (): ExecutionContext =>
   ({ waitUntil: () => undefined, passThroughOnException: () => undefined }) as unknown as ExecutionContext;
@@ -71,7 +71,7 @@ export function createWorkerClient(t: TestD1): WorkerClient {
     const opts = await call('POST', '/api/auth/register/options', { body: { display_name: name } });
     expect(opts.status).toBe(200);
     const options = (await opts.json()) as { challenge: string };
-    const credential = await authn.register({ challenge: options.challenge, rpId: 'termlink.example', origin: ORIGIN });
+    const credential = await authn.register({ challenge: options.challenge, rpId: 'zencmd.example', origin: ORIGIN });
     const verify = await call('POST', '/api/auth/register/verify', {
       body: credential,
       cookie: `tl_chal=${setCookieValue(opts, 'tl_chal')}`,
@@ -84,7 +84,7 @@ export function createWorkerClient(t: TestD1): WorkerClient {
   const signIn = async (authn: SoftwareAuthenticator, signCount: number) => {
     const opts = await call('POST', '/api/auth/login/options');
     const options = (await opts.json()) as { challenge: string };
-    const assertion = await authn.assert({ challenge: options.challenge, rpId: 'termlink.example', origin: ORIGIN, signCount });
+    const assertion = await authn.assert({ challenge: options.challenge, rpId: 'zencmd.example', origin: ORIGIN, signCount });
     return call('POST', '/api/auth/login/verify', { body: assertion, cookie: `tl_chal=${setCookieValue(opts, 'tl_chal')}` });
   };
 

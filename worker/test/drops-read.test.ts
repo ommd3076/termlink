@@ -6,7 +6,7 @@ import { resetUsageState } from '../src/usage';
 import { createTestD1, MAIN_MIGRATIONS_DIR, type TestD1 } from './d1-sqlite';
 import type { Env } from '../src/types';
 
-const ORIGIN = 'https://termlink.example';
+const ORIGIN = 'https://zencmd.example';
 let t: TestD1;
 
 beforeEach(() => {
@@ -204,7 +204,7 @@ describe('GET /api/status', () => {
     t.sqlite.prepare("INSERT INTO usage_daily (day, metric, value) VALUES (?, 'worker_requests', 80000)").run(today);
     const body = (await (await status(env({ TURNSTILE_SITE_KEY: 'k' }))).json()) as Record<string, unknown>;
     expect(body).toMatchObject({ uploads_open: false, level: 'brake' });
-    expect(body.message).toBe("Termlink has reached today's free capacity. Uploads reopen at 00:00 UTC.");
+    expect(body.message).toBe("ZenCMD has reached today's free capacity. Uploads reopen at 00:00 UTC.");
   });
 
   it('closes uploads when Turnstile is not configured', async () => {

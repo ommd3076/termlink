@@ -34,7 +34,7 @@ import { rateLimited } from './ratelimit';
 import { nowSeconds } from './time';
 import type { Env } from './types';
 
-export const RP_NAME = 'Termlink';
+export const RP_NAME = 'ZenCMD';
 export const DISPLAY_NAME_MAX_CHARS = 40;
 const CREDENTIAL_ID_MAX_CHARS = 1024;
 
@@ -244,7 +244,7 @@ async function loginOptions(env: Env, url: URL): Promise<Response> {
 }
 
 function notRecognised(): Response {
-  return apiError(401, 'unauthorized', "That passkey isn't registered on Termlink. Create an account instead.");
+  return apiError(401, 'unauthorized', "That passkey isn't registered on ZenCMD. Create an account instead.");
 }
 
 async function loginVerify(request: Request, env: Env, url: URL): Promise<Response> {
