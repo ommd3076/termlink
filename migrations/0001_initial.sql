@@ -1,4 +1,4 @@
--- Termlink D1 schema. Idempotent: safe to run repeatedly.
+-- ZenCMD D1 schema. Idempotent: safe to run repeatedly.
 -- Timestamps are UNIX seconds.
 
 CREATE TABLE IF NOT EXISTS settings (
