@@ -108,7 +108,7 @@ export const AI_WAVE2: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'Termlink can deliver the project as one Markdown file, so you do not need to build the bundle by hand. The sender drops the files, and you fetch the Markdown with one command. Guest drops accept 20 files and 512 KB in total, and they expire after 24 hours.',
+        p: 'ZenCMD can deliver the project as one Markdown file, so you do not need to build the bundle by hand. The sender drops the files, and you fetch the Markdown with one command. Guest drops accept 20 files and 512 KB in total, and they expire after 24 hours.',
       },
       {
         code: 'curl -sL {origin}/<code>/md -o project.md',
@@ -248,7 +248,7 @@ export const AI_WAVE2: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'Termlink gives you the project as files or as one Markdown document. The sender drops the folder, and you pull it with one command for Claude Code, or fetch a single Markdown file for a chat. Guest drops accept up to 20 files and 512 KB in total and expire after 24 hours.',
+        p: 'ZenCMD gives you the project as files or as one Markdown document. The sender drops the folder, and you pull it with one command for Claude Code, or fetch a single Markdown file for a chat. Guest drops accept up to 20 files and 512 KB in total and expire after 24 hours.',
       },
       {
         code: 'curl -sL {origin}/<code>/md',
@@ -261,7 +261,7 @@ export const AI_WAVE2: Guide[] = [
         a: 'Claude Code is better when the work involves many files and commands, because it reads the folder directly. A chat is fine for questions about a small or medium project.',
       },
       {
-        q: 'Will Claude see the files in a Termlink drop automatically?',
+        q: 'Will Claude see the files in a ZenCMD drop automatically?',
         a: 'No. A drop is a place to fetch files from. You still need to pull them into a folder for Claude Code, or fetch the Markdown and attach it in the chat.',
       },
       {
@@ -378,7 +378,7 @@ export const AI_WAVE2: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'Termlink publishes a Markdown endpoint for each drop, so a tool or an agent can fetch one document with a single request. That is the same idea llms.txt uses for sites: a plain Markdown page a model can read directly.',
+        p: 'ZenCMD publishes a Markdown endpoint for each drop, so a tool or an agent can fetch one document with a single request. That is the same idea llms.txt uses for sites: a plain Markdown page a model can read directly.',
       },
       {
         code: 'curl -sL {origin}/<code>/md',
@@ -506,7 +506,7 @@ export const AI_WAVE2: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'Termlink can produce a Markdown document for any drop, with each file under its path. The sender creates the drop once, and anyone with the code can fetch the Markdown with one command. Guest drops accept 20 files and 512 KB in total, and they expire after 24 hours.',
+        p: 'ZenCMD can produce a Markdown document for any drop, with each file under its path. The sender creates the drop once, and anyone with the code can fetch the Markdown with one command. Guest drops accept 20 files and 512 KB in total, and they expire after 24 hours.',
       },
       {
         code: 'curl -sL {origin}/<code>/md -o context.md',
@@ -635,7 +635,7 @@ export const AI_WAVE2: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'Termlink takes a set of text files with their paths and gives back a code. The AI tool or the person using it pulls the files into a folder, or fetches one Markdown document. Guest drops accept up to 20 files and 512 KB in total, and expire after 24 hours. Binary files are rejected.',
+        p: 'ZenCMD takes a set of text files with their paths and gives back a code. The AI tool or the person using it pulls the files into a folder, or fetches one Markdown document. Guest drops accept up to 20 files and 512 KB in total, and expire after 24 hours. Binary files are rejected.',
       },
       {
         code: 'curl -sL {origin}/<code>/md',
@@ -667,7 +667,7 @@ export const AI_WAVE2: Guide[] = [
       'Let an AI agent fetch project files from a URL. Use a single Markdown endpoint or a pull command, and check what the agent receives.',
     group: 'AI agents',
     answer:
-      'An AI agent can fetch project files from a URL when the URL returns text it can read, such as one Markdown document. Give the agent a single endpoint, check that it returns the expected content, and tell it which file is the entry point. Termlink provides a Markdown endpoint for each drop, so the agent can fetch the set with one request.',
+      'An AI agent can fetch project files from a URL when the URL returns text it can read, such as one Markdown document. Give the agent a single endpoint, check that it returns the expected content, and tell it which file is the entry point. ZenCMD provides a Markdown endpoint for each drop, so the agent can fetch the set with one request.',
     sections: [
       {
         heading: 'What an agent needs from a URL',
@@ -760,7 +760,7 @@ export const AI_WAVE2: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'Each Termlink drop has a Markdown endpoint, so an agent can fetch every text file in the drop with one request. The drop expires after its lifetime, so fetch it before the code stops working. Guest drops accept 20 files and 512 KB in total, and they expire after 24 hours.',
+        p: 'Each ZenCMD drop has a Markdown endpoint, so an agent can fetch every text file in the drop with one request. The drop expires after its lifetime, so fetch it before the code stops working. Guest drops accept 20 files and 512 KB in total, and they expire after 24 hours.',
       },
       {
         code: 'curl -sL {origin}/<code>/md',
@@ -769,12 +769,12 @@ export const AI_WAVE2: Guide[] = [
     ],
     faqs: [
       {
-        q: 'Does the agent need to sign in to Termlink?',
+        q: 'Does the agent need to sign in to ZenCMD?',
         a: 'No. Guest drops are read with the code, and the Markdown endpoint needs no account.',
       },
       {
         q: 'Can an agent fetch a binary file from a drop?',
-        a: 'No. Termlink accepts only text files, so binary content is not part of a drop.',
+        a: 'No. ZenCMD accepts only text files, so binary content is not part of a drop.',
       },
       {
         q: 'What happens after the drop expires?',

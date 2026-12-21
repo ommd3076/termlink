@@ -64,7 +64,7 @@ export const AI_GUIDES: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'A Termlink drop has a Markdown address. It is the same drop as the PowerShell and shell pulls, so one upload serves a teammate and an agent. The Markdown output is one file, which makes it easy to keep as a single context document in a repository, a notes folder or a chat.',
+        p: 'A ZenCMD drop has a Markdown address. It is the same drop as the PowerShell and shell pulls, so one upload serves a teammate and an agent. The Markdown output is one file, which makes it easy to keep as a single context document in a repository, a notes folder or a chat.',
       },
     ],
     faqs: [
@@ -74,7 +74,7 @@ export const AI_GUIDES: Guide[] = [
       },
       {
         q: 'Can the agent edit the files and send them back?',
-        a: 'Not through Termlink. A drop is read-only from the recipient side. Save the agent output in your project yourself, and create a new drop when you want to share the changed files.',
+        a: 'Not through ZenCMD. A drop is read-only from the recipient side. Save the agent output in your project yourself, and create a new drop when you want to share the changed files.',
       },
       {
         q: 'How long does the link work?',
@@ -157,7 +157,7 @@ export const AI_GUIDES: Guide[] = [
       },
       {
         q: 'Are binary files like images supported?',
-        a: 'No. Termlink accepts UTF-8 text files only. Export screenshots and images separately if the assistant needs them.',
+        a: 'No. ZenCMD accepts UTF-8 text files only. Export screenshots and images separately if the assistant needs them.',
       },
       {
         q: 'Is the Markdown file safe to attach?',
@@ -229,7 +229,7 @@ export const AI_GUIDES: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'Termlink produces the bundle for you. Every drop has a Markdown address, and that address returns one document with every file in the drop. The output keeps the file paths, so a bundle built from a folder is as navigable as the folder itself.',
+        p: 'ZenCMD produces the bundle for you. Every drop has a Markdown address, and that address returns one document with every file in the drop. The output keeps the file paths, so a bundle built from a folder is as navigable as the folder itself.',
       },
     ],
     faqs: [
@@ -239,7 +239,7 @@ export const AI_GUIDES: Guide[] = [
       },
       {
         q: 'Can I make a bundle from files on my own computer without uploading?',
-        a: 'Yes. Concatenate the files with a short script and fence each one by hand. Termlink is useful when you want a link that others, or an agent, can fetch.',
+        a: 'Yes. Concatenate the files with a short script and fence each one by hand. ZenCMD is useful when you want a link that others, or an agent, can fetch.',
       },
       {
         q: 'What is the size limit for a bundle?',
