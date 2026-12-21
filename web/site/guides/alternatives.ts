@@ -8,7 +8,7 @@ export const ALTERNATIVE_GUIDES: Guide[] = [
       'Share several code files with their folder structure, not one text block. Compare what a pastebin holds with a drop that keeps paths.',
     group: 'Alternatives',
     answer:
-      'A pastebin usually holds one text block. When you need several files that belong together, with their folder paths, a drop is a better fit. Termlink keeps each file under its relative path and gives you a command or a Markdown file that brings the set back in one step.',
+      'A pastebin usually holds one text block. When you need several files that belong together, with their folder paths, a drop is a better fit. ZenCMD keeps each file under its relative path and gives you a command or a Markdown file that brings the set back in one step.',
     sections: [
       {
         heading: 'Where a single paste falls short',
@@ -55,7 +55,7 @@ export const ALTERNATIVE_GUIDES: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'Termlink keeps the path of each file, so a set of files and folders arrives in the same layout. Guest drops allow up to 20 files and 512 KB in total, with each file up to 1 MB. The drop is deleted after 24 hours, and anyone with the code can read it, so do not include secrets.',
+        p: 'ZenCMD keeps the path of each file, so a set of files and folders arrives in the same layout. Guest drops allow up to 20 files and 512 KB in total, with each file up to 1 MB. The drop is deleted after 24 hours, and anyone with the code can read it, so do not include secrets.',
       },
     ],
     faqs: [
@@ -123,7 +123,7 @@ export const ALTERNATIVE_GUIDES: Guide[] = [
     ],
     withZenCMD: [
       {
-        p: 'Termlink drops are created and pulled without an account. A guest drop holds up to 20 files and 512 KB, and it is deleted after 24 hours. The recipient runs a command, which writes the files into a folder named after the code. There is no version history, and that is intentional: a drop is a handoff, not a record.',
+        p: 'ZenCMD drops are created and pulled without an account. A guest drop holds up to 20 files and 512 KB, and it is deleted after 24 hours. The recipient runs a command, which writes the files into a folder named after the code. There is no version history, and that is intentional: a drop is a handoff, not a record.',
       },
     ],
     faqs: [
@@ -188,7 +188,7 @@ export const ALTERNATIVE_GUIDES: Guide[] = [
       },
       {"heading": "Check the text after upload", "body": [{"p": "After the drop is created, run the command on your own machine, or open the Markdown address, and compare the output with the original text. This catches a file name that was typed wrongly and any line that was cut off by the paste."}, {"code": "curl -sL {origin}/<code>/md | more", "label": "Check the drop"}, {"p": "If you find a mistake, create a new drop. Drops are not edited after creation."}]},
       {"heading": "Text that should not be shared", "body": [{"p": "Some text is never safe to paste into a shared drop, even for a short time. Passwords, access tokens, private keys, session cookies and connection strings with embedded credentials belong in a password manager or a secret store. Replace the value with a placeholder such as YOUR_TOKEN_HERE and tell the recipient where to put the real value."}]},
-      {"heading": "Send the right command with the code", "body": [{"p": "A code on its own is not enough for someone who has never used Termlink. Send the code together with the one command that matches their system, and say in one line what the command will do. A recipient who reads that line knows what to expect, and is less likely to run something by copy and paste without thinking."}, {"p": "If you are unsure which system they use, send the PowerShell command for Windows and the shell command for macOS or Linux, and let them pick."}]},
+      {"heading": "Send the right command with the code", "body": [{"p": "A code on its own is not enough for someone who has never used ZenCMD. Send the code together with the one command that matches their system, and say in one line what the command will do. A recipient who reads that line knows what to expect, and is less likely to run something by copy and paste without thinking."}, {"p": "If you are unsure which system they use, send the PowerShell command for Windows and the shell command for macOS or Linux, and let them pick."}]},
     ],
     withZenCMD: [
       {
@@ -202,7 +202,7 @@ export const ALTERNATIVE_GUIDES: Guide[] = [
       },
       {
         q: 'Can I paste an image?',
-        a: 'No. Termlink accepts UTF-8 text. Images and other binary files are rejected in the browser before upload.',
+        a: 'No. ZenCMD accepts UTF-8 text. Images and other binary files are rejected in the browser before upload.',
       },
       {
         q: 'What happens to the text after a day?',
@@ -218,7 +218,7 @@ export const ALTERNATIVE_GUIDES: Guide[] = [
       'Share source files online for free without an account. Learn the limits, the expiry and what not to upload before you send a link.',
     group: 'Alternatives',
     answer:
-      'Termlink is free for code and text. Create a drop, share the code, and the recipient runs one command. Guest drops are free, need no sign-up, hold up to 512 KB in 20 files and are deleted after 24 hours. Use it for handoffs, not for storage.',
+      'ZenCMD is free for code and text. Create a drop, share the code, and the recipient runs one command. Guest drops are free, need no sign-up, hold up to 512 KB in 20 files and are deleted after 24 hours. Use it for handoffs, not for storage.',
     sections: [
       {
         heading: 'What free means here',
@@ -264,7 +264,7 @@ export const ALTERNATIVE_GUIDES: Guide[] = [
         p: 'A drop is created in the browser. The upload tool asks for a short security check the first time you use it, and then shows three commands: PowerShell, macOS and Linux, and Markdown for AI agents. Copy the one that fits the recipient, and keep the Delete now button in mind for when the handoff is finished.',
       },
       {
-        p: 'Termlink keeps no ads inside the tool, does not require an account to use it, and removes expired drops with an hourly cleanup job.',
+        p: 'ZenCMD keeps no ads inside the tool, does not require an account to use it, and removes expired drops with an hourly cleanup job.',
       },
     ],
     faqs: [
@@ -278,7 +278,7 @@ export const ALTERNATIVE_GUIDES: Guide[] = [
       },
       {
         q: 'Who can see my files?',
-        a: 'Anyone who has the code. Termlink does not list drops publicly. Keep the code private and delete the drop when the handoff is done.',
+        a: 'Anyone who has the code. ZenCMD does not list drops publicly. Keep the code private and delete the drop when the handoff is done.',
       },
     ],
     related: ['share-text-online-no-sign-up', 'github-gist-alternative-no-account', 'share-files-to-powershell'],

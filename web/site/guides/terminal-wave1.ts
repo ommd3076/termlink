@@ -1033,7 +1033,7 @@ export const TERMINAL_WAVE1: Guide[] = [
         a: 'The user cannot write to the destination folder. Check the folder owner and permissions on the server, or choose a folder you own, such as your home folder.',
       },
     ],
-    related: ['scp-vs-termlink', 'rsync-vs-termlink-for-small-code', 'transfer-files-to-server-without-scp'],
+    related: ['scp-vs-zencmd', 'rsync-vs-zencmd-for-small-code', 'transfer-files-to-server-without-scp'],
     published: '2026-12-18',
     keywords: ['send files to server ssh', 'scp send file to server', 'ssh file transfer terminal'],
   },
