@@ -22,7 +22,7 @@ function powershellAvailable(): boolean {
 }
 
 const RUN = powershellAvailable();
-const OPTS = { origin: 'https://termlink.example' };
+const OPTS = { origin: 'https://zencmd.example' };
 const MD_TEXT = '# Smoke test\n\n## app.js\n\n```js\nconsole.log(1);\n```\n';
 
 // Tricky content: PowerShell expansion, backticks, quotes, here-string markers,
@@ -65,7 +65,7 @@ function makePayload(files?: PullFile[]): PullPayload {
 
 /** Writes the script as a UTF-8 BOM .ps1 (so 5.1 reads non-ASCII correctly) and runs it in cwd. */
 function runPull(payload: PullPayload, cwd: string) {
-  const scriptDir = mkdtempSync(join(tmpdir(), 'termlink-ps-'));
+  const scriptDir = mkdtempSync(join(tmpdir(), 'zencmd-ps-'));
   const scriptPath = join(scriptDir, 'pull.ps1');
   const body = Buffer.from(psPullScript(payload, OPTS), 'utf8');
   writeFileSync(scriptPath, Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), body]));
@@ -82,7 +82,7 @@ describe.skipIf(!RUN)('psPullScript exec (powershell.exe)', () => {
   let work: string;
 
   beforeEach(() => {
-    work = mkdtempSync(join(tmpdir(), 'termlink-ps-work-'));
+    work = mkdtempSync(join(tmpdir(), 'zencmd-ps-work-'));
   });
 
   afterEach(() => {
@@ -149,7 +149,7 @@ describe.skipIf(!RUN)('psPullScript exec (powershell.exe)', () => {
   }, 240000);
 
   it('nested paths: creates the subfolder tree, keeps root app.js, writes nothing outside the drop folder', () => {
-    const outer = mkdtempSync(join(tmpdir(), 'termlink-nest-'));
+    const outer = mkdtempSync(join(tmpdir(), 'zencmd-nest-'));
     try {
       const dir = join(outer, 'project');
       mkdirSync(dir);
