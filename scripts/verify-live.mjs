@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Live end-to-end verification for a deployed Termlink Worker.
+// Live end-to-end verification for a deployed ZenCMD Worker.
 //
 // Usage: ADMIN_KEY=... node scripts/verify-live.mjs <baseUrl>
 //
@@ -90,7 +90,7 @@ const admin = (method, path, body) => call(method, path, { key: KEY, body });
 const setFlags = (patch) => admin('PATCH', '/api/admin/settings', patch);
 /** Public upload through the admin key: skips Turnstile and the capacity brake. */
 const adminUpload = (body, tier) =>
-  call('POST', '/api/drops', { key: KEY, body, headers: tier === undefined ? {} : { 'x-termlink-tier': tier } });
+  call('POST', '/api/drops', { key: KEY, body, headers: tier === undefined ? {} : { 'x-zencmd-tier': tier } });
 
 const rows = [];
 /** ok: PASS. warn (with !ok): WARN, which does not fail the run. Otherwise FAIL. */
@@ -215,7 +215,7 @@ if (CLEANUP_ONLY) {
         r.status === 200 &&
         r.type.includes('text/plain') &&
         r.text.includes('smoke-test.md') &&
-        r.text.includes('Termlink - pulling drop smoke-test') &&
+        r.text.includes('ZenCMD - pulling drop smoke-test') &&
         b64Calls === 1 &&
         !r.text.includes('smoke-test-files');
       return { ok, detail: `status ${r.status}, FromBase64String x${b64Calls}` };
@@ -260,7 +260,7 @@ if (CLEANUP_ONLY) {
         return { ok: false, detail: `status ${r.status}, slug "${code}"` };
       }
       const banner = await call('GET', `/${code}`, { ua: PS_UA });
-      const shown = banner.text.includes(`Termlink - pulling drop ${code}`);
+      const shown = banner.text.includes(`ZenCMD - pulling drop ${code}`);
       const del = await admin('DELETE', `/api/admin/drops/${code}`);
       await admin('DELETE', `/api/admin/pull-logs?slug=${code}`);
       return {
