@@ -60,7 +60,7 @@ let fontFilesCache: string[] | null = null;
 /** Writes Inter 400 and 600 as TTF into a temp folder and returns their paths. */
 export function interFontFiles(): string[] {
   if (fontFilesCache) return fontFilesCache;
-  const dir = join(tmpdir(), 'termlink-og-fonts');
+  const dir = join(tmpdir(), 'zencmd-og-fonts');
   mkdirSync(dir, { recursive: true });
   const out: string[] = [];
   for (const weight of [400, 600]) {
@@ -114,7 +114,7 @@ export function ogSvg({ title, subtitle }: OgCard): string {
     .join('\n    ');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <rect width="1200" height="630" fill="#FAF9F6"/>
-  <text x="80" y="120" font-family="Inter" font-weight="600" font-size="36" fill="#141413" letter-spacing="-0.5">Termlink</text>
+  <text x="80" y="120" font-family="Inter" font-weight="600" font-size="36" fill="#141413" letter-spacing="-0.5">ZenCMD</text>
   <line x1="80" y1="150" x2="1120" y2="150" stroke="#E6E4DD" stroke-width="2"/>
     ${headline}
   <text x="80" y="560" font-family="Inter" font-weight="400" font-size="30" fill="#5C5A54">${esc(subtitle)}</text>

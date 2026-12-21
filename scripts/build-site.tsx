@@ -131,9 +131,9 @@ export function llmsTxt(origin: string, guides: GuideSummary[]): string {
   return [
     `# ${SITE_NAME}`,
     '',
-    `> ${SITE_DESCRIPTION} Termlink sends code and text files from a browser to anyone with a terminal.`,
+    `> ${SITE_DESCRIPTION} ZenCMD sends code and text files from a browser to anyone with a terminal.`,
     '',
-    'Termlink is a free file sharing tool for code and text. A person drops files or pastes text on the home page and gets a short code. A recipient or an AI coding agent gets the files with one command:',
+    'ZenCMD is a free file sharing tool for code and text. A person drops files or pastes text on the home page and gets a short code. A recipient or an AI coding agent gets the files with one command:',
     '',
     `- PowerShell: \`irm ${origin}/<code> | iex\` writes <code>.md and, for dynamic drops, files under ./<code>-files/.`,
     `- POSIX shell: \`curl -sL ${origin}/<code>/sh | sh\`.`,
