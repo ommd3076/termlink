@@ -1,6 +1,6 @@
-# Termlink
+# ZenCMD
 
-Live site: https://termlink.tlnk.workers.dev (free file sharing for code and text, no sign-up).
+Live site: https://zencmd.zcmd.workers.dev (free file sharing for code and text, no sign-up).
 
 Share code drops to any terminal. Pull with `irm https://<host>/<slug> | iex` or `curl -sL https://<host>/<slug>/sh | sh`. Every pull writes `<slug>.md` into the current folder; isolated per-file writes are opt-in and server-enforced.
 
@@ -46,7 +46,7 @@ The full path is stored as the file's name. Markdown headings show it (`## model
 
 ### Text-only uploads
 
-Termlink shares code and text. Every file must decode as UTF-8 with no NUL byte. A byte-order mark is fine. Anything else (images, archives, UTF-16 files) is refused with `400`, for example `"logo.png" is not a text file. Termlink shares code and text only.` The `is_binary` field is no longer used for new uploads. Drops stored before this rule keep their old binary flag and still render with a note that the file is not inlined.
+ZenCMD shares code and text. Every file must decode as UTF-8 with no NUL byte. A byte-order mark is fine. Anything else (images, archives, UTF-16 files) is refused with `400`, for example `"logo.png" is not a text file. ZenCMD shares code and text only.` The `is_binary` field is no longer used for new uploads. Drops stored before this rule keep their old binary flag and still render with a note that the file is not inlined.
 
 ## Drop codes
 
@@ -116,7 +116,7 @@ Limited requests get `429` with `retry-after: 60`. Terminal clients get the text
 
 ### Capacity brake
 
-Termlink stays on the Cloudflare free plan. The daily meter (`worker/src/usage.ts`) counts Worker requests and estimated D1 reads and writes, and `usage_daily` keeps one row per UTC day and metric. Storage is the sum of the shard byte counts. Each metric's cap is 80% of its free limit:
+ZenCMD stays on the Cloudflare free plan. The daily meter (`worker/src/usage.ts`) counts Worker requests and estimated D1 reads and writes, and `usage_daily` keeps one row per UTC day and metric. Storage is the sum of the shard byte counts. Each metric's cap is 80% of its free limit:
 
 | Metric | Free limit per day | Cap (80%) |
 | --- | --- | --- |
@@ -233,28 +233,28 @@ npm run dev
 
 `npm run build` runs `vite build` and then `tsx scripts/build-site.tsx`. The public site reads two build-time settings:
 
-- `SITE_ORIGIN`: the canonical origin for canonical links, sitemap, robots and llms.txt. Defaults to `https://termlink.tlnk.workers.dev`.
+- `SITE_ORIGIN`: the canonical origin for canonical links, sitemap, robots and llms.txt. Defaults to `https://zencmd.zcmd.workers.dev`.
 - `VITE_ADSENSE_CLIENT`: an AdSense client id such as `ca-pub-...`. When set, the landing page shows the ad slot and `dist/ads.txt` is written. When unset, no ad code is emitted anywhere.
 
 Ads never appear in the upload tool or in `/app`. The static pages do not load client JavaScript except the upload tool on the landing page and a copy-button script on guides.
 
 ## Live deployment
 
-Live at **https://termlink.tlnk.workers.dev**
+Live at **https://zencmd.zcmd.workers.dev**
 
 Pull from Windows PowerShell:
 
 ```powershell
-irm https://termlink.tlnk.workers.dev/<code> | iex
+irm https://zencmd.zcmd.workers.dev/<code> | iex
 ```
 
 Pull from any POSIX shell:
 
 ```sh
-curl -sL https://termlink.tlnk.workers.dev/<code>/sh | sh
+curl -sL https://zencmd.zcmd.workers.dev/<code>/sh | sh
 ```
 
-Open the menu for every live drop: `irm https://termlink.tlnk.workers.dev | iex` (PowerShell) or `curl -sL https://termlink.tlnk.workers.dev | sh` (POSIX).
+Open the menu for every live drop: `irm https://zencmd.zcmd.workers.dev | iex` (PowerShell) or `curl -sL https://zencmd.zcmd.workers.dev | sh` (POSIX).
 
 ### Live resources
 
@@ -262,13 +262,13 @@ All on the Cloudflare free plan, in one account (no card, no R2, no paid feature
 
 | Resource | Name | Id or setting |
 |----------|------|---------------|
-| Worker | `termlink` (cron `17 * * * *`) | `https://termlink.tlnk.workers.dev` |
+| Worker | `zencmd` (cron `17 * * * *`) | `https://zencmd.zcmd.workers.dev` |
 | D1 metadata | `termlink-db` (`DB`) | `5cda5dbb-56e2-47c6-89aa-36b1ccd0793b` |
 | D1 content shard 1 | `termlink-content-1` (`CONTENT_1`) | `d3bb8046-b619-400d-a2a7-91e4c4c37e19` |
 | D1 content shard 2 | `termlink-content-2` (`CONTENT_2`) | `cd1538cc-e3d0-4ab6-889b-a0dbc6cd0e9a` |
 | D1 content shard 3 | `termlink-content-3` (`CONTENT_3`) | `66dfc8e2-3ef8-4604-82b9-68d2ba9f12c8` |
 | Rate limiters | `UPLOAD_LIMITER`, `PULL_LIMITER`, `API_LIMITER`, `AUTH_LIMITER` | Workers Rate Limiting bindings in `wrangler.toml` |
-| Turnstile widget | `termlink`, managed mode, for `termlink.tlnk.workers.dev` | Site key `0x4AAAAAAG1CvtqM0SlFiHUm` in `wrangler.toml` `[vars]` |
+| Turnstile widget | `zencmd`, managed mode, for `zencmd.zcmd.workers.dev` | Site key `0x4AAAAAAG1CvtqM0SlFiHUm` in `wrangler.toml` `[vars]` |
 | Worker secrets | `ADMIN_KEY`, `TURNSTILE_SECRET` | Set with `wrangler secret put`; never committed |
 
 The site key is public and lives in `wrangler.toml`. The Turnstile secret exists only as the `TURNSTILE_SECRET` Worker secret. Uploads by guests and signed-in users are refused with `turnstile_failed` when the token does not verify. The admin key skips that check and the daily capacity brake for test uploads. Rotate the widget secret in the Cloudflare dashboard and run `wrangler secret put TURNSTILE_SECRET` again if it is ever exposed.
@@ -320,7 +320,7 @@ The `database_id` values in `wrangler.toml` are the live ids listed under "Live 
 `scripts/verify-live.mjs` runs end-to-end checks against a deployment and needs no dependencies (Node 20+):
 
 ```sh
-ADMIN_KEY="$(cat <path-to-key-file>)" node scripts/verify-live.mjs https://termlink.tlnk.workers.dev
+ADMIN_KEY="$(cat <path-to-key-file>)" node scripts/verify-live.mjs https://zencmd.zcmd.workers.dev
 ```
 
 It prints a PASS/FAIL/WARN table, exits non-zero on any FAIL, and removes every drop and pull log it created. It also restores both host switches to their original values and confirms that only the drops present before the run remain. A WARN is reported, not failed: the pull rate limiter is eventually consistent, so a run may not reach 429 in 70 pulls. Set `KEEP=1` to leave the test drops in place for a manual terminal check.
@@ -329,7 +329,7 @@ It prints a PASS/FAIL/WARN table, exits non-zero on any FAIL, and removes every 
 
 The site is static and generated by `scripts/build-site.tsx`. It emits:
 
-- Organization and WebSite JSON-LD on every page, with `Termlink` as the brand name.
+- Organization and WebSite JSON-LD on every page, with `ZenCMD` as the brand name.
 - A cluster hub for each guide group at `/guides/<group>/`, linked from the guides index, the footer and each guide's breadcrumb.
 - `sitemap.xml` with a `lastmod` per page, `feed.xml` (Atom) of the guides, and `robots.txt` pointing at the sitemap.
 - `/<INDEXNOW_KEY>.txt`, the IndexNow ownership file. The key lives in `web/site/config.ts`.

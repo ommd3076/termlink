@@ -1,8 +1,8 @@
 # Product
 
-## What Termlink is
+## What ZenCMD is
 
-Termlink lets a host share code "drops" with anyone who has a terminal. A drop is a small bundle of files and an optional markdown body. The host publishes it once, and recipients pull it with a single command. Nothing is installed on the recipient side and no account is created.
+ZenCMD lets a host share code "drops" with anyone who has a terminal. A drop is a small bundle of files and an optional markdown body. The host publishes it once, and recipients pull it with a single command. Nothing is installed on the recipient side and no account is created.
 
 ## Who uses it
 
