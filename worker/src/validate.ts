@@ -181,7 +181,7 @@ export function normalizeDropInput(body: unknown): NormalizeResult {
       return fail(`total file size exceeds ${LIMITS.maxTotalBytes} bytes`);
     }
     if (!isTextBytes(b64ToBytes(b64))) {
-      return fail(`"${name.name}" is not a text file. Termlink shares code and text only.`);
+      return fail(`"${name.name}" is not a text file. ZenCMD shares code and text only.`);
     }
 
     files.push({
@@ -244,7 +244,7 @@ export function normalizeUploadInput(body: unknown, tier: Tier): NormalizeResult
 
     if (typeof raw.content !== 'string') return fail(`${label} ("${checked.name}"): content must be a string`);
     if (raw.content.includes('\u0000')) {
-      return fail(`"${checked.name}" is not a text file. Termlink shares code and text only.`);
+      return fail(`"${checked.name}" is not a text file. ZenCMD shares code and text only.`);
     }
     if (LONE_SURROGATE_RE.test(raw.content)) {
       return fail(`${label} ("${checked.name}"): content is not valid UTF-8 text`);

@@ -54,7 +54,7 @@ export function bundleOrder(files: BundleFile[]): BundleFile[] {
 
 export function buildBundle(input: { slug: string; title: string; files: BundleFile[] }): string {
   const count = input.files.length;
-  const meta = `Termlink drop \`${input.slug}\` · ${count} ${count === 1 ? 'file' : 'files'}`;
+  const meta = `ZenCMD drop \`${input.slug}\` · ${count} ${count === 1 ? 'file' : 'files'}`;
   const sections = [`# ${input.title}`, meta, ...bundleOrder(input.files).map(renderFile)];
   return `${sections.join('\n\n')}\n`;
 }
