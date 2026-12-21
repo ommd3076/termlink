@@ -20,7 +20,7 @@ export const LANDING_FAQS: Faq[] = [
   },
   {
     q: 'Can I share images, PDFs or other binary files?',
-    a: 'No. Termlink accepts UTF-8 text only. Files that contain binary data or NUL bytes are rejected in the browser before upload and again on the server.',
+    a: 'No. ZenCMD accepts UTF-8 text only. Files that contain binary data or NUL bytes are rejected in the browser before upload and again on the server.',
   },
   {
     q: 'Does the pull command run my code?',
@@ -43,7 +43,7 @@ export const LANDING_FAQS: Faq[] = [
     a: 'Use the Report link on the drop page, or send a report to the abuse endpoint. We review reports and act within 24 hours. The abuse policy is on the legal pages.',
   },
   {
-    q: 'Is Termlink free?',
+    q: 'Is ZenCMD free?',
     a: 'Yes. Creating and pulling drops costs nothing. Some public pages may show advertising. The upload tool never does.',
   },
 ];

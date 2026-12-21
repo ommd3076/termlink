@@ -52,7 +52,7 @@ export function Document({ meta, ctx, children }: DocumentProps) {
         <meta name="theme-color" content="#141413" />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <link rel="manifest" href="/manifest.webmanifest" />
-        {meta.feed ? <link rel="alternate" type="application/atom+xml" title="Termlink guides" href="/feed.xml" /> : null}
+        {meta.feed ? <link rel="alternate" type="application/atom+xml" title="ZenCMD guides" href="/feed.xml" /> : null}
         <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="stylesheet" href={ctx.cssHref} />
         {(ctx.islandCss ?? []).map((href) => (

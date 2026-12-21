@@ -343,7 +343,7 @@ export function UploadTool() {
       setStaged([]);
       setPasteText('');
     } catch {
-      setError('Could not reach Termlink. Check your connection and try again.');
+      setError('Could not reach ZenCMD. Check your connection and try again.');
     } finally {
       setBusy(false);
       setToken(null);
@@ -363,7 +363,7 @@ export function UploadTool() {
         return;
       }
     } catch {
-      setError('Could not reach Termlink to delete the drop.');
+      setError('Could not reach ZenCMD to delete the drop.');
       return;
     }
     const next = recent.filter((r) => r.code !== d.code);

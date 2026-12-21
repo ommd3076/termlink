@@ -11,7 +11,7 @@ const ORIGIN = 'https://example.test';
 const ROOT = resolve(__dirname, '../../..');
 
 function build() {
-  const outDir = mkdtempSync(join(tmpdir(), 'termlink-site-'));
+  const outDir = mkdtempSync(join(tmpdir(), 'zencmd-site-'));
   const result = buildSite({ outDir, origin: ORIGIN, date: '2026-12-18', root: ROOT });
   return { outDir, result };
 }
@@ -26,7 +26,7 @@ describe('buildSite: static files', () => {
   });
 
   it('writes a sitemap with the build date as lastmod', () => {
-    const outDir = mkdtempSync(join(tmpdir(), 'termlink-site-'));
+    const outDir = mkdtempSync(join(tmpdir(), 'zencmd-site-'));
     buildSite({
       outDir,
       origin: ORIGIN,
@@ -44,7 +44,7 @@ describe('buildSite: static files', () => {
   it('writes llms.txt in llmstxt.org shape with the curl pattern', () => {
     const { outDir } = build();
     const llms = readFileSync(join(outDir, 'llms.txt'), 'utf8');
-    expect(llms.startsWith('# Termlink\n')).toBe(true);
+    expect(llms.startsWith('# ZenCMD\n')).toBe(true);
     expect(llms).toContain('> ');
     expect(llms).toContain(`curl -sL ${ORIGIN}/<code>/md`);
     expect(llms).toContain('## Guides');
@@ -53,7 +53,7 @@ describe('buildSite: static files', () => {
   it('writes a valid web manifest', () => {
     const { outDir } = build();
     const manifest = JSON.parse(readFileSync(join(outDir, 'manifest.webmanifest'), 'utf8'));
-    expect(manifest.name).toBe('Termlink');
+    expect(manifest.name).toBe('ZenCMD');
     expect(manifest.start_url).toBe('/');
   });
 
@@ -82,7 +82,7 @@ describe('buildSite: island stylesheets', () => {
   });
 
   it('links every stylesheet the island manifest entry lists on the landing page', () => {
-    const outDir = mkdtempSync(join(tmpdir(), 'termlink-site-island-'));
+    const outDir = mkdtempSync(join(tmpdir(), 'zencmd-site-island-'));
     mkdirSync(join(outDir, '.vite'), { recursive: true });
     writeFileSync(
       join(outDir, '.vite', 'manifest.json'),

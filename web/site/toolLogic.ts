@@ -183,7 +183,7 @@ export function describeError(status: number, body: { error?: string; message?: 
     case 429:
       return 'Too many drops from this connection. Wait a few minutes and try again.';
     case 503:
-      return server ?? "Termlink has reached today's free capacity. Uploads reopen at 00:00 UTC.";
+      return server ?? "ZenCMD has reached today's free capacity. Uploads reopen at 00:00 UTC.";
     default:
       return server ?? 'The drop could not be created. Try again.';
   }

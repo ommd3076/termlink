@@ -1,9 +1,9 @@
 // Site-wide structured data. Organization and WebSite describe the brand on
-// every page, so search engines can tie the name "Termlink" to one entity and
-// to the file sharing service rather than to the other projects of that name.
+// every page, so search engines can tie the name "ZenCMD" to one entity and
+// to the file sharing service.
 import { SITE_DESCRIPTION, SITE_NAME } from './config';
 
-export const REPO_URL = 'https://github.com/ommd3076/termlink';
+export const REPO_URL = 'https://github.com/ommd3076/zencmd';
 
 /** Organization and WebSite JSON-LD, emitted on every static page. */
 export function siteJsonLd(origin: string): object[] {
@@ -23,7 +23,7 @@ export function siteJsonLd(origin: string): object[] {
       '@type': 'WebSite',
       '@id': `${root}#website`,
       name: SITE_NAME,
-      alternateName: ['Termlink file sharing', 'termlink.tlnk'],
+      alternateName: ['ZenCMD file sharing', 'zencmd.zcmd'],
       url: root,
       description: SITE_DESCRIPTION,
       publisher: { '@id': `${root}#organization` },

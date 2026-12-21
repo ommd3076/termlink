@@ -41,7 +41,7 @@ describe('og and ads output', () => {
   let outDir: string;
 
   beforeAll(() => {
-    outDir = mkdtempSync(join(tmpdir(), 'termlink-og-'));
+    outDir = mkdtempSync(join(tmpdir(), 'zencmd-og-'));
     buildSite({ outDir, origin: 'https://example.test', date: '2026-12-18', root: ROOT, adsenseClient: PUB });
   }, 60_000);
 
