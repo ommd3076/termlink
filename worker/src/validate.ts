@@ -108,6 +108,12 @@ function normalizeTags(raw: unknown): { ok: true; value: string } | { ok: false;
 function normalizeMarkdown(raw: unknown): { ok: true; value: string | null } | { ok: false; error: string } {
   if (raw === undefined || raw === null) return { ok: true, value: null };
   if (typeof raw !== 'string') return { ok: false, error: 'custom_markdown must be a string or null' };
+  if (raw.includes('\u0000')) {
+    return { ok: false, error: 'custom_markdown must not contain NUL bytes' };
+  }
+  if (LONE_SURROGATE_RE.test(raw)) {
+    return { ok: false, error: 'custom_markdown is not valid UTF-8 text' };
+  }
   if (new TextEncoder().encode(raw).length > LIMITS.maxMarkdownBytes) {
     return { ok: false, error: `custom_markdown must be at most ${LIMITS.maxMarkdownBytes} bytes` };
   }
