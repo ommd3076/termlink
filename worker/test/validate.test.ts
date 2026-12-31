@@ -119,6 +119,12 @@ describe('normalizeDropInput: title and body', () => {
     const res = normalizeDropInput(base({ custom_markdown: ' \n\t ' }));
     expect(res.ok && res.value.custom_markdown).toBeNull();
   });
+
+  it('rejects markdown with NUL bytes or lone UTF-16 surrogates', () => {
+    expectError(base({ custom_markdown: 'hello\u0000world' }), 'custom_markdown must not contain NUL bytes');
+    expectError(base({ custom_markdown: 'bad \uD800 surrogate' }), 'custom_markdown is not valid UTF-8 text');
+    expectError(base({ custom_markdown: 'bad \uDC00 surrogate' }), 'custom_markdown is not valid UTF-8 text');
+  });
 });
 
 describe('normalizeDropInput: files', () => {
